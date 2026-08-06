@@ -1,0 +1,107 @@
+# Portfolio — Tejas B Chandrashekar
+
+Personal portfolio. Two designs ship simultaneously and are being A/B tested on real
+readers rather than settled by argument.
+
+| Route | Design | Character |
+|---|---|---|
+| `/` | **Minimal + Punctuation** | Cream, Archivo variable, one orange accent. Calm base with three deliberate loud moments — a full-bleed marquee, hard-shadow stat blocks, and an inverted ink section for the work list. |
+| `/poster` | **Poster + Precision** | Black, Anton condensed skewed 7°, acid/red/blue. Loud throughout, with one deliberately quiet cream section so the loudness has somewhere to land. |
+| `/prototype` | index of all six explorations | `noindex` |
+| `/prototype/[a–f]` | each exploration, with a switcher | `noindex` |
+
+Both shipping routes render **no JavaScript framework runtime**. The only React on the site
+is the prototype switcher, which goes away when the A/B test concludes.
+
+---
+
+## Running it
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:4321
+pnpm build        # → dist/, fully static, no adapter needed
+pnpm preview
+```
+
+Node 22 is required (see `.nvmrc`) — Astro 7's floor.
+
+---
+
+## Layout
+
+```
+src/
+  data/
+    content.ts          all copy, projects, experience — the only file to edit for content
+    contributions.json  GitHub contribution snapshot (see below)
+    variants.ts         variant registry + per-variant font URLs
+  lib/
+    contrib.ts          derives heatmap / yearly / monthly / weekday aggregates
+    contribCanvas.ts    canvas heatmap renderer + blend-mode follower cursor
+    shell.ts            terminal command registry, tokeniser, completion
+    trie.ts             prefix tree powering Tab completion
+    consoleEgg.ts       devtools banner + window.tejas (a front-end over shell.ts)
+  components/
+    Terminal.astro      the REPL — presentation and input only
+    PhotoPrinter.astro  scroll-triggered prop that "prints" the avatar
+    PrototypeSwitcher.tsx   the one React island; prototype routes only
+  variants/             six full designs; e and f are the shipping pair
+  layouts/Shell.astro   document shell, SEO, per-variant font loading
+```
+
+### Content
+
+Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
+update copy, add a project, or change contact details.
+
+### The contribution graph
+
+`src/data/contributions.json` is a **snapshot**, taken 2026-08-06 from the public,
+unauthenticated endpoint `github.com/users/tejas-1206/contributions`.
+
+It is deliberately not fetched at runtime. Contributions to private organisation
+repositories only render on a public profile while the account still has access to those
+repos — once you leave the org, GitHub stops counting them and the live graph goes
+retroactively sparse. Capturing it makes the record permanent and removes any runtime
+dependency on GitHub.
+
+To re-capture:
+
+```bash
+curl -s "https://github.com/users/<login>/contributions?from=YYYY-01-01&to=YYYY-12-31"
+```
+
+then parse the `<td data-date data-level>` cells and their linked `<tool-tip>` counts.
+
+---
+
+## The terminal
+
+`>_` in the header, or <kbd>Cmd/Ctrl</kbd>+<kbd>K</kbd>.
+
+A real REPL: quote-aware tokeniser, history on <kbd>↑</kbd>/<kbd>↓</kbd>,
+<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>L</kbd>, and <kbd>Tab</kbd> completion for both commands
+and arguments, backed by a trie — walk to the prefix node, then take the longest common
+prefix of everything below it, which is exactly what a shell does.
+
+`window.tejas` in devtools is the **same registry**, rendered differently. Add a command to
+`src/lib/shell.ts` and it appears in both surfaces automatically; there is no second list to
+keep in sync. `tejas.run('cat mfe')` accepts the same string you would type into the page.
+
+---
+
+## Deployment
+
+Static output, no adapter, no server. Any static host works — drop `dist/` on Vercel,
+Netlify, Cloudflare Pages or GitHub Pages.
+
+Before going live, set `site` in `astro.config.mjs` to the real origin so canonical URLs and
+Open Graph tags resolve.
+
+---
+
+## Notes
+
+`NOTES.md` carries the design decision record — what was explored, what was chosen, why, and
+the bugs worth remembering.
