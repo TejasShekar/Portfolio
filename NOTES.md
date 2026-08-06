@@ -82,7 +82,9 @@ doubles the maintenance surface. Instead: the visual site loads immediately, and
   first-run), three roles, education, and the full stack. Earlier placeholder projects were
   replaced — the CV items are stronger than what memory alone produced.
   Contact is live: tejas.chandrashekar1@gmail.com, linkedin.com/in/tejasshekar.
-  **Handle is `tejas-1206`** (`TejasShekar` is an old account — contribution data is correct).
+  **Public handle is `TejasShekar`** (personal). `tejas-1206` was the WORK account, retired
+  2026-08-07 — which is precisely why its contribution history was snapshotted to a file
+  rather than fetched live.
 
 - **Cursor reverted to the blend-mode follower** after the native-CSS version lost the colour
   shift he liked. The lag was never the follower — it was a `lerp` at 0.18/frame (~15 frames to

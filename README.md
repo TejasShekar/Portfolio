@@ -60,11 +60,12 @@ update copy, add a project, or change contact details.
 `src/data/contributions.json` is a **snapshot**, taken 2026-08-06 from the public,
 unauthenticated endpoint `github.com/users/tejas-1206/contributions`.
 
-It is deliberately not fetched at runtime. Contributions to private organisation
-repositories only render on a public profile while the account still has access to those
-repos — once you leave the org, GitHub stops counting them and the live graph goes
-retroactively sparse. Capturing it makes the record permanent and removes any runtime
-dependency on GitHub.
+`tejas-1206` was the **work** account, retired 2026-08-07. The site links to the personal
+account (`TejasShekar`); the graph is the work account's full history, captured on its last
+day. That's the entire reason it is a file and not a fetch: the account it came from no
+longer exists, and even while it did, contributions to private organisation repositories
+only render while the account retains access to those repos — once membership ends GitHub
+stops counting them and the live graph goes retroactively sparse.
 
 To re-capture:
 

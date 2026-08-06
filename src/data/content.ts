@@ -5,7 +5,10 @@ export const profile = {
   name: "Tejas",
   surname: "Chandrashekar",
   fullName: "Tejas B Chandrashekar",
-  handle: "tejas-1206",
+  // Personal account. NOT tejas-1206 — that's the work account, retired 2026-08-07.
+  // The contribution snapshot in data/contributions.json is FROM tejas-1206; that's the
+  // whole reason it was captured rather than fetched live.
+  handle: "TejasShekar",
   role: "Frontend Engineer",
   years: 3,
   location: "Bangalore, India",
@@ -13,7 +16,7 @@ export const profile = {
   // No phone number and no résumé PDF here on purpose — this repo may go public, and both
   // would live in git history forever. Email and LinkedIn are the intended contact path.
   email: "tejas.chandrashekar1@gmail.com",
-  github: "https://github.com/tejas-1206",
+  github: "https://github.com/TejasShekar",
   linkedin: "https://linkedin.com/in/tejasshekar",
 
   taglines: {
