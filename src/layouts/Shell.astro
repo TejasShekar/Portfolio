@@ -1,0 +1,62 @@
+---
+// Document shell shared by the real routes and the prototype comparison route.
+// Each variant declares its own font stack so a visitor only downloads what that page uses.
+import '../styles/global.css';
+import { profile } from '../data/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  fonts: string;
+  variant: string;
+  noindex?: boolean;
+}
+
+const {
+  title = `${profile.fullName} — ${profile.role}`,
+  description = `${profile.role} in ${profile.location}. Micro-frontends, build systems and production ownership — ${profile.years}+ years.`,
+  fonts,
+  variant,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/avatar.jpeg" />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
+  </head>
+  <body data-variant={variant}>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  /* Every variant has a fixed/sticky header, so anchor jumps would tuck the heading under it. */
+  section[id], footer[id] { scroll-margin-top: 96px; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>

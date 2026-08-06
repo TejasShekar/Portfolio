@@ -1,0 +1,544 @@
+---
+// E — Motion Minimal as the shell, Brutalist Poster devices as punctuation.
+// Calm base, three loud moments: the orange marquee, the hard-shadow stat blocks,
+// and the full-bleed ink section that inverts the page mid-scroll.
+import { profile, projects, stack, about, experience, education } from '../data/content';
+import { rollingYear, totals, byYear, years, capturedOn } from '../lib/contrib';
+import PhotoPrinter from '../components/PhotoPrinter.astro';
+import Terminal from '../components/Terminal.astro';
+
+const cols = rollingYear();
+const grid = cols.map((w) => w.map((d) => (d ? d.level : -1)));
+// Every claim here must be one Tejas shipped himself and can defend in a room.
+const ticker = [
+  'SYSTEMS NOT SCREENS',
+  '7s → 2s LOAD TIME',
+  '8m → 2m BUILDS',
+  '₹10L+ UNBLOCKED',
+  `${totals.contributions.toLocaleString()} COMMITS`,
+];
+---
+
+<div class="mp">
+  <div class="cursor" id="mp-cursor" aria-hidden="true"></div>
+
+  <header class="top" id="mp-top">
+    <p class="meta">{profile.role}<br /><span>{profile.years} years</span></p>
+    <p class="meta mid">{profile.location}<br /><span>{profile.timezone}</span></p>
+    <div class="top-actions">
+      <button class="term-btn" type="button" data-term>&gt;_ <span>terminal</span></button>
+      <button class="menu" type="button" id="mp-menu-btn" aria-expanded="false" aria-controls="mp-menu">
+        MENU <i>+</i>
+      </button>
+    </div>
+
+    <nav class="menu-panel" id="mp-menu" hidden>
+      <a href="#work"><span>01</span> Highlights</a>
+      <a href="#activity"><span>02</span> Activity</a>
+      <a href="#experience"><span>03</span> Experience</a>
+      <a href="#about"><span>04</span> About</a>
+      <a href="#contact"><span>05</span> Contact</a>
+      <a href={`mailto:${profile.email}`} class="menu-cta"><span>→</span> Email me</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1 aria-label={profile.fullName}>
+      <span class="w" style="--d:0ms">TEJAS</span>
+      <span class="w r" style="--d:120ms">CHANDRASHEKAR</span>
+    </h1>
+    <p class="scrollcue"><span></span> SCROLL</p>
+  </section>
+
+  <!-- PUNCTUATION 1: full-bleed marquee -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {[...ticker, ...ticker, ...ticker].map((t) => <span>{t}<i>✳</i></span>)}
+    </div>
+  </div>
+
+  <section class="statement">
+    <p class="big">
+      Frontend engineer working on the <em>infrastructure</em> under the interface.
+    </p>
+  </section>
+
+  <section class="activity" id="activity">
+    <div class="sec-bar">
+      <p class="lbl">{totals.contributions.toLocaleString()} contributions</p>
+      <p class="lbl">captured {capturedOn}</p>
+    </div>
+    <canvas id="mp-canvas" data-grid={JSON.stringify(grid)}
+      aria-label={`${totals.contributions} contributions across ${totals.active_days} active days`}></canvas>
+    <p class="hint">Move the cursor across it.</p>
+
+    <!-- PUNCTUATION 2: hard-shadow stat blocks -->
+    <div class="blocks">
+      {years.map((y, i) => (
+        <div class={`block b${i}`}>
+          <b>{byYear[y].contributions.toLocaleString()}</b>
+          <span>{y} · {byYear[y].active_days} active days</span>
+        </div>
+      ))}
+      <div class="block b3">
+        <b>{totals.active_days}</b><span>active days total</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUNCTUATION 3: full-bleed inverted section -->
+  <section class="work" id="work">
+    <div class="work-head">
+      <h2>HIGH<br />LIGHTS</h2>
+      <p>Every repository below is private, so there's nothing to link to. Open any row for the problem, the approach and what it actually moved.</p>
+    </div>
+    {projects.map((p) => (
+      <details class="row">
+        <summary>
+          <span class="row-i">{p.index}</span>
+          <span class="row-t">{p.title}</span>
+          <span class="row-s">{p.summary}</span>
+          <span class="row-m">{p.period}</span>
+          <span class="row-a" aria-hidden="true"></span>
+        </summary>
+        <div class="row-body">
+          <p class="row-detail">{p.detail}</p>
+          <div class="row-meta">
+            <ul class="row-metrics">
+              {p.metrics.map((m) => (
+                <li><b>{m.value}</b><span>{m.label}</span></li>
+              ))}
+            </ul>
+            <ul class="row-tags">
+              {p.stack.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+          <p class="row-org">{p.org} · {p.domain}</p>
+        </div>
+      </details>
+    ))}
+  </section>
+
+  <section class="exp" id="experience">
+    <p class="lbl rule">Experience</p>
+    <ol class="roles">
+      {experience.map((r) => (
+        <li class={r.current ? 'role current' : 'role'}>
+          <div class="role-head">
+            <h3>{r.company}</h3>
+            <span class="role-title">{r.title}</span>
+            <span class="role-when">{r.period}</span>
+          </div>
+          <p class="role-note">{r.note}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="edu">
+      <b>{education.degree}</b> · {education.school} · {education.detail} · {education.year}
+    </p>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-l">
+      <p class="lbl">About</p>
+      <h2 class="iam">I am <em>{profile.name}</em>.</h2>
+
+      <p class="body">{about.lead} <b>{about.leadStrong}</b> {about.leadRest}</p>
+
+      {about.groups.map((g) => (
+        <div class="grp">
+          <p class="body sub">{g.label}</p>
+          <div class="tags">
+            {g.items.map((t) => <span class={`tag t-${g.tone}`}>{t}</span>)}
+          </div>
+        </div>
+      ))}
+
+      <p class="body">{about.midline.lead} <b>{about.midline.strong}</b> {about.midline.rest}</p>
+
+      <div class="grp">
+        <p class="body sub">{about.personal.label}</p>
+        <ul class="personal">
+          {about.personal.items.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+
+      <p class="body closer">{about.closer}</p>
+    </div>
+
+    <div class="about-r">
+      <PhotoPrinter
+        id="mp-printer"
+        src="/avatar.jpeg"
+        alt={profile.fullName}
+        caption="and that's me"
+        meta={`${profile.fullName} · ${profile.location}`}
+      />
+    </div>
+  </section>
+
+  <footer class="foot" id="contact">
+    <h2><span class="w">GET IN</span><span class="w r">TOUCH</span></h2>
+    <div class="foot-links">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a href={profile.github}>github.com/{profile.handle}</a>
+      <a href={profile.linkedin}>linkedin</a>
+    </div>
+    <p class="colophon">Built with Astro. Contribution data captured {capturedOn} and stored locally.</p>
+  </footer>
+
+  <div class="term-host">
+    <Terminal id="mp-terminal" />
+  </div>
+</div>
+
+<script>
+  import Lenis from 'lenis';
+  import { initContribCanvas, initCursor } from '../lib/contribCanvas';
+  import { initConsoleEgg } from '../lib/consoleEgg';
+  import { profile, projects, stack, experience } from '../data/content';
+  import { totals, byYear, capturedOn, rollingYear } from '../lib/contrib';
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    // published so overlays (the terminal) can pause page scrolling while they're open
+    (window as unknown as { __lenis: unknown }).__lenis = lenis;
+  }
+
+  initCursor(document.getElementById('mp-cursor'));
+
+  // nav menu
+  const menuBtn = document.getElementById('mp-menu-btn');
+  const menuPanel = document.getElementById('mp-menu');
+  if (menuBtn && menuPanel) {
+    const setOpen = (open: boolean) => {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuPanel.toggleAttribute('hidden', !open);
+    };
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(menuBtn.getAttribute('aria-expanded') !== 'true');
+    });
+    // close on pick, on outside click, on Escape
+    menuPanel.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!menuPanel.contains(e.target as Node)) setOpen(false);
+    });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  }
+
+  // Header state. The bar is fixed over a page that inverts mid-scroll, so it needs to know
+  // (a) whether it has left the hero, and (b) whether the dark section is currently behind it.
+  const topEl = document.getElementById('mp-top');
+  const darkEl = document.querySelector('.work');
+  if (topEl && darkEl) {
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const h = topEl.getBoundingClientRect().height;
+      const r = darkEl.getBoundingClientRect();
+      topEl.classList.toggle('solid', window.scrollY > 30);
+      topEl.classList.toggle('on-dark', r.top <= h * 0.6 && r.bottom >= h * 0.4);
+    };
+    addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+    }, { passive: true });
+    sync();
+  }
+
+  const canvas = document.getElementById('mp-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    initContribCanvas({
+      canvas,
+      grid: JSON.parse(canvas.dataset.grid || '[]'),
+      base: [17, 17, 17],
+      accent: [255, 77, 0],
+      reduced: reduce,
+    });
+  }
+
+  // same payload the terminal gets — one registry, two front-ends
+  initConsoleEgg({
+    profile, projects, experience, stack, totals, byYear, capturedOn,
+    grid: rollingYear().map((w) => w.map((day) => (day ? day.level : -1))),
+  });
+</script>
+
+<style>
+  .mp {
+    --paper: #fffdf7;
+    --ink: #111111;
+    --accent: #ff4d00;
+    --muted: #9c9890;
+    --hair: #e6e2d8;
+
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Archivo', system-ui, sans-serif;
+    overflow-x: clip;
+  }
+  @media (pointer: fine) { .mp, .mp a, .mp button { cursor: none; } }
+
+  /* multiply against cream turns the dot deep orange, against the ink work section it goes
+     near-black — the colour shift a native cursor image can't do */
+  .cursor { position: fixed; top: 0; left: 0; z-index: 999; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border-radius: 99px; background: var(--accent); pointer-events: none; mix-blend-mode: multiply;
+    transition: width .22s, height .22s, margin .22s; }
+  .cursor.big { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+
+  .lbl { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0; font-variation-settings: 'wght' 500; }
+
+  /* header */
+  /* Fixed header over a page that inverts mid-scroll. Rather than blending (which produced
+     white-on-white and unreadable overlap), it has three explicit states:
+       default  — transparent, sitting over the hero
+       .solid   — opaque paper + blur once scrolled, so body text never shows through
+       .on-dark — inverted while the full-bleed ink section is behind it */
+  .top { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 16px; padding: 20px clamp(14px, 3vw, 32px);
+    border-bottom: 1px solid transparent;
+    transition: background .28s ease, border-color .28s ease, color .28s ease, padding .28s ease; }
+  .top.solid { background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom-color: var(--hair); padding-block: 13px; }
+  .top.on-dark { background: color-mix(in srgb, var(--ink) 88%, transparent); border-bottom-color: #2a2a28; color: var(--paper); }
+  .top.on-dark .meta span { color: #8d897f; }
+
+  .meta { margin: 0; font-size: 12px; line-height: 1.4; font-variation-settings: 'wght' 500; color: inherit; }
+  .meta span { color: var(--muted); }
+  .top-actions { display: flex; gap: 10px; align-items: center; }
+  .term-btn { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--accent); color: var(--ink);
+    border: none; border-radius: 4px; padding: 7px 11px; display: flex; gap: 7px; align-items: center; font-weight: 600; }
+  .term-btn:hover { background: var(--ink); color: var(--accent); }
+  .term-btn span { letter-spacing: .08em; }
+  .menu { background: none; border: none; font-family: inherit; font-size: 12px; letter-spacing: .1em;
+    font-variation-settings: 'wght' 600; display: flex; gap: 6px; color: inherit; }
+
+  .menu i { font-style: normal; display: inline-block; transition: transform .3s cubic-bezier(.16,1,.3,1); }
+  .menu[aria-expanded='true'] i { transform: rotate(45deg); }
+
+  .menu-panel {
+    position: absolute; top: 100%; right: clamp(14px, 3vw, 32px);
+    min-width: 230px; display: flex; flex-direction: column;
+    background: var(--paper); border: 1px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--accent);
+    padding: 8px; margin-top: 8px;
+  }
+  .menu-panel[hidden] { display: none; }
+  .menu-panel a {
+    display: flex; gap: 12px; align-items: baseline;
+    padding: 10px 12px; color: var(--ink); text-decoration: none; font-size: 15px;
+    font-variation-settings: 'wght' 500;
+  }
+  .menu-panel a span { font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+  .menu-panel a:hover { background: var(--ink); color: var(--paper); }
+  .menu-panel a:hover span { color: var(--accent); }
+  .menu-cta { border-top: 1px solid var(--hair); margin-top: 4px; color: var(--accent) !important; }
+  .menu-cta span { color: var(--accent) !important; }
+
+  /* hero */
+  .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+    padding: 96px clamp(12px, 2vw, 26px) 56px; position: relative; }
+  h1 { margin: 0; display: flex; flex-direction: column; line-height: .78; }
+  /* Archivo wdth125/wght800 measured: TEJAS = 4.04× font-size, CHANDRASHEKAR = 11.67×.
+     Sizes below keep both lines at the same rendered width. */
+  .w { font-variation-settings: 'wdth' 125, 'wght' 800; font-size: 17vw; letter-spacing: -.035em; display: block;
+    opacity: 0; transform: translateY(.14em); animation: up 1s cubic-bezier(.16,1,.3,1) forwards; animation-delay: var(--d, 0ms); }
+  .w.r { text-align: right; color: var(--accent); font-size: 5.9vw; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .w { animation: none; opacity: 1; transform: none; } }
+
+  .scrollcue { position: absolute; bottom: 22px; left: clamp(12px, 2vw, 26px); font-size: 11px;
+    letter-spacing: .2em; display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0; }
+  .scrollcue span { width: 30px; height: 1px; background: var(--muted); }
+
+  /* PUNCTUATION 1 — marquee */
+  .marquee { background: var(--accent); color: var(--ink); border-block: 2px solid var(--ink); overflow: hidden; padding: 11px 0; }
+  .track { display: flex; width: max-content; animation: slide 30s linear infinite; }
+  .track span { font-family: 'Anton', Impact, sans-serif; font-size: clamp(20px, 2.6vw, 34px); letter-spacing: .01em;
+    display: flex; align-items: center; gap: 26px; white-space: nowrap; padding-right: 26px; }
+  .track i { font-style: normal; font-size: 14px; }
+  @keyframes slide { to { transform: translateX(-33.333%); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+
+  .statement { padding: clamp(70px, 14vh, 150px) clamp(16px, 6vw, 110px); }
+  .big { font-size: clamp(26px, 4.2vw, 58px); line-height: 1.12; letter-spacing: -.025em;
+    font-variation-settings: 'wght' 500; margin: 0; max-width: 20ch; }
+  .big em { font-style: normal; color: var(--accent); font-variation-settings: 'wght' 700; }
+
+  /* activity */
+  .activity { padding: 0 clamp(12px, 2vw, 26px) clamp(60px, 10vh, 120px); }
+  .sec-bar { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--ink); padding-top: 10px; margin-bottom: 24px; }
+  #mp-canvas { width: 100%; display: block; }
+  .hint { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
+
+  /* PUNCTUATION 2 — hard-shadow blocks */
+  .blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; margin-top: 40px; }
+  .block { border: 2px solid var(--ink); background: var(--paper); padding: 18px; box-shadow: 6px 6px 0 var(--ink); }
+  .block b { display: block; font-variation-settings: 'wdth' 112, 'wght' 800; font-size: clamp(30px, 3.6vw, 48px);
+    line-height: 1; letter-spacing: -.03em; }
+  .block span { display: block; margin-top: 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .block.b1 { background: var(--accent); color: var(--ink); }
+  .block.b1 span { color: #4a1a00; }
+
+  /* PUNCTUATION 3 — inverted full-bleed work section */
+  .work { background: var(--ink); color: var(--paper); padding: clamp(56px, 9vh, 96px) clamp(12px, 2vw, 26px); }
+  .work-head { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+  .work-head h2 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: clamp(34px, 5.4vw, 72px);
+    line-height: .88; margin: 0; letter-spacing: -.01em; }
+  .work-head p { max-width: 42ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: #a8a49b; }
+  /* <details> rather than an anchor: the rows expand in place, which is honest about the
+     fact that there is nothing to navigate to, and gets keyboard + a11y semantics for free. */
+  .work .row { border-bottom: 1px solid #2a2a28; }
+  .work .row:first-of-type { border-top: 1px solid #2a2a28; }
+  .work .row > summary {
+    display: grid; grid-template-columns: 46px 1.1fr 1.4fr 90px 26px; gap: 20px; align-items: baseline;
+    padding: 22px 0; cursor: pointer; list-style: none;
+    transition: padding .3s cubic-bezier(.16,1,.3,1), background .3s;
+  }
+  .work .row > summary::-webkit-details-marker { display: none; }
+  .work .row > summary:hover { padding-left: 18px; background: #1a1a18; }
+  .work .row[open] > summary { background: #1a1a18; padding-left: 18px; }
+  .work .row > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* the affordance now matches what actually happens: a toggle, not a link */
+  .row-a { position: relative; justify-self: end; width: 14px; height: 14px; }
+  .row-a::before, .row-a::after {
+    content: ''; position: absolute; inset: 50% 0 auto; height: 1.5px; background: var(--accent);
+    transform: translateY(-50%); transition: transform .3s cubic-bezier(.16,1,.3,1);
+  }
+  .row-a::after { transform: translateY(-50%) rotate(90deg); }
+  .row[open] .row-a::after { transform: translateY(-50%) rotate(0deg); }
+
+  .row-body { padding: 0 26px 26px 66px; max-width: 92ch; }
+  .row-detail { margin: 0 0 20px; font-size: 15px; line-height: 1.72; color: #a8a49b; }
+  .row-meta { display: flex; flex-wrap: wrap; gap: 30px 44px; align-items: flex-start; }
+  .row-metrics { list-style: none; display: flex; flex-wrap: wrap; gap: 26px; margin: 0; padding: 0; }
+  .row-metrics li { display: flex; flex-direction: column; }
+  .row-metrics b { font-size: 22px; font-variation-settings: 'wdth' 112, 'wght' 700; letter-spacing: -.02em; color: var(--paper); }
+  .row-metrics span { margin-top: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: #6f6c65; }
+  .row-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .row-tags li { font-size: 11px; letter-spacing: .06em; border: 1px solid #3a3a37; border-radius: 99px; padding: 4px 10px; color: #a8a49b; }
+  .row-org { margin: 20px 0 0; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #6f6c65; }
+  .row-i { font-size: 11px; color: #6f6c65; letter-spacing: .1em; }
+  .row-t { font-size: clamp(18px, 2.2vw, 28px); font-variation-settings: 'wdth' 112, 'wght' 600; letter-spacing: -.02em; line-height: 1.12; }
+  .row-s { font-size: 13.5px; color: #a8a49b; line-height: 1.55; }
+  .row-m { font-size: 11px; color: #6f6c65; letter-spacing: .1em; }
+  .row-a { font-size: 15px; color: var(--accent); text-align: right; }
+
+  /* about */
+  .about { display: grid; grid-template-columns: 1.2fr .9fr; gap: clamp(28px, 6vw, 84px);
+    padding: clamp(60px, 10vh, 120px) clamp(12px, 2vw, 26px); align-items: start; }
+  .about-l > .lbl:first-child { border-top: 1px solid var(--ink); padding-top: 10px; }
+
+  .iam { font-size: clamp(28px, 3.6vw, 46px); font-variation-settings: 'wdth' 112, 'wght' 700;
+    letter-spacing: -.03em; margin: 22px 0 26px; line-height: 1; }
+  .iam em { font-style: normal; color: var(--accent); }
+
+  .body { font-size: clamp(15px, 1.5vw, 18.5px); line-height: 1.62; margin: 0 0 14px; max-width: 50ch; color: #4d4a44; }
+  .body b { color: var(--ink); font-variation-settings: 'wght' 700; }
+  .sub { margin-bottom: 0; color: var(--ink); }
+  .grp { margin: 0 0 28px; }
+  .closer { margin-top: 24px; font-style: italic; color: var(--muted); }
+
+  /* E's register: outlined pills, no rotation, no hard shadow — the restraint is the point */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px;
+    border: 1px solid var(--ink); border-radius: 99px; font-variation-settings: 'wght' 600;
+    transition: background .18s ease, color .18s ease; }
+  .tag:hover { background: var(--ink); color: var(--paper); }
+  .t-b { border-color: var(--accent); color: var(--accent); }
+  .t-b:hover { background: var(--accent); color: var(--paper); }
+  .t-c { border-color: var(--hair); color: var(--muted); }
+
+  .personal { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .personal li { font-size: 15px; padding-left: 20px; position: relative; }
+  .personal li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+  /* experience */
+  .exp { padding: clamp(56px, 9vh, 100px) clamp(12px, 2vw, 26px) 0; }
+  .rule { border-top: 1px solid var(--ink); padding-top: 10px; }
+  .roles { list-style: none; margin: 26px 0 0; padding: 0; }
+  .role { padding: 22px 0; border-bottom: 1px solid var(--hair); }
+  .role-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+  .role h3 { margin: 0; font-size: clamp(19px, 2.1vw, 26px); font-variation-settings: 'wdth' 112, 'wght' 700;
+    letter-spacing: -.02em; }
+  .role.current h3::after { content: '●'; color: var(--accent); font-size: 9px; vertical-align: middle; margin-left: 8px; }
+  .role-title { font-size: 14px; color: #4d4a44; }
+  .role-when { margin-left: auto; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .role-note { margin: 10px 0 0; font-size: 14.5px; line-height: 1.65; color: #4d4a44; max-width: 74ch; }
+  .edu { margin: 22px 0 0; font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+  .edu b { color: var(--ink); font-variation-settings: 'wght' 600; }
+
+  /* stretch so the sticky prop has vertical room to travel; a start-aligned grid item
+     is only as tall as its content, which gives position:sticky nothing to stick within */
+  .about-r { align-self: stretch; }
+
+  /* printer prop in E's palette — ink chassis, no toy colours */
+  .about-r {
+    --pr-body: #1c1b19;
+    --pr-body-2: #121110;
+    --pr-accent: var(--accent);
+    --pr-accent-2: #d9d3c6;
+    --pr-accent-3: #8f887a;
+    --pr-sheet: #ffffff;
+    --pr-ink: var(--ink);
+    --pr-outline: var(--ink);
+    --pr-page: var(--paper);
+    --pr-photo-filter: grayscale(1) contrast(1.06);
+    --pr-cap-font: 'Archivo', system-ui, sans-serif;
+    --pr-cap-size: clamp(17px, 2vw, 24px);
+    --pr-cap-skew: 0deg;
+    --pr-travel: 320px;
+  }
+
+  /* footer */
+  .foot { padding: clamp(50px, 8vh, 100px) clamp(12px, 2vw, 26px) 80px; border-top: 1px solid var(--ink); }
+  .foot h2 { margin: 0 0 36px; display: flex; flex-direction: column; line-height: .8; }
+  .foot .w { font-size: clamp(46px, 14vw, 210px); animation: none; opacity: 1; transform: none; }
+  .foot .w.r { font-size: clamp(46px, 14vw, 210px); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 30px; }
+  .foot-links a { color: var(--ink); text-decoration: none; font-size: clamp(15px, 1.8vw, 21px);
+    border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+  .foot-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .colophon { margin: 34px 0 0; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+
+  /* terminal, dressed in E's palette — warm paper-on-ink rather than green phosphor */
+  .term-host {
+    --tm-bg: #14130f;
+    --tm-bar: #1d1b16;
+    --tm-border: #35322a;
+    --tm-fg: #f2eee4;
+    --tm-dim: #8a8477;
+    --tm-accent: var(--accent);
+    --tm-link: #e0a086;
+    --tm-ok: #9ccb6a;
+    --tm-error: #ff6b5b;
+    --tm-radius: 6px;
+  }
+
+  @media (max-width: 900px) {
+    .about { grid-template-columns: minmax(0, 1fr); }
+    .work .row { grid-template-columns: 34px minmax(0, 1fr) 26px; }
+    .row-s, .row-m { display: none; }
+    .meta.mid { display: none; }
+    .mp, .mp a, .mp button { cursor: auto; }
+    .cursor { display: none; }
+    .about-r { --pr-travel: 240px; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding-top: 76px; }
+    .w { font-size: 22.5vw; }
+    .w.r { font-size: 7.8vw; }
+    .foot .w, .foot .w.r { font-size: 17vw; }
+    .big { font-size: 28px; max-width: none; }
+    .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .block { box-shadow: 4px 4px 0 var(--ink); padding: 14px; }
+    .foot-links { flex-direction: column; gap: 14px; align-items: flex-start; }
+    .term-btn span { display: none; }
+  }
+</style>

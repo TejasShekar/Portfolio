@@ -1,0 +1,35 @@
+---
+// Side-by-side comparison route for all six explorations.
+//
+// Path param, not a query string: a query string can't exist at build time, so the old
+// `?variant=` version needed `prerender = false`, which meant the whole site required an
+// adapter and couldn't be deployed as static files. getStaticPaths emits six real pages.
+import Shell from '../../layouts/Shell.astro';
+import PrototypeSwitcher from '../../components/PrototypeSwitcher.tsx';
+import { FONTS, VARIANTS, type VariantKey } from '../../data/variants';
+
+import EditorialWarmth from '../../variants/EditorialWarmth.astro';
+import TerminalDark from '../../variants/TerminalDark.astro';
+import BrutalistPoster from '../../variants/BrutalistPoster.astro';
+import MotionMinimal from '../../variants/MotionMinimal.astro';
+import MinimalPunctuation from '../../variants/MinimalPunctuation.astro';
+import PosterPrecision from '../../variants/PosterPrecision.astro';
+
+export function getStaticPaths() {
+  return VARIANTS.map((v) => ({ params: { variant: v.key }, props: { name: v.name } }));
+}
+
+const variant = Astro.params.variant as VariantKey;
+const { name } = Astro.props;
+---
+
+<Shell fonts={FONTS[variant]} variant={variant} title={`${name} — prototype`} noindex>
+  {variant === 'a' && <EditorialWarmth />}
+  {variant === 'b' && <TerminalDark />}
+  {variant === 'c' && <BrutalistPoster />}
+  {variant === 'd' && <MotionMinimal />}
+  {variant === 'e' && <MinimalPunctuation />}
+  {variant === 'f' && <PosterPrecision />}
+
+  <PrototypeSwitcher client:load variants={VARIANTS} current={variant} />
+</Shell>

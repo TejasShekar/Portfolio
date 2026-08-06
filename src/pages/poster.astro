@@ -1,0 +1,10 @@
+---
+// Shipping route B of the A/B test — "Poster + Precision".
+import Shell from '../layouts/Shell.astro';
+import PosterPrecision from '../variants/PosterPrecision.astro';
+import { FONTS } from '../data/variants';
+---
+
+<Shell fonts={FONTS.f} variant="f">
+  <PosterPrecision />
+</Shell>
