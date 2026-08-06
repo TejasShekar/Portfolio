@@ -94,8 +94,16 @@ keep in sync. `tejas.run('cat mfe')` accepts the same string you would type into
 
 ## Deployment
 
-Static output, no adapter, no server. Any static host works — drop `dist/` on Vercel,
-Netlify, Cloudflare Pages or GitHub Pages.
+Static output, no adapter, no server — any static host works.
+
+**Vercel** is configured: `vercel.json` sets the framework, build and install commands, the
+output directory, immutable caching for fingerprinted `_astro/` assets, and baseline security
+headers. Import the repo and it should need no dashboard configuration.
+
+The one thing that isn't obvious: **`engines.node` must be `22.x`, not a range**. Astro 7
+requires Node ≥ 22.12, but Vercel resolves `engines.node` against a fixed set of majors and
+rejects ranges like `>=22.12.0` with a confusing "invalid Node.js version" error at build
+time. `.nvmrc` is *not* consulted by Vercel — it only helps locally under nvm.
 
 Before going live, set `site` in `astro.config.mjs` to the real origin so canonical URLs and
 Open Graph tags resolve.
