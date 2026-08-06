@@ -1,0 +1,330 @@
+---
+import { profile, projects, stack } from '../data/content';
+import { rollingYear, monthLabels, totals, byYear, years, capturedOn, weekdayProfile } from '../lib/contrib';
+
+const cols = rollingYear();
+const months = monthLabels(cols);
+const weekdays = weekdayProfile();
+const captured = new Date(`${capturedOn}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+---
+
+<div class="ew">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="mark" href="#top"><span class="dot"></span>{profile.name.toLowerCase()}</a>
+    <nav>
+      <a href="#work">Work</a>
+      <a href="#record">Record</a>
+      <a href="#about">About</a>
+      <a class="cta" href="#contact">Get in touch <span>↗</span></a>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <p class="eyebrow r" style="--d:0ms">
+      {profile.role} · {profile.years} years · {profile.location}
+    </p>
+    <h1 class="r" style="--d:80ms">
+      I build the parts<br />
+      of the frontend<br />
+      <em>nobody sees</em><br />
+      until they break.
+    </h1>
+    <div class="hero-foot r" style="--d:240ms">
+      <p class="lede">
+        Build pipelines, module boundaries, deploy paths. The unglamorous half —
+        and the half that decides whether the visible half ever ships.
+      </p>
+      <dl class="clock">
+        <div><dt>Based</dt><dd>{profile.location}</dd></div>
+        <div><dt>Local</dt><dd>{profile.timezone}</dd></div>
+        <div><dt>Status</dt><dd class="open">Open to work</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="record" id="record">
+    <div class="sec-head">
+      <h2>The record</h2>
+      <p class="mono">Snapshotted {captured} · {totals.contributions.toLocaleString()} contributions</p>
+    </div>
+
+    <figure class="graph">
+      <div class="graph-scroll">
+        <div class="months" style={`grid-template-columns:repeat(${cols.length},10px)`}>
+          {months.map((m) => <span style={`grid-column:${m.col + 1};grid-row:1`}>{m.label}</span>)}
+        </div>
+        <div class="grid" style={`grid-template-columns:repeat(${cols.length},10px)`}>
+          {cols.map((week) =>
+            week.map((d) =>
+              d ? (
+                <i class={`cell l${d.level}`} title={`${d.count} on ${d.date}`}></i>
+              ) : (
+                <i class="cell empty"></i>
+              ),
+            ),
+          )}
+        </div>
+      </div>
+      <figcaption>
+        <span class="mono">Less</span>
+        <i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i>
+        <i class="cell l3"></i><i class="cell l4"></i>
+        <span class="mono">More</span>
+      </figcaption>
+    </figure>
+
+    <div class="stats">
+      {years.map((y) => (
+        <div class="stat">
+          <span class="n">{byYear[y].contributions.toLocaleString()}</span>
+          <span class="l mono">{y} · {byYear[y].active_days} active days</span>
+        </div>
+      ))}
+      <div class="stat">
+        <span class="n">{totals.best_day.count}</span>
+        <span class="l mono">busiest day · {totals.best_day.date}</span>
+      </div>
+    </div>
+
+    <div class="rhythm">
+      <p class="mono small">Weekly rhythm</p>
+      <div class="bars">
+        {weekdays.map((d) => (
+          <div class="bar">
+            <div class="fill" style={`--h:${Math.max(4, d.pct * 100)}%`}></div>
+            <span class="mono small">{d.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="sec-head">
+      <h2>Selected work</h2>
+      <p class="mono">
+        Everything below shipped inside a private codebase. The problems are described
+        in full; the source can't be linked.
+      </p>
+    </div>
+
+    <ol class="entries">
+      {projects.map((p) => (
+        <li class="entry">
+          <div class="entry-index">
+            <span class="mono">{p.index}</span>
+            {p.locked && <span class="lock" title="Private repository">🔒 Private</span>}
+          </div>
+          <div class="entry-body">
+            <p class="kicker mono">{p.kicker}</p>
+            <h3>{p.title}</h3>
+            <p class="summary">{p.summary}</p>
+            <p class="detail">{p.detail}</p>
+            <div class="entry-meta">
+              <ul class="metrics">
+                {p.metrics.map((m) => (
+                  <li><b>{m.value}</b><span class="mono">{m.label}</span></li>
+                ))}
+              </ul>
+              <ul class="tags">
+                {p.stack.map((s) => <li class="mono">{s}</li>)}
+              </ul>
+            </div>
+            <p class="org mono">{p.org} · {p.domain} · {p.period}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="about" id="about">
+    <div class="sec-head"><h2>About</h2></div>
+    <div class="about-grid">
+      <div class="prose">
+        {profile.bio.map((para) => <p>{para}</p>)}
+      </div>
+      <div class="stack">
+        {Object.entries(stack).map(([group, items]) => (
+          <div class="stack-group">
+            <p class="mono small">{group}</p>
+            <ul>{items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <footer class="contact" id="contact">
+    <h2>Let's talk.</h2>
+    <p class="lede">
+      Looking for frontend work where the infrastructure matters as much as the interface.
+    </p>
+    <ul class="links">
+      <li><a href={`mailto:${profile.email}`}>{profile.email} <span>↗</span></a></li>
+      <li><a href={profile.github}>github.com/{profile.handle} <span>↗</span></a></li>
+    </ul>
+    <p class="colophon mono">
+      Built with Astro. Contribution data captured {captured} and stored locally —
+      it stops depending on GitHub the moment it's fetched.
+    </p>
+  </footer>
+</div>
+
+<style>
+  .ew {
+    --paper: #fdfbf5;
+    --paper-2: #f6f1e6;
+    --ink: #1a1815;
+    --ink-soft: #57534a;
+    --ink-faint: #8f887a;
+    --rule: #ded6c6;
+    --accent: #c4543a;
+    --accent-soft: #e8dccd;
+
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Karla', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.28;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .04em; color: var(--ink-faint); }
+  .small { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px clamp(20px, 5vw, 64px);
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .mark { display: flex; align-items: center; gap: 8px; font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .dot { width: 9px; height: 9px; border-radius: 99px; background: var(--accent); }
+  .nav nav { display: flex; gap: 28px; align-items: center; }
+  .nav a { color: var(--ink-soft); text-decoration: none; font-size: 14px; }
+  .nav nav a:hover { color: var(--accent); }
+  .cta { border: 1px solid var(--rule); padding: 7px 14px; border-radius: 99px; }
+  .cta:hover { background: var(--accent); color: var(--paper) !important; border-color: var(--accent); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: clamp(60px, 12vh, 130px) clamp(20px, 5vw, 64px) 90px; max-width: 1200px; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 28px; }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'SOFT' 40, 'WONK' 1, 'opsz' 120;
+    font-weight: 500;
+    font-size: clamp(38px, 7.2vw, 96px);
+    line-height: .98;
+    letter-spacing: -.028em;
+    margin: 0;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); font-variation-settings: 'SOFT' 60, 'WONK' 1; }
+  .hero-foot { display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between; align-items: flex-end; margin-top: 52px; padding-top: 26px; border-top: 1px solid var(--rule); }
+  .lede { max-width: 46ch; color: var(--ink-soft); margin: 0; font-size: 18px; }
+  .clock { display: flex; gap: 36px; margin: 0; }
+  .clock dt { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-faint); }
+  .clock dd { margin: 4px 0 0; font-size: 14px; }
+  .open { color: var(--accent); }
+  .open::before { content: '●'; font-size: 8px; vertical-align: middle; margin-right: 6px; }
+
+  /* reveal */
+  .r { opacity: 0; transform: translateY(16px); animation: rise .85s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .r { animation: none; opacity: 1; transform: none; } }
+
+  /* ---------- sections ---------- */
+  section, footer { padding: 0 clamp(20px, 5vw, 64px); max-width: 1200px; }
+  .sec-head { border-top: 1px solid var(--ink); padding-top: 16px; margin: 90px 0 40px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: baseline; }
+  .sec-head h2 { font-family: 'Fraunces', serif; font-variation-settings: 'SOFT' 30, 'WONK' 1; font-weight: 500; font-size: clamp(26px, 3.2vw, 40px); margin: 0; letter-spacing: -.02em; }
+  .sec-head p { max-width: 52ch; margin: 0; line-height: 1.7; }
+
+  /* ---------- graph ---------- */
+  .graph { margin: 0; padding: 26px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper-2); }
+  .graph-scroll { overflow-x: auto; padding-bottom: 6px; }
+  /* months must share the heatmap's exact column pitch, or the axis drifts */
+  .months { display: grid; gap: 3px; width: max-content; margin-bottom: 6px; }
+  .months span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-faint); white-space: nowrap; }
+  .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); gap: 3px; width: max-content; }
+  .cell { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .l0 { background: #e7e0d2; }
+  .l1 { background: #eab79f; }
+  .l2 { background: #dc8f6d; }
+  .l3 { background: #cc6a46; }
+  .l4 { background: var(--accent); }
+  .empty { background: transparent; }
+  figcaption { display: flex; align-items: center; gap: 4px; margin-top: 14px; }
+  figcaption .mono { margin: 0 6px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 20px; }
+  .stat { background: var(--paper); padding: 22px 20px; }
+  .stat .n { display: block; font-family: 'Fraunces', serif; font-variation-settings: 'SOFT' 30; font-size: 40px; line-height: 1; letter-spacing: -.03em; }
+  .stat .l { display: block; margin-top: 8px; }
+
+  .rhythm { margin-top: 34px; }
+  .bars { display: flex; gap: 10px; align-items: flex-end; height: 90px; margin-top: 12px; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 8px; }
+  .fill { width: 100%; height: var(--h); background: linear-gradient(180deg, var(--accent), #e0a086); border-radius: 3px 3px 0 0; }
+
+  /* ---------- work ---------- */
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entry { display: grid; grid-template-columns: 120px 1fr; gap: 32px; padding: 40px 0; border-top: 1px solid var(--rule); }
+  .entry:last-child { border-bottom: 1px solid var(--rule); }
+  .entry-index { display: flex; flex-direction: column; gap: 10px; }
+  .entry-index .mono { font-size: 13px; color: var(--ink); }
+  .lock { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .06em; color: var(--accent); border: 1px solid var(--accent-soft); background: #fff; padding: 3px 7px; border-radius: 4px; width: fit-content; }
+  .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: 10px; margin: 0 0 8px; }
+  .entry h3 { font-family: 'Fraunces', serif; font-variation-settings: 'SOFT' 30, 'WONK' 1; font-weight: 500; font-size: clamp(22px, 2.6vw, 32px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 12px; }
+  .summary { margin: 0 0 12px; font-size: 18px; max-width: 62ch; }
+  .detail { margin: 0 0 22px; color: var(--ink-soft); max-width: 68ch; font-size: 15.5px; }
+  .entry-meta { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
+  .metrics { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; }
+  .metrics li { display: flex; flex-direction: column; }
+  .metrics b { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; line-height: 1; }
+  .metrics span { margin-top: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .tags li { border: 1px solid var(--rule); border-radius: 99px; padding: 4px 10px; font-size: 11px; color: var(--ink-soft); }
+  .org { margin: 22px 0 0; }
+
+  /* ---------- about ---------- */
+  .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 60px; }
+  .prose p { margin: 0 0 18px; font-size: 18px; max-width: 58ch; }
+  .stack-group { margin-bottom: 22px; }
+  .stack-group ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack-group li { font-size: 13px; border-bottom: 1px solid var(--rule); padding: 2px 0; }
+  .stack-group li:not(:last-child)::after { content: ','; }
+
+  /* ---------- contact ---------- */
+  .contact { padding-bottom: 120px; margin-top: 90px; border-top: 1px solid var(--ink); padding-top: 50px; }
+  .contact h2 { font-family: 'Fraunces', serif; font-variation-settings: 'SOFT' 50, 'WONK' 1; font-weight: 500; font-size: clamp(44px, 8vw, 104px); margin: 0 0 18px; letter-spacing: -.035em; line-height: .95; }
+  .links { list-style: none; padding: 0; margin: 40px 0 0; }
+  .links li { border-top: 1px solid var(--rule); }
+  .links a { display: flex; justify-content: space-between; padding: 18px 0; color: var(--ink); text-decoration: none; font-size: clamp(18px, 2.4vw, 26px); font-family: 'Fraunces', serif; }
+  .links a:hover { color: var(--accent); padding-left: 10px; transition: .25s; }
+  .colophon { margin-top: 46px; max-width: 60ch; line-height: 1.8; }
+
+  @media (max-width: 860px) {
+    .entry { grid-template-columns: 1fr; gap: 14px; }
+    .entry-index { flex-direction: row; align-items: center; gap: 12px; }
+    .about-grid { grid-template-columns: 1fr; gap: 34px; }
+    .nav nav { gap: 16px; }
+    .nav nav a:not(.cta) { display: none; }
+  }
+</style>
