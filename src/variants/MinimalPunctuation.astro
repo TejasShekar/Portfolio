@@ -42,6 +42,12 @@ const ticker = [
     </nav>
   </header>
 
+  <!--
+    A main landmark lets screen-reader users jump straight past the header to the content.
+    It has to sit outside <header> and <footer> — those are their own landmarks, and nesting
+    banner or contentinfo inside main is invalid.
+  -->
+  <main>
   <section class="hero">
     <h1 aria-label={profile.fullName}>
       <span class="w" style="--d:0ms">TEJAS</span>
@@ -89,7 +95,7 @@ const ticker = [
   <!-- PUNCTUATION 3: full-bleed inverted section -->
   <section class="work" id="work">
     <div class="work-head">
-      <h2>HIGH<br />LIGHTS</h2>
+      <h2>THE<br />HIGHLIGHTS</h2>
       <p>Every repository below is private, so there's nothing to link to. Open any row for the problem, the approach and what it actually moved.</p>
     </div>
     {projects.map((p) => (
@@ -176,6 +182,8 @@ const ticker = [
       />
     </div>
   </section>
+
+  </main>
 
   <footer class="foot" id="contact">
     <h2><span class="w">GET IN</span><span class="w r">TOUCH</span></h2>
@@ -274,7 +282,18 @@ const ticker = [
     --paper: #fffdf7;
     --ink: #111111;
     --accent: #ff4d00;
-    --muted: #9c9890;
+    /*
+      Two companions to --accent and --muted, for small text only.
+      --accent-ink: #ff4d00 on cream measures 3.26:1 — fine for the display type and the
+        marquee, under the 4.5:1 floor for 11px labels. #D14200 gets those to 4.63:1.
+      --muted-ink: the muted grey for the inverted (ink-ground) work section. The old
+        #6f6c65 sat at 3.60:1 on #111; this reads 4.67:1.
+    */
+    --accent-ink: #D14200;
+    --muted-ink: #827e75;
+    /* 4.63:1 on the cream ground. The old #9c9890 measured 2.82:1 — under the 4.5:1 floor
+       for body text, and this token drives every caption and label on the page. */
+    --muted: #78736a;
     --hair: #e6e2d8;
 
     background: var(--paper);
@@ -383,7 +402,8 @@ const ticker = [
     line-height: 1; letter-spacing: -.03em; }
   .block span { display: block; margin-top: 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .block.b1 { background: var(--accent); color: var(--ink); }
-  .block.b1 span { color: #4a1a00; }
+  /* 4.65:1 on the orange block; #4a1a00 sat at 4.38:1, just under the line. */
+  .block.b1 span { color: #431700; }
 
   /* PUNCTUATION 3 — inverted full-bleed work section */
   .work { background: var(--ink); color: var(--paper); padding: clamp(56px, 9vh, 96px) clamp(12px, 2vw, 26px); }
@@ -420,14 +440,14 @@ const ticker = [
   .row-metrics { list-style: none; display: flex; flex-wrap: wrap; gap: 26px; margin: 0; padding: 0; }
   .row-metrics li { display: flex; flex-direction: column; }
   .row-metrics b { font-size: 22px; font-variation-settings: 'wdth' 112, 'wght' 700; letter-spacing: -.02em; color: var(--paper); }
-  .row-metrics span { margin-top: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: #6f6c65; }
+  .row-metrics span { margin-top: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted-ink); }
   .row-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
   .row-tags li { font-size: 11px; letter-spacing: .06em; border: 1px solid #3a3a37; border-radius: 99px; padding: 4px 10px; color: #a8a49b; }
-  .row-org { margin: 20px 0 0; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #6f6c65; }
-  .row-i { font-size: 11px; color: #6f6c65; letter-spacing: .1em; }
+  .row-org { margin: 20px 0 0; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-ink); }
+  .row-i { font-size: 11px; color: var(--muted-ink); letter-spacing: .1em; }
   .row-t { font-size: clamp(18px, 2.2vw, 28px); font-variation-settings: 'wdth' 112, 'wght' 600; letter-spacing: -.02em; line-height: 1.12; }
   .row-s { font-size: 13.5px; color: #a8a49b; line-height: 1.55; }
-  .row-m { font-size: 11px; color: #6f6c65; letter-spacing: .1em; }
+  .row-m { font-size: 11px; color: var(--muted-ink); letter-spacing: .1em; }
   .row-a { font-size: 15px; color: var(--accent); text-align: right; }
 
   /* about */
@@ -451,7 +471,8 @@ const ticker = [
     border: 1px solid var(--ink); border-radius: 99px; font-variation-settings: 'wght' 600;
     transition: background .18s ease, color .18s ease; }
   .tag:hover { background: var(--ink); color: var(--paper); }
-  .t-b { border-color: var(--accent); color: var(--accent); }
+  /* Border keeps the vivid accent; the 11.5px label needs the darker one to stay legible. */
+  .t-b { border-color: var(--accent); color: var(--accent-ink); }
   .t-b:hover { background: var(--accent); color: var(--paper); }
   .t-c { border-color: var(--hair); color: var(--muted); }
 
@@ -489,7 +510,7 @@ const ticker = [
     --pr-ink: var(--ink);
     --pr-outline: var(--ink);
     --pr-page: var(--paper);
-    --pr-photo-filter: grayscale(1) contrast(1.06);
+    /* Photo ships untreated — no filter, no blend. */
     --pr-cap-font: 'Archivo', system-ui, sans-serif;
     --pr-cap-size: clamp(17px, 2vw, 24px);
     --pr-cap-skew: 0deg;

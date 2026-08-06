@@ -4,20 +4,28 @@
 // and one deliberately quiet cream section so the loudness has something to push against.
 import { profile, projects, stack, about, experience, education } from '../data/content';
 import { rollingYear, totals, byYear, years, capturedOn } from '../lib/contrib';
+import { scatterTones } from '../lib/tones';
 import PhotoPrinter from '../components/PhotoPrinter.astro';
 import Terminal from '../components/Terminal.astro';
 
 const cols = rollingYear();
 const grid = cols.map((w) => w.map((d) => (d ? d.level : -1)));
-// Card colour scatter. Hashing the project id rather than using the index avoids the obvious
-// repeating stripe of `i % 4`, and being a pure function of the id it stays stable across
-// builds — a real Math.random() would reshuffle the poster on every deploy.
-// Step through the four tones with a stride co-prime to 4, so the sequence visits every colour
-// before repeating any: 1,0,3,2,1,0,3… Even spread, never two neighbours alike, and no obvious
-// stripe. Hashing the id was tried first and is strictly worse here — with only seven items a
-// hash gives no distribution guarantee at all (it put five of seven on one colour).
-const TONE_STRIDE = 3;
-const cardTone = (i: number) => (i * TONE_STRIDE + 1) % 4;
+// Card colour scatter. A fixed stride (`i * 3 + 1) % 4`) was used here and looked wrong: its
+// period is 4, and so is the widest column count, so every card landed in a column that was
+// permanently one colour and the whole grid read as vertical stripes. Any purely positional
+// formula has that failure mode — the fix is to state the adjacency constraint and solve it.
+//
+// CARD_COLUMNS must mirror the `.cards` breakpoints below. The grid is pinned to those exact
+// counts rather than `auto-fit`, because auto-fit's column count is a function of the viewport
+// and so is unknowable at build time. With 4 tones the solver can satisfy at most 3 forbidden
+// offsets, so adding a third breakpoint here will fail the build rather than ship a bad grid.
+const CARD_COLUMNS = [1, 2, 4];
+const cardTones = scatterTones({
+  count: projects.length,
+  palette: [0, 1, 2, 3], // 0 = cream (the bare .card), 1 = acid, 2 = ink, 3 = red
+  columns: CARD_COLUMNS,
+  seed: 4,
+});
 
 // Every claim here must be one Tejas shipped himself and can defend in a room.
 const ticker = [
@@ -46,6 +54,12 @@ const ticker = [
     </nav>
   </header>
 
+  <!--
+    A main landmark lets screen-reader users jump straight past the header to the content.
+    It has to sit outside <header> and <footer> — those are their own landmarks, and nesting
+    banner or contentinfo inside main is invalid.
+  -->
+  <main>
   <section class="hero" id="top">
     <!-- identity first: the poster used to say what I do and never who I am -->
     <div class="nameplate">
@@ -99,12 +113,12 @@ const ticker = [
 
   <section class="work" id="work">
     <div class="sec-title inv">
-      <h2>HIGH<br />LIGHTS</h2>
+      <h2>THE<br />HIGHLIGHTS</h2>
       <p class="note">ALL PRIVATE REPOS — PROBLEM &amp; OUTCOME DOCUMENTED, CODE CAN'T BE SHOWN.</p>
     </div>
     <div class="cards">
       {projects.map((p, i) => (
-        <article class={`card c${cardTone(i)}`}>
+        <article class={`card c${cardTones[i]}`}>
           <div class="card-top">
             <span class="num">{p.index}</span>
             {p.locked && <span class="locked">🔒 PRIVATE</span>}
@@ -169,7 +183,7 @@ const ticker = [
 
         <div class="grp">
           <p class="body">{about.personal.label}</p>
-          <div class="tags stacked">
+          <div class="tags">
             {about.personal.items.map((t, i) => (
               <span class="tag t-d" style={`--rot:${((i * 29) % 3) - 1}deg`}>{t}</span>
             ))}
@@ -190,6 +204,8 @@ const ticker = [
       </div>
     </div>
   </section>
+
+  </main>
 
   <footer class="hire-sec" id="hire">
     <h2 class="hugecta">LET'S<br />BUILD<br />SOMETHING</h2>
@@ -248,7 +264,13 @@ const ticker = [
     --ink: #0a0a0a;
     --paper: #f4f2ec;
     --acid: #e4ff1a;
-    --red: #ff3b1f;
+    /*
+      Deepened from #ff3b1f. Red is a background here, and every small label sitting on it
+      is cream — at the old neon value that pairing measured 3.18:1, which clears the 3:1
+      bar for display type but not the 4.5:1 one for body text. #D02508 puts cream at
+      4.75:1, so the tag pills, summaries and metric captions all pass.
+    */
+    --red: #D02508;
     --blue: #2b47ff;
     --shadow: 6px 6px 0 var(--ink);
 
@@ -292,8 +314,15 @@ const ticker = [
   .topbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
     padding: 12px clamp(14px, 2vw, 24px); border-bottom: 2px solid var(--paper);
     background: color-mix(in srgb, var(--ink) 62%, transparent);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%); }
+    /*
+      Order matters, and it cost a debugging session. The CSS minifier collapses a
+      prefixed/unprefixed pair and keeps whichever comes LAST. With the standard property
+      first, production shipped `-webkit-backdrop-filter` alone — and current Chrome has
+      dropped that alias, so the blur silently vanished in prod while dev (unminified,
+      both declarations intact) looked fine. Standard property last. Always.
+    */
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%); }
   @supports not (backdrop-filter: blur(1px)) {
     .topbar { background: var(--ink); }
   }
@@ -349,14 +378,21 @@ const ticker = [
   .bignum:nth-child(2) { background: var(--acid); color: var(--ink); border-color: var(--ink); box-shadow: 6px 6px 0 var(--paper); }
   .bignum:nth-child(2) span { color: #4a5200; }
   .bignum:nth-child(3) { background: var(--red); border-color: var(--ink); box-shadow: 6px 6px 0 var(--paper); }
-  .bignum:nth-child(3) span { color: #ffd8d1; }
+  /* A pink tint on red bottoms out at 2.71:1 whatever the red — full cream or nothing. */
+  .bignum:nth-child(3) span { color: var(--paper); }
 
 
   /* work */
   .work { background: var(--paper); color: var(--ink); }
   .work .sec-title h2 { color: var(--ink); }
   .work .note { color: #5a5852; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  /*
+    Pinned column counts, not `auto-fit`. The tone scatter in the frontmatter can only
+    guarantee "no two neighbours alike" for column counts it knows about, and auto-fit
+    resolves against the viewport at paint time. Every value here must appear in
+    CARD_COLUMNS above; `minmax(0, 1fr)` because a bare `1fr` won't shrink below its content.
+  */
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
   .card { border: 2px solid var(--ink); padding: 20px; background: var(--paper); color: var(--ink);
     display: flex; flex-direction: column; gap: 9px; transition: transform .18s, box-shadow .18s; }
   .card:hover { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 var(--ink); }
@@ -375,6 +411,12 @@ const ticker = [
   .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 0; margin: 5px 0 0; }
   .tags li { font-size: 10px; letter-spacing: .08em; border: 1px solid currentColor; padding: 2px 7px; }
   .period { font-size: 10px; letter-spacing: .14em; margin: auto 0 0; opacity: .65; padding-top: 8px; }
+  /*
+    `opacity` fades text toward whatever is behind it, so the resulting contrast depends on
+    the card colour — fine on the cream, acid and ink cards, which start near 19:1, but the
+    red card starts at 4.75:1 and has no room to give. Full strength there.
+  */
+  .card.c3 .kick, .card.c3 .period { opacity: 1; }
 
   /* the quiet one — grey noise ground so the stickers pop off it */
   .about { background: #e9e7e2; color: var(--ink); padding-block: clamp(64px, 11vh, 120px);
@@ -395,7 +437,6 @@ const ticker = [
   .closer { margin-top: 26px !important; font-style: italic; }
 
   .tags { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 14px; }
-  .tags.stacked { flex-direction: column; align-items: flex-start; gap: 12px; }
   .tag { font-family: 'Anton', Impact, sans-serif; font-size: clamp(13px, 1.5vw, 17px); letter-spacing: .02em;
     padding: 5px 12px 6px; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
     transform: rotate(var(--rot, 0deg)); transition: transform .18s ease, box-shadow .18s ease; }
@@ -411,7 +452,8 @@ const ticker = [
   .role { border: 2px solid var(--paper); background: var(--ink); }
   .role-bar { display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-bottom: 2px solid var(--paper); }
   .role-co { font-family: 'Anton', Impact, sans-serif; font-size: clamp(18px, 2.2vw, 26px); letter-spacing: .01em; }
-  .role-when { margin-left: auto; font-size: 10px; letter-spacing: .16em; color: #a5a49d; }
+  /* Only the blue and red bars use this; grey #a5a49d measured 2.43:1 and 1.42:1 on them. */
+  .role-when { margin-left: auto; font-size: 10px; letter-spacing: .16em; color: var(--paper); }
   .now { font-size: 10px; letter-spacing: .16em; background: var(--acid); color: var(--ink); padding: 2px 8px; }
   .role-body { padding: 14px; }
   .role-title { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acid); }
@@ -435,9 +477,8 @@ const ticker = [
     --pr-ink: var(--ink);
     --pr-outline: var(--ink);
     --pr-page: #e9e7e2;
-    --pr-photo-bg: var(--acid);
-    --pr-photo-filter: grayscale(1) contrast(1.22);
-    --pr-photo-blend: multiply;
+    /* Photo ships untreated — no filter, no blend. A grayscale+multiply duotone over the
+       acid ground was tried and read as a green cast rather than a print treatment. */
     --pr-cap-font: 'Anton', Impact, sans-serif;
     --pr-cap-size: clamp(20px, 2.4vw, 30px);
     --pr-cap-skew: -7deg;
@@ -471,6 +512,10 @@ const ticker = [
     --tm-shadow: 12px 12px 0 rgba(228, 255, 26, .22);
   }
 
+  /* Below this the four tracks fall under ~280px and the card headings start wrapping badly. */
+  @media (max-width: 1180px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 900px) {
     .about-cols { grid-template-columns: minmax(0, 1fr); }
     .topbar nav a:not(.hire) { display: none; }

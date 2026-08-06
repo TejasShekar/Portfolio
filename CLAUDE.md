@@ -59,6 +59,12 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **Scroll-driven effects must not change layout.** The printer's feed height was derived from
   scroll progress *and* fed back into it — a loop. Animate `clip-path` or `transform`, never a
   property that resizes the element the measurement depends on.
+- **`auto-fit` makes column count unknowable at build time.** The poster's card colours are
+  solved as a graph colouring (`src/lib/tones.ts`), and vertical adjacency is `i + columns` —
+  so the grid had to be pinned to explicit column counts. `CARD_COLUMNS` in
+  `PosterPrecision.astro` must mirror the `.cards` breakpoints; the solver throws at build
+  time if a new breakpoint makes the constraint unsatisfiable. Four tones support at most
+  three distinct column counts.
 - **Derived UI state belongs in one slot, not in scrollback.** Tab-completion candidates were
   appended as output and needed ever-cleverer de-duplication; the fix was a single
   `.term-hint` element rewritten in place. If you're writing de-dup logic, check whether the
