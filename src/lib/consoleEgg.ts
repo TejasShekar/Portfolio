@@ -8,16 +8,26 @@
 // Banner is ANSI Shadow (patorjk.com/software/taag). Chosen over the TheDraw fonts because
 // those encode colour as ANSI escape sequences, which browser consoles don't interpret —
 // they'd print as literal garbage. Block + box-drawing glyphs render anywhere.
+//
+// Stacked onto two lines rather than one. A single 91-column row is wider than most docked
+// devtools panels, and the console soft-wraps mid-glyph rather than scrolling, which shears
+// the letterforms apart. 48 columns fits anything.
 
 import { COMMANDS, createShell, type Line, type ShellData, type Tone } from './shell';
 
 const BANNER = String.raw`
-████████╗███████╗     ██╗ █████╗ ███████╗  ███████╗██╗  ██╗███████╗██╗  ██╗ █████╗ ██████╗
-╚══██╔══╝██╔════╝     ██║██╔══██╗██╔════╝  ██╔════╝██║  ██║██╔════╝██║ ██╔╝██╔══██╗██╔══██╗
-   ██║   █████╗       ██║███████║███████╗  ███████╗███████║█████╗  █████╔╝ ███████║██████╔╝
-   ██║   ██╔══╝  ██   ██║██╔══██║╚════██║  ╚════██║██╔══██║██╔══╝  ██╔═██╗ ██╔══██║██╔══██╗
-   ██║   ███████╗╚█████╔╝██║  ██║███████║  ███████║██║  ██║███████╗██║  ██╗██║  ██║██║  ██║
-   ╚═╝   ╚══════╝ ╚════╝ ╚═╝  ╚═╝╚══════╝  ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝`;
+████████╗███████╗     ██╗ █████╗ ███████╗
+╚══██╔══╝██╔════╝     ██║██╔══██╗██╔════╝
+   ██║   █████╗       ██║███████║███████╗
+   ██║   ██╔══╝  ██   ██║██╔══██║╚════██║
+   ██║   ███████╗╚█████╔╝██║  ██║███████║
+   ╚═╝   ╚══════╝ ╚════╝ ╚═╝  ╚═╝╚══════╝
+███████╗██╗  ██╗███████╗██╗  ██╗ █████╗ ██████╗
+██╔════╝██║  ██║██╔════╝██║ ██╔╝██╔══██╗██╔══██╗
+███████╗███████║█████╗  █████╔╝ ███████║██████╔╝
+╚════██║██╔══██║██╔══╝  ██╔═██╗ ██╔══██║██╔══██╗
+███████║██║  ██║███████╗██║  ██╗██║  ██║██║  ██║
+╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝`;
 
 const MONO = 'font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 
@@ -62,7 +72,9 @@ function print(lines: Line[]) {
 export function initConsoleEgg(data: ShellData) {
   const shell = createShell(data);
 
-  console.log(`%c${BANNER}\n`, `${MONO};color:#22c55e;font-size:11px;line-height:1.02`);
+  // 11px was compensating for the old single-line width; at 48 columns it can breathe.
+  // line-height stays near 1 so the glyph rows join into solid letterforms.
+  console.log(`%c${BANNER}\n`, `${MONO};color:#22c55e;font-size:12px;line-height:1.02`);
   print([
     { text: `  ${data.profile.fullName} — ${data.profile.role}`, tone: 'head' },
     { text: `  ${data.profile.location} · ${data.profile.timezone}`, tone: 'dim' },

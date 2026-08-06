@@ -13,9 +13,9 @@ export const profile = {
   years: 3,
   location: "Bangalore, India",
   timezone: "GMT +5:30",
-  // No phone number and no résumé PDF here on purpose — this repo may go public, and both
-  // would live in git history forever. Email and LinkedIn are the intended contact path.
-  email: "tejas.chandrashekar1@gmail.com",
+  // No phone number, no email address and no résumé PDF here on purpose — this repo may go
+  // public, and all three would live in git history forever. LinkedIn and GitHub are the
+  // whole contact path; both are already public profiles, so publishing them costs nothing.
   github: "https://github.com/TejasShekar",
   linkedin: "https://linkedin.com/in/tejasshekar",
 

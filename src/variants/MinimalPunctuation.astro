@@ -1,7 +1,11 @@
 ---
 // E — Motion Minimal as the shell, Brutalist Poster devices as punctuation.
-// Calm base, three loud moments: the orange marquee, the hard-shadow stat blocks,
-// and the full-bleed ink section that inverts the page mid-scroll.
+// Calm base, two loud moments: the hard-shadow stat blocks, and the full-bleed ink
+// section that inverts the page mid-scroll.
+//
+// The hero marquee was a third — a solid orange band — and was cut back to hairlines.
+// A filled band was doing the same job as the ink inversion but 3000px earlier, so the
+// inversion no longer landed as a turn. Volume now lives in the letterforms, not a field.
 import { profile, projects, stack, about, experience, education } from '../data/content';
 import { rollingYear, totals, byYear, years, capturedOn } from '../lib/contrib';
 import PhotoPrinter from '../components/PhotoPrinter.astro';
@@ -33,12 +37,12 @@ const ticker = [
     </div>
 
     <nav class="menu-panel" id="mp-menu" hidden>
-      <a href="#work"><span>01</span> Highlights</a>
       <a href="#activity"><span>02</span> Activity</a>
+      <a href="#work"><span>01</span> Highlights</a>
       <a href="#experience"><span>03</span> Experience</a>
       <a href="#about"><span>04</span> About</a>
       <a href="#contact"><span>05</span> Contact</a>
-      <a href={`mailto:${profile.email}`} class="menu-cta"><span>→</span> Email me</a>
+      <a href={profile.linkedin} class="menu-cta"><span>→</span> Message me</a>
     </nav>
   </header>
 
@@ -53,15 +57,19 @@ const ticker = [
       <span class="w" style="--d:0ms">TEJAS</span>
       <span class="w r" style="--d:120ms">CHANDRASHEKAR</span>
     </h1>
+    <!--
+      PUNCTUATION 1: full-bleed marquee. Inside the hero, directly under the name, the way
+      D's reel sits under its own. As a sibling after a 100svh hero it landed entirely below
+      the fold, so the first screen was a name floating in empty space.
+    -->
+    <div class="marquee" aria-hidden="true">
+      <div class="track">
+        {[...ticker, ...ticker, ...ticker].map((t) => <span>{t}<i>✳</i></span>)}
+      </div>
+    </div>
+
     <p class="scrollcue"><span></span> SCROLL</p>
   </section>
-
-  <!-- PUNCTUATION 1: full-bleed marquee -->
-  <div class="marquee" aria-hidden="true">
-    <div class="track">
-      {[...ticker, ...ticker, ...ticker].map((t) => <span>{t}<i>✳</i></span>)}
-    </div>
-  </div>
 
   <section class="statement">
     <p class="big">
@@ -188,7 +196,6 @@ const ticker = [
   <footer class="foot" id="contact">
     <h2><span class="w">GET IN</span><span class="w r">TOUCH</span></h2>
     <div class="foot-links">
-      <a href={`mailto:${profile.email}`}>{profile.email}</a>
       <a href={profile.github}>github.com/{profile.handle}</a>
       <a href={profile.linkedin}>linkedin</a>
     </div>
@@ -360,8 +367,11 @@ const ticker = [
   .menu-cta span { color: var(--accent) !important; }
 
   /* hero */
-  .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-    padding: 96px clamp(12px, 2vw, 26px) 56px; position: relative; }
+  /* The inline padding is a token because the marquee has to cancel it exactly to stay
+     full-bleed from inside the hero. Two hand-copied clamp() values would drift apart. */
+  .hero { --hero-pad: clamp(12px, 2vw, 26px);
+    min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+    padding: 96px var(--hero-pad) 56px; position: relative; }
   h1 { margin: 0; display: flex; flex-direction: column; line-height: .78; }
   /* Archivo wdth125/wght800 measured: TEJAS = 4.04× font-size, CHANDRASHEKAR = 11.67×.
      Sizes below keep both lines at the same rendered width. */
@@ -375,12 +385,38 @@ const ticker = [
     letter-spacing: .2em; display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0; }
   .scrollcue span { width: 30px; height: 1px; background: var(--muted); }
 
-  /* PUNCTUATION 1 — marquee */
-  .marquee { background: var(--accent); color: var(--ink); border-block: 2px solid var(--ink); overflow: hidden; padding: 11px 0; }
-  .track { display: flex; width: max-content; animation: slide 30s linear infinite; }
-  .track span { font-family: 'Anton', Impact, sans-serif; font-size: clamp(20px, 2.6vw, 34px); letter-spacing: .01em;
-    display: flex; align-items: center; gap: 26px; white-space: nowrap; padding-right: 26px; }
-  .track i { font-style: normal; font-size: 14px; }
+  /*
+    PUNCTUATION 1 — marquee.
+
+    No background and no colour of its own: it inherits the page's paper and ink, so it is a
+    RULE rather than an object. That is the whole decision. A solid field here — orange or
+    ink — competed with the `.work` inversion for the same job and arrived 3000px earlier,
+    which spent the surprise. Hairlines are the one device nothing else on the page uses.
+
+    Anton at 22px keeps the volume in the letterforms rather than in a slab of colour.
+  */
+  .marquee { border-block: 1px solid var(--ink); padding: 10px 0; overflow: hidden; }
+  /* Break back out to the viewport edges from inside the hero's padding, and join the
+     name's entrance stagger one beat late (0ms / 120ms / 260ms) so it arrives as the
+     third line rather than as furniture that was already there. */
+  .hero .marquee { margin-top: 34px; margin-inline: calc(var(--hero-pad) * -1);
+    opacity: 0; transform: translateY(.4em);
+    animation: up 1s cubic-bezier(.16, 1, .3, 1) 260ms forwards; }
+  /* Must sit AFTER the rule it cancels. A media query adds no specificity, so this and the
+     rule above weigh the same and source order alone decides — grouped with `.w`'s
+     reduced-motion reset further up, it lost, and the marquee animated anyway. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero .marquee { animation: none; opacity: 1; transform: none; }
+  }
+  /* 20s, not the 30s this ran at when the type was 34px. `slide` travels a percentage of the
+     track's OWN width, so shrinking the type shortens the distance — holding the duration
+     would have quietly slowed the scroll. Retune this if the size changes again. */
+  .track { display: flex; width: max-content; animation: slide 20s linear infinite; }
+  .track span { font-family: 'Anton', Impact, sans-serif; font-size: clamp(16px, 1.9vw, 22px);
+    letter-spacing: .01em; display: flex; align-items: center; white-space: nowrap;
+    gap: 20px; padding-right: 20px; }
+  /* accent-ink, not accent: at .55em these glyphs are ~12px, and #ff4d00 on cream is 3.26:1. */
+  .track i { font-style: normal; font-size: .55em; color: var(--accent-ink); }
   @keyframes slide { to { transform: translateX(-33.333%); } }
   @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
 

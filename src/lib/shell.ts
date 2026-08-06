@@ -14,7 +14,6 @@ export type ShellData = {
     years: number;
     location: string;
     timezone: string;
-    email: string;
     github: string;
     linkedin: string;
     handle: string;
@@ -219,11 +218,10 @@ export const COMMANDS: Command[] = [
     run: (_a, d) => [
       t('Open to frontend roles', 'head'),
       BLANK,
-      t(`  email     ${d.profile.email}`, 'accent'),
-      t(`  github    ${d.profile.github.replace('https://', '')}`),
+      t(`  github    ${d.profile.github.replace('https://', '')}`, 'accent'),
       t(`  linkedin  ${d.profile.linkedin.replace('https://', '')}`),
       BLANK,
-      t('  `open email` · `open github` · `open linkedin`', 'dim'),
+      t('  `open github` · `open linkedin`', 'dim'),
     ],
   },
   {
@@ -233,12 +231,11 @@ export const COMMANDS: Command[] = [
     run: (args, d) => {
       const target = (args[0] ?? '').toLowerCase();
       const map: Record<string, string> = {
-        email: `mailto:${d.profile.email}`,
         github: d.profile.github,
         linkedin: d.profile.linkedin,
       };
       if (!map[target]) {
-        return [t(`open: unknown target '${target || '∅'}' — email | github | linkedin`, 'error')];
+        return [t(`open: unknown target '${target || '∅'}' — github | linkedin`, 'error')];
       }
       if (typeof window !== 'undefined') window.open(map[target], '_blank', 'noopener');
       return [t(`opening ${target}…`, 'ok')];
@@ -292,7 +289,7 @@ export function createShell(data: ShellData) {
   COMMANDS.forEach((c) => trie.insert(c.name));
   const argTrie = new Trie();
   data.projects.forEach((p) => argTrie.insert(p.id));
-  ['email', 'github', 'linkedin'].forEach((x) => argTrie.insert(x));
+  ['github', 'linkedin'].forEach((x) => argTrie.insert(x));
 
   const run = (input: string): { lines: Line[]; clear?: boolean; exit?: boolean } => {
     const [name, ...args] = tokenize(input);

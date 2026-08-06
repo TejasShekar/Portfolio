@@ -81,7 +81,8 @@ doubles the maintenance surface. Instead: the visual site loads immediately, and
   actual figures (7s→2s load, 8m→<2m build, ₹10L+ revenue unblocked, 8 codebases at 100%
   first-run), three roles, education, and the full stack. Earlier placeholder projects were
   replaced — the CV items are stronger than what memory alone produced.
-  Contact is live: tejas.chandrashekar1@gmail.com, linkedin.com/in/tejasshekar.
+  Contact is live: linkedin.com/in/tejasshekar and github.com/TejasShekar. No email
+  address anywhere — see the standing rule in CLAUDE.md.
   **Public handle is `TejasShekar`** (personal). `tejas-1206` was the WORK account, retired
   2026-08-07 — which is precisely why its contribution history was snapshotted to a file
   rather than fetched live.
@@ -147,5 +148,5 @@ it has no runtime dependency on GitHub at all.
 ## Content status
 
 `src/data/content.ts` holds real substance drawn from actual work, with provisional wording.
-Placeholders still to fill: `email`, `linkedin`, `resume`. Surname is deliberately absent
+Placeholders still to fill: none. Surname is deliberately absent
 from every variant — supply it if you want it used.
