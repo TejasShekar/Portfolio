@@ -1,15 +1,38 @@
 ---
 // Working REPL. Opened by any [data-term] control or Cmd/Ctrl+K, closed with Esc or `exit`.
-// All command behaviour lives in src/lib/shell.ts so this file is only presentation + input.
+// All command behaviour lives in src/lib/shell.ts, so this file is presentation, input, and
+// one more thing: it emits the build-time data snapshot that BOTH front-ends read. That sits
+// here rather than in each variant because the terminal and the console egg must never
+// disagree about the numbers, and one emitter is the only way to guarantee that.
 //
 // Themed by CSS custom properties, same pattern as PhotoPrinter:
 //   --tm-bg  --tm-fg  --tm-dim  --tm-accent  --tm-error  --tm-ok  --tm-border  --tm-bar
+import { rollingYear, totals, byYear, capturedOn } from '../lib/contrib';
+import { serialise } from '../lib/shellData';
+
 interface Props {
   id?: string;
   host?: string;
 }
 const { id = 'terminal', host = 'tejas@portfolio' } = Astro.props;
+
+/*
+  The shell's contribution numbers, resolved at BUILD time and shipped as data.
+  Importing `lib/contrib` from a client script instead pulled all 1,096 daily records
+  (703 of them zeros) into the bundle — 55 KB on every route carrying a terminal — so the
+  browser could re-derive four totals and a 52x7 grid that never change after the build.
+  This element is the single source: `initConsoleEgg` in each variant reads it too, because
+  the terminal and the console egg are two front-ends over one registry and must not drift.
+*/
+const shellData = serialise({
+  totals,
+  byYear,
+  capturedOn,
+  grid: rollingYear().map((w) => w.map((d) => (d ? d.level : -1))),
+});
 ---
+
+<script type="application/json" data-shell-data set:html={shellData}></script>
 
 <div class="term" id={id} data-terminal hidden>
   <div class="term-backdrop" data-term-close></div>
@@ -50,21 +73,14 @@ const { id = 'terminal', host = 'tejas@portfolio' } = Astro.props;
 <script>
   import { createShell, type Line } from '../lib/shell';
   import { profile, projects, experience, stack } from '../data/content';
-  import { totals, byYear, capturedOn, rollingYear } from '../lib/contrib';
+  import { read } from '../lib/shellData';
 
-  const shell = createShell({
-    profile,
-    projects,
-    experience,
-    stack,
-    totals,
-    byYear,
-    capturedOn,
-    grid: rollingYear().map((w) => w.map((d) => (d ? d.level : -1))),
-  });
-
+  // build-time numbers, not a re-derivation — see the payload comment above
+  const data = read();
   const root = document.querySelector<HTMLElement>('[data-terminal]');
-  if (root) {
+
+  if (root && data) {
+    const shell = createShell({ profile, projects, experience, stack, ...data });
     const out = root.querySelector<HTMLElement>('[data-term-out]')!;
     const input = root.querySelector<HTMLInputElement>('[data-term-input]')!;
     const body = root.querySelector<HTMLElement>('[data-term-body]')!;
@@ -111,7 +127,7 @@ const { id = 'terminal', host = 'tejas@portfolio' } = Astro.props;
     const banner = () => {
       write([
         { text: `${profile.fullName} — ${profile.role}`, tone: 'head' },
-        { text: `${projects.length} highlights · ${totals.contributions.toLocaleString()} contributions · snapshot ${capturedOn}`, tone: 'dim' },
+        { text: `${projects.length} highlights · ${data.totals.contributions.toLocaleString()} contributions · snapshot ${data.capturedOn}`, tone: 'dim' },
         { text: '' },
         { text: "type `help` — Tab completes, ↑ ↓ walks history", tone: 'accent' },
         { text: '' },
@@ -278,7 +294,10 @@ const { id = 'terminal', host = 'tejas@portfolio' } = Astro.props;
     scrollbar-width: thin;
     scrollbar-color: var(--tm-border, #2a3033) transparent;
   }
-  .term-body:focus { outline: none; }
+  /* The body is tabbable so the transcript can be scrolled by keyboard, so it must show
+     focus — it used to blanket `outline: none`, which left keyboard users with no idea
+     where they were. Suppressed only for pointer focus, which is what :focus-visible is for. */
+  .term-body:focus:not(:focus-visible) { outline: none; }
 
   /* Output lines are created in JS, so they never receive Astro's scoping attribute and a
      plain `.ln` rule would not match them. Anchor on .term-out (which IS in the template)

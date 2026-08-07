@@ -64,7 +64,18 @@ const ticker = [
     <!-- identity first: the poster used to say what I do and never who I am -->
     <div class="nameplate">
       <figure class="stamp">
-        <img src="/avatar.jpeg" alt={profile.fullName} width="460" height="460" fetchpriority="high" decoding="async" />
+        <!--
+          avatar-216.jpeg, not the 460px original: this box paints at 76px (58px under
+          640px), so 216 covers DPR 3 and the full-size file was ~6x oversized here.
+          Pre-generated and committed rather than built: regenerate with `pnpm img:avatar`
+          after ever replacing avatar.jpeg, or this goes stale silently. astro:assets would
+          do it automatically but needs `sharp` — 30 MB of platform binaries on every install
+          and every Vercel build, to resize one image. Revisit if this site ever grows a
+          gallery; until then two files and a script beat a native dependency.
+          The printer below keeps the 460px original, where 460 IS the correct 2x, and
+          og:image keeps pointing at it too — scrapers are unreliable with anything else.
+        -->
+        <img src="/avatar-216.jpeg" alt={profile.fullName} width="216" height="216" fetchpriority="high" decoding="async" />
       </figure>
       <div class="nameplate-text">
         <p class="name">{profile.surname ? `${profile.name} ${profile.surname}` : profile.name}</p>
@@ -225,8 +236,8 @@ const ticker = [
   import Lenis from 'lenis';
   import { initContribCanvas, initCursor } from '../lib/contribCanvas';
   import { initConsoleEgg } from '../lib/consoleEgg';
+  import { read as readShellData } from '../lib/shellData';
   import { profile, projects, stack, experience } from '../data/content';
-  import { totals, byYear, capturedOn, rollingYear } from '../lib/contrib';
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) {
@@ -252,10 +263,9 @@ const ticker = [
   }
 
   // same payload the terminal gets — one registry, two front-ends
-  initConsoleEgg({
-    profile, projects, experience, stack, totals, byYear, capturedOn,
-    grid: rollingYear().map((w) => w.map((day) => (day ? day.level : -1))),
-  });
+  // one payload, emitted by <Terminal>, so the two front-ends can never disagree
+  const shellData = readShellData();
+  if (shellData) initConsoleEgg({ profile, projects, experience, stack, ...shellData });
 </script>
 
 <style>

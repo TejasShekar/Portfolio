@@ -92,6 +92,34 @@ table {
   border-collapse: collapse;
 }
 
+/*
+ * Focus ring — deliberately global, and deliberately two-tone.
+ *
+ * Lighthouse scores 100 without this: automated tools check contrast and accessible names,
+ * not whether focus is PERCEIVABLE. Before it existed, /poster had no focus styling at all
+ * and E styled exactly one element (`.work summary`), so keyboard users got the browser
+ * default over black, orange and acid-yellow grounds where it is frequently invisible.
+ *
+ * A single colour cannot work here: these designs put interactive elements on cream, ink,
+ * acid, red and blue. So the ring is two rings — a light outline with a dark halo behind it.
+ * Whichever one disappears into the background, the other one shows. `outline` is used for
+ * the inner ring rather than a second box-shadow because outlines follow border-radius but
+ * never affect layout or get clipped by a parent's overflow.
+ *
+ * :focus-visible, not :focus — mouse users should never see this, only keyboard/AT users.
+ *
+ * No border-radius here, deliberately. An earlier version set one and it was a bug: that
+ * property applies to the ELEMENT, not the ring, so focusing the pill-shaped `.cta` squared
+ * it off to 2px and the terminal's 3px esc button shifted too. A focus style must be purely
+ * additive — never change the geometry of the thing it is describing. It costs nothing to
+ * omit, because outline and box-shadow both already follow whatever radius the element has.
+ */
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px #000;
+}
+
 /* respect the OS setting rather than animating regardless */
 @media (prefers-reduced-motion: reduce) {
   *,

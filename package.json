@@ -13,6 +13,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "img:avatar": "sips -Z 216 public/avatar.jpeg --out public/avatar-216.jpeg",
     "check": "astro check",
     "astro": "astro"
   },

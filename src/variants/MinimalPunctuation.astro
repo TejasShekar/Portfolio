@@ -37,8 +37,8 @@ const ticker = [
     </div>
 
     <nav class="menu-panel" id="mp-menu" hidden>
-      <a href="#activity"><span>02</span> Activity</a>
-      <a href="#work"><span>01</span> Highlights</a>
+      <a href="#activity"><span>01</span> Activity</a>
+      <a href="#work"><span>02</span> Highlights</a>
       <a href="#experience"><span>03</span> Experience</a>
       <a href="#about"><span>04</span> About</a>
       <a href="#contact"><span>05</span> Contact</a>
@@ -211,8 +211,8 @@ const ticker = [
   import Lenis from 'lenis';
   import { initContribCanvas, initCursor } from '../lib/contribCanvas';
   import { initConsoleEgg } from '../lib/consoleEgg';
+  import { read as readShellData } from '../lib/shellData';
   import { profile, projects, stack, experience } from '../data/content';
-  import { totals, byYear, capturedOn, rollingYear } from '../lib/contrib';
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) {
@@ -278,10 +278,9 @@ const ticker = [
   }
 
   // same payload the terminal gets — one registry, two front-ends
-  initConsoleEgg({
-    profile, projects, experience, stack, totals, byYear, capturedOn,
-    grid: rollingYear().map((w) => w.map((day) => (day ? day.level : -1))),
-  });
+  // one payload, emitted by <Terminal>, so the two front-ends can never disagree
+  const shellData = readShellData();
+  if (shellData) initConsoleEgg({ profile, projects, experience, stack, ...shellData });
 </script>
 
 <style>
