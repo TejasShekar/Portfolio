@@ -150,3 +150,59 @@ it has no runtime dependency on GitHub at all.
 `src/data/content.ts` holds real substance drawn from actual work, with provisional wording.
 Placeholders still to fill: none. Surname is deliberately absent
 from every variant — supply it if you want it used.
+
+## Round 4 — deployed, then tuned for real numbers
+
+The site went live at https://tejasshekar.vercel.app and everything below was driven by
+measuring it rather than by guessing. Current baseline lives in `CLAUDE.md`.
+
+### Decisions made, so they aren't re-litigated
+
+- **Fonts are self-hosted.** The Google Fonts stylesheet was 1 KB but blocked first render
+  for 461 ms: a separate origin needing DNS + TCP + TLS before a byte moved, which then
+  declared a *second* origin (`fonts.gstatic.com`, +273 ms) discovered only after the first
+  answered. On the critical path, origins cost more than bytes. Prototypes `a`/`b` keep the
+  remote sheet — they're scheduled for deletion and aren't worth six more font files.
+
+- **Poster card colours are a graph colouring** (`src/lib/tones.ts`), not a formula. Any
+  positional formula fails the same way: `(i * 3 + 1) % 4` has period 4, the grid rendered 4
+  columns, so every column was permanently one colour. The grid is pinned to explicit column
+  counts because `auto-fit` resolves against the viewport and so is unknowable at build time.
+
+- **The printer ejects by transport, not by wipe.** Both were built behind `?eject=` and
+  compared. `clip-path` opening downward reads as an image developing in place; translating
+  the sheet reads as a machine moving paper, because the pixel at the slot changes each frame.
+  Sizing is derived from the chassis viewBox — the sheet used to be wider than the machine it
+  came out of.
+
+- **E's hero marquee is hairlines, not a filled band.** Three candidates were built behind
+  `?mq=` (hairline / accent rules / inverted slim). A solid field — orange *or* ink — does the
+  same job as the `.work` ink inversion but 3000px earlier, which spends the surprise before
+  you've scrolled once. Volume now lives in the letterforms. It also moved *inside* the hero:
+  as a sibling after a 100svh section it sat entirely below the fold.
+
+- **No email anywhere.** LinkedIn + GitHub are the whole contact path. The address is still in
+  git history (`NOTES.md`, `content.ts`, pre-`b101ec7`) — accepted deliberately: private repo,
+  personal Gmail, not a credential. Rewriting history was offered and declined.
+
+- **Contribution figures ship as data, not as a bundle.** `Terminal.astro` emits one
+  `[data-shell-data]` payload that both the terminal and the console egg read. Importing
+  `lib/contrib` client-side pulled 1,096 daily records (703 zeros) to recompute four totals
+  and a grid already fixed at build time: 96,136 → 55,121 bytes of JS.
+
+### Security posture
+
+Audited, and the answer is mostly structural: no server, no storage, no credentials, no user
+data. Exactly one HTML sink exists — the escaped JSON payload in `Terminal.astro`. The
+terminal writes through `textContent` only; four XSS payloads typed into it were verified
+inert. `tejas.run()` dispatches over a fixed registry with no `eval`, no `Function` and no DOM
+write, and `window.tejas` is frozen and non-configurable so it can't be swapped out to phish.
+
+Two flaws found and fixed in `a21fbb3` (neither exploitable — the caller already has script
+execution — but both are shapes that matter elsewhere): the prototype-chain lookup in `open`,
+and console format-string injection via echoed arguments. Both have regression tests.
+
+### Verdict on the A/B
+
+Settled in practice: E ships at `/`, F at `/poster`. `a`–`d` have answered their question and
+are now pure cost — see Outstanding in `CLAUDE.md`.

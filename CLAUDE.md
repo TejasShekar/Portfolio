@@ -4,6 +4,43 @@ Personal portfolio for Tejas B Chandrashekar. Astro 7 + TypeScript, fully static
 Read `README.md` first for structure; this file covers what isn't obvious from the code,
 and the mistakes that are easy to repeat.
 
+## Where this stands
+
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). Two designs ship:
+variant E (`src/variants/MinimalPunctuation.astro`) at `/`, variant F
+(`src/variants/PosterPrecision.astro`) at `/poster`. `a`–`d` are earlier explorations kept
+only for comparison at `/prototype/*`.
+
+These are measured, not aspirational — treat them as the regression baseline and re-check
+after any change to fonts, CSS delivery, or the client bundle:
+
+| | `/` and `/poster` |
+|---|---|
+| Accessibility / Best Practices / SEO | 100 / 100 / 100, **0 failed audits** |
+| LCP | 152 ms (TTFB 43 ms + render delay 109 ms) |
+| CLS | 0.00 |
+| Render-blocking savings still available | **0 ms** |
+| Third-party origins | **0** — fonts are self-hosted in `public/fonts/` |
+| JS transferred | 16.3 KB |
+| JS in `dist/_astro` excluding the React chunk | 55,144 bytes |
+
+If a change makes third-party origins non-zero, or puts anything render-blocking on the
+critical path that isn't the site's own CSS, it has regressed the thing this site was tuned
+for. `/prototype/*` is deliberately exempt: it scores lower because of its `noindex` and the
+React runtime, and both die with the switcher.
+
+## Outstanding
+
+- **Delete prototypes `a`–`d`.** The single biggest remaining win: it removes
+  `client.CS_NhApi.js` (184 KB), `PrototypeSwitcher.tsx`, `src/pages/prototype/` and the
+  `@astrojs/react` integration — i.e. all React. It also stops the four dead variants taxing
+  every cross-cutting edit; the email removal had to touch all seven files. Waiting only on
+  Tejas confirming the A/B is settled.
+- **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
+  in `package.json` already wins, so every build logs a warning that the dashboard value is
+  being ignored. Fix it in the dashboard — do NOT delete `engines`, which would hand runtime
+  control to a setting invisible from the code.
+
 ## Running
 
 ```bash
@@ -89,10 +126,68 @@ Each of these cost real time and is still a live hazard in this codebase.
   `PosterPrecision.astro` must mirror the `.cards` breakpoints; the solver throws at build
   time if a new breakpoint makes the constraint unsatisfiable. Four tones support at most
   three distinct column counts.
+- **Same-specificity conflicts are decided by source order, and the source hides that.** Two
+  bugs shipped this way and neither was visible while reading the file. `.sheet { transform:
+  none }` sat harmlessly in a media query until `transform` became the printer's hiding
+  mechanism, at which point it silently won. A `prefers-reduced-motion` reset grouped with
+  `.w`'s lost to the `.hero .marquee` rule 50 lines below it, because **a media query adds no
+  specificity** — it gates, it does not weigh. Overrides belong adjacent to what they
+  override. After changing *how* something works, dump every built rule touching that property
+  and read it in cascade order: `grep -o "\.sel\[[^]]*\]{[^}]*}" dist/_astro/*.css`.
+- **A bundler moving code looks exactly like a bundler removing it.** Cutting the `contrib`
+  import from both variants made `contrib.DoyEDjRX.js` disappear and saved 41 bytes — the data
+  had relocated into the Terminal chunk, which went 2,741 → 43,625. Chunk boundaries are an
+  implementation detail that shifts whenever the import graph does. **Only the total means
+  anything**: `find dist/_astro -name '*.js' -exec stat -f %z {} \; | paste -sd+ - | bc`.
+- **Client-side imports hide in shared components.** The importer above was `Terminal.astro`,
+  pulled in *by* the variants. When tracing what's in a bundle the unit is the module graph,
+  not the file you're editing.
+- **`pnpm build` is not a typecheck.** Astro strips types without checking them, so a stale
+  `profile.email` compiles clean and ships `mailto:undefined`. `astro check` needs a dep that
+  isn't installed. For logic, execute the module — `node --experimental-strip-types` over a
+  copy with relative imports given extensions, or a vitest file.
+- **Astro does not scope `@keyframes` names.** Selectors get `data-astro-cid-*`; animation
+  names stay global. Two `slide` and two `up` already exist across variants, harmless only
+  because each page loads one variant's CSS. A shared component defining a common name would
+  be silently hijacked.
+- **`obj[userInput]` walks the prototype chain.** `open` indexed an object literal, so `open
+  constructor` and `open __proto__` passed a truthiness guard and reached `window.open()`.
+  `open toString` failed only because `.toLowerCase()` mangled it — a guard that passes by
+  coincidence reads as working. Use a `Map` (as `registry` does), `Object.create(null)`, or
+  `Object.hasOwn`.
+- **Don't build console output by concatenating into the format string.** `console.log('%c' +
+  text, style)` let `cat %cFAKE` inject live specifiers. `console.log('%c%s', style, text)`
+  substitutes literally and never re-scans.
+- **`astro:assets` requires `sharp`, and without it the build FAILS rather than degrading.**
+  Tried and reverted: 30 MB of platform binaries on every install and every Vercel build to
+  resize one image. `public/avatar-216.jpeg` is pre-generated instead — `pnpm img:avatar`.
+  Revisit only if this repo grows a real image set.
 - **Derived UI state belongs in one slot, not in scrollback.** Tab-completion candidates were
   appended as output and needed ever-cleverer de-duplication; the fix was a single
   `.term-hint` element rewritten in place. If you're writing de-dup logic, check whether the
   thing should have had one instance all along.
+
+## Verifying a change
+
+Three separate defects in this repo survived "I loaded the page and it looked right". These
+are the checks that actually caught things — worth the minutes:
+
+1. **Read the built output, not the source.** Cascade order and chunk totals are both only
+   visible in `dist/`. See the two traps above.
+2. **Break it on purpose.** After adding a test or a guard, mutate the code and confirm it
+   goes red. `expect(x).toBeDefined()` passes forever. The suite here is mutation-checked and
+   new tests should be too.
+3. **Execute, don't infer.** For anything logic-shaped, run it. The shell registry was
+   verified by calling `createShell` against real content, not by reading it.
+4. **Never run `pnpm build` while a dev server is up** — see Running, above.
+5. **Ask before starting or stopping servers.** Tejas runs `pnpm dev` himself and expects to
+   keep control of it. Use `pnpm preview` on a spare port (4399) for verification and stop it
+   when done. `lsof -nP -iTCP -sTCP:LISTEN | grep node` before building.
+6. **Measure performance against the deployment, never localhost.** The font work was a
+   network-latency win — two origins removed from the critical path — and is invisible
+   locally. Use `performance_start_trace` on the live URL; the Lighthouse MCP tool excludes
+   Performance. Close unrelated tabs first: a background Vercel dashboard once polluted a
+   trace with a phantom 4,712 ms critical path.
 
 ## Prototype variants
 
