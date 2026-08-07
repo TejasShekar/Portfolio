@@ -13,6 +13,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "img:avatar": "sips -Z 216 public/avatar.jpeg --out public/avatar-216.jpeg",
     "check": "astro check",
     "astro": "astro"
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4"
+    "@types/react-dom": "^19.2.4",
+    "vitest": "^4.1.10"
   }
 }

@@ -9,7 +9,15 @@ and the mistakes that are easy to repeat.
 ```bash
 pnpm dev --background     # manage with: pnpm astro dev stop | status | logs
 pnpm build                # must stay adapter-free and fully static
+pnpm test                 # vitest, pure logic only — no DOM, no browser
 ```
+
+**Never run `pnpm build` while a dev server is up.** Both share `node_modules/.vite`, but
+build sets `NODE_ENV=production`, so it rewrites the dev server's prebundled dependencies in
+production mode. React notices: its `jsx-dev-runtime` entry is a `NODE_ENV` conditional whose
+production half sets `exports.jsxDEV = void 0`, so hydration throws and React wipes the island
+— the prototype switcher renders server-side, flashes, and vanishes. Recover with
+`rm -rf node_modules/.vite` and restart.
 
 Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 
@@ -38,6 +46,20 @@ All copy lives in `src/data/content.ts`. Two standing rules:
   system are *not* his to claim: he did the analysis and the runbook, but the delivered work
   was done by others. This was asserted incorrectly once and had to be retracted. Project 05
   (Amplify/CloudFront → bare metal) and the npm→pnpm migration are confirmed his.
+
+## Tests
+
+`pnpm test` covers the three pure modules where a regression would otherwise be silent:
+`tones.ts` (the card colouring), `shellData.ts` (the payload escaping), `shell.ts` (the
+command registry, plus a guard that no email address can reappear in its output). Deliberately
+no DOM or component tests — everything visual in this repo has been verified by driving a real
+browser, and a jsdom approximation would give false confidence about layout and cascade order,
+which is precisely where the bugs have actually been.
+
+The suite is mutation-checked: removing the adjacency constraint from `scatterTones`, dropping
+the `<` escape from `serialise`, or reintroducing an email each make it fail. If you add a test
+here, break the code on purpose once and confirm it goes red — a green test that cannot fail is
+worse than no test, because it reads as coverage.
 
 ## Traps already hit here
 
