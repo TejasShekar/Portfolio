@@ -230,14 +230,22 @@ export const COMMANDS: Command[] = [
     desc: 'open a link in a new tab',
     run: (args, d) => {
       const target = (args[0] ?? '').toLowerCase();
-      const map: Record<string, string> = {
-        github: d.profile.github,
-        linkedin: d.profile.linkedin,
-      };
-      if (!map[target]) {
+      /*
+        A Map, not an object literal. `{github, linkedin}[target]` also resolves everything on
+        Object.prototype, so `open constructor` and `open __proto__` both passed the truthiness
+        guard and reached window.open() with a function and an object — `open toString` only
+        failed by luck, because toLowerCase() mangles the name. Map has no prototype chain to
+        walk, so unknown targets are unknown. Same reason `registry` above is a Map.
+      */
+      const targets = new Map([
+        ['github', d.profile.github],
+        ['linkedin', d.profile.linkedin],
+      ]);
+      const url = targets.get(target);
+      if (!url) {
         return [t(`open: unknown target '${target || '∅'}' — github | linkedin`, 'error')];
       }
-      if (typeof window !== 'undefined') window.open(map[target], '_blank', 'noopener');
+      if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener');
       return [t(`opening ${target}…`, 'ok')];
     },
   },

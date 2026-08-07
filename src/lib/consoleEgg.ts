@@ -54,7 +54,16 @@ function print(lines: Line[]) {
 
   const flush = () => {
     if (!buf.length) return;
-    console.log(`%c${buf.join('\n')}`, STYLE[tone]);
+    /*
+      `%s`, not string concatenation. Several commands echo their argument back — `cat %cFAKE`
+      returns "cat: %cfake: no such entry" — and interpolating that into the FORMAT string
+      hands the caller live console format specifiers, letting them restyle or fake console
+      output. Passing the text as a substitution argument makes any specifier inside it inert:
+      the console substitutes values literally and never re-scans them.
+      (The on-page terminal was never affected — it writes via textContent, which has no
+      format string to inject into.)
+    */
+    console.log('%c%s', STYLE[tone], buf.join('\n'));
     buf = [];
   };
 
@@ -74,7 +83,7 @@ export function initConsoleEgg(data: ShellData) {
 
   // 11px was compensating for the old single-line width; at 48 columns it can breathe.
   // line-height stays near 1 so the glyph rows join into solid letterforms.
-  console.log(`%c${BANNER}\n`, `${MONO};color:#22c55e;font-size:12px;line-height:1.02`);
+  console.log('%c%s', `${MONO};color:#22c55e;font-size:12px;line-height:1.02`, `${BANNER}\n`);
   print([
     { text: `  ${data.profile.fullName} — ${data.profile.role}`, tone: 'head' },
     { text: `  ${data.profile.location} · ${data.profile.timezone}`, tone: 'dim' },

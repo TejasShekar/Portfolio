@@ -61,6 +61,60 @@ describe('contact surface', () => {
   });
 });
 
+describe('lookups must not reach the prototype chain', () => {
+  /*
+   * `open` used an object literal, so `map[target]` also resolved everything on
+   * Object.prototype: `open constructor` and `open __proto__` passed the truthiness guard
+   * and called window.open() with a function and an object. `open toString` failed only by
+   * luck, because toLowerCase() mangles the name. Harmless here — anyone who can call this
+   * already has script execution — but it is the exact shape that becomes a real hole when
+   * the same pattern indexes routes, permissions or config on a server.
+   */
+  const inherited = ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty', 'prototype'];
+
+  it('`open` rejects inherited property names', () => {
+    for (const name of inherited) {
+      const res = shell.run(`open ${name}`);
+      expect(res.lines[0].tone, `open ${name}`).toBe('error');
+    }
+  });
+
+  it('`open` never calls window.open for an inherited name', () => {
+    const calls: unknown[] = [];
+    const g = globalThis as { window?: unknown };
+    const prior = g.window;
+    g.window = { open: (u: unknown) => calls.push(u) };
+    try {
+      for (const name of inherited) shell.run(`open ${name}`);
+    } finally {
+      if (prior === undefined) delete g.window;
+      else g.window = prior;
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('unknown commands do not resolve through the registry prototype', () => {
+    for (const name of inherited) {
+      expect(shell.run(name).lines[0].tone, name).toBe('error');
+    }
+  });
+});
+
+describe('console format-string safety', () => {
+  /*
+   * Several commands echo their argument back, and the console egg renders lines through
+   * console.log. Building the format string by concatenation (`'%c' + text`) handed the
+   * caller live specifiers — `cat %cFAKE` could restyle console output or fake a message.
+   * consoleEgg now passes text as a %s substitution, which is never re-scanned. This test
+   * guards the other half: that the registry keeps echoing input verbatim, so the fix has
+   * to stay on the rendering side rather than being papered over by sanitising here.
+   */
+  it('echoes argument text verbatim, leaving escaping to the renderer', () => {
+    expect(textOf('cat %cFAKE')).toContain('%cfake');
+    expect(textOf('open %s%s')).toContain('%s%s');
+  });
+});
+
 describe('tokenize', () => {
   it('splits on whitespace and drops empties', () => {
     expect(tokenize('  cat   project-01  ')).toEqual(['cat', 'project-01']);
