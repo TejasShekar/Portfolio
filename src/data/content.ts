@@ -337,3 +337,19 @@ export const about = {
   closer: "For now that's all. More will land here as it happens.",
 };
 
+
+// Copy for the "Under the surface" prototype at /under.
+export const underSurface = {
+  letter: [
+    "I'm Tejas, a frontend engineer in Bangalore. For over three years I've worked on what sits under the page: module boundaries, build pipelines, deploy paths, and the pager.",
+    "The house is what people see. The rest of this page is what I do.",
+  ],
+  descend: "This is the half of frontend nobody demos.",
+  room: {
+    projectId: "mfe",
+    title: "Four machines, one shaft",
+    hint: "Pull one out. The others keep running.",
+    idle: "Everything is running.",
+  },
+  end: "The other rooms aren't dug yet.",
+};

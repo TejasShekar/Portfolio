@@ -17,6 +17,7 @@ export const FONTS = {
   d: null, // Archivo — self-hosted
   e: null, // Archivo + Anton — self-hosted
   f: null, // Anton + Syne — self-hosted
+  h: null, // Anek Latin — self-hosted
 } as const;
 
 export type VariantKey = keyof typeof FONTS;
@@ -39,6 +40,7 @@ export const PRELOAD_FONTS: Record<VariantKey, readonly string[]> = {
   d: ['/fonts/archivo-latin.woff2'],
   e: ['/fonts/archivo-latin.woff2', '/fonts/anton-latin.woff2'],
   f: ['/fonts/anton-latin.woff2', '/fonts/syne-latin.woff2'],
+  h: ['/fonts/anek-latin.woff2'],
 };
 
 export const VARIANTS: { key: VariantKey; name: string; shipping: boolean }[] = [
