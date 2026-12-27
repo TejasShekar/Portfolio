@@ -27,7 +27,7 @@ outcomes instead of showing screenshots (every repo is private).
 
 ## The four variants
 
-Run `pnpm dev`, open `/prototype?variant=a`, cycle with the arrow keys or the bottom bar.
+Run `bun run dev`, open `/prototype?variant=a`, cycle with the arrow keys or the bottom bar.
 
 - **A — Editorial Warmth** (`?variant=a`)
   Cream `#FDFBF5`, Fraunces variable serif (SOFT/WONK axes), terracotta `#C4543A`, hairline

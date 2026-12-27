@@ -18,10 +18,10 @@ is the prototype switcher, which goes away when the A/B test concludes.
 ## Running it
 
 ```bash
-pnpm install
-pnpm dev          # http://localhost:4321
-pnpm build        # → dist/, fully static, no adapter needed
-pnpm preview
+bun install
+bun run dev          # http://localhost:4321
+bun run build        # → dist/, fully static, no adapter needed
+bun run preview
 ```
 
 Node 22 is required (see `.nvmrc`) — Astro 7's floor.
