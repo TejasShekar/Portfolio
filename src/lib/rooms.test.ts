@@ -11,8 +11,8 @@ describe('fill', () => {
 });
 
 describe('rooms', () => {
-  it('each point at a project that exists', () => {
-    const ids = projects.map((p) => p.id);
-    for (const room of Object.values(underSurface.rooms)) expect(ids).toContain(room.projectId);
+  it('show every project exactly once, as a room or a find', () => {
+    const rooms = Object.values(underSurface.rooms).flatMap((r) => ('alsoId' in r ? [r.projectId, r.alsoId] : [r.projectId]));
+    expect([...rooms, ...underSurface.finds].sort()).toEqual(projects.map((p) => p.id).sort());
   });
 });

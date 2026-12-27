@@ -195,11 +195,11 @@ export const projects: Project[] = [
     kicker: "Reliability",
     summary:
       "The person paged when it breaks. Incident triage, root-cause analysis, and cross-team debugging across frontend and backend, up to Sev-level outages.",
-    detail: `Owning production changes how you build. I run incident triage and root-cause analysis
+    detail: `Owning production changes how you build. I ran incident triage and root-cause analysis
       across the frontend estate, debugging across the boundary into backend systems when the cause
-      lives there. AWS RUM, Microsoft Clarity and session replay do the forensics — real user data
-      rather than reproduction guesswork — which also feeds back into reliability and UX work
-      before things break.`,
+      lived there. AWS RUM, Microsoft Clarity and session replay did the forensics — real user data
+      rather than reproduction guesswork — which also fed back into reliability and UX work
+      before things broke.`,
     org: "Onsurity",
     domain: "Insurtech / Reliability",
     period: "2024 – 2026",
@@ -363,6 +363,19 @@ export const underSurface = {
       turn: "Turn the valve",
       back: "Turn it back",
     },
+    store: {
+      projectId: "assets",
+      title: "Eight crates, no surprises",
+      start: "Eight codebases, all loading files from Cloudinary.",
+      audit: "Audit the crates",
+      auditing: "Looking for every asset reference...",
+      audited: "Every reference is found. Safe to move.",
+      move: "Move the crates",
+      blocked: "Not yet. A missed reference breaks a page three weeks later.",
+      moving: "Moving...",
+      moved: "8 of 8 landed on S3, first try.",
+      back: "Put them back",
+    },
     alarm: {
       projectId: "prod",
       title: "Where the pager rings",
@@ -378,6 +391,29 @@ export const underSurface = {
         { id: "service", name: "The service", label: "Service", fault: "a backend service timed out" },
       ],
     },
+    workshop: {
+      projectId: "bff-ts",
+      alsoId: "ai-audits",
+      title: "The newest dig",
+      start: "The BFF is all JavaScript. Swap the parts while it runs.",
+      swap: "Swap a part",
+      some: "{done} of {total} parts are typed.",
+      all: "All typed. The shapes come from the API schema.",
+      again: "Start over",
+      audit: "Run the audit",
+      auditing: "Checking {area}...",
+      audited: "Five areas checked, the same way every time.",
+      areas: ["Security", "Code", "Speed", "UI/UX", "Vitals"],
+    },
   },
-  end: "The other rooms aren't dug yet.",
+  finds: ["admin", "campaigns", "pnpm"],
+  layers: {
+    title: "The layers underneath",
+    note: "The deeper you go, the older it gets.",
+    bedrock: "Bedrock",
+  },
+  water: {
+    title: "You reached the water.",
+    note: "That's as deep as it goes. If something of yours needs digging, write to me.",
+  },
 };

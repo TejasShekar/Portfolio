@@ -1,0 +1,32 @@
+---
+// A smaller project, buried between two rooms.
+import { projects } from '../../data/content';
+
+const { id } = Astro.props as { id: string };
+const project = projects.find((p) => p.id === id)!;
+---
+
+<article class="find">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    {id === 'admin' && <g><path class="metal" d="M52 6h16v16h-16zM88 20l10 10l-9 9l-10-10z" /><circle class="gold" cx="60" cy="68" r="46" /><circle class="face" cx="60" cy="68" r="35" /><path class="slice" d="M60 68V33A35 35 0 0 1 94 60Z" /><path class="hand" d="M60 68V42M60 68l18-6" /></g>}
+    {id === 'campaigns' && <g><path class="wood" d="M12 58h96v48h-96z" /><path class="lid" d="M12 52q0-32 30-32h36q30 0 30 32z" /><path class="gold" d="M8 50h104v10H8zM52 48h16v24h-16z" /><path class="hand" d="M60 58v6" /><circle class="gold" cx="24" cy="106" r="9" /><circle class="gold" cx="41" cy="109" r="7" /></g>}
+    {id === 'pnpm' && <g><path class="wood" d="M8 78h32v32H8zM44 78h32v32H44zM80 78h32v32H80z" /><path class="gold" d="M44 42h32v32H44zM80 42h32v32H80z" /><path class="face" d="M80 6h32v32H80z" /></g>}
+  </svg>
+  <div>
+    <h3>{project.title}</h3>
+    <p>{project.summary}</p>
+    <p class="where">{project.org}, {project.period}</p>
+  </div>
+</article>
+
+<style>
+  .find { position: relative; z-index: 1; display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 28px; margin: 20vh 0 0 var(--pad); max-width: min(660px, calc(var(--pipe-x) - var(--pad) - 60px)); }
+  svg { width: 100%; transform: rotate(-9deg); }
+  h3 { font-size: clamp(22px, 1.8vw, 30px); line-height: 1.12; font-weight: 660; font-stretch: 88%; margin-bottom: .4em; text-wrap: balance; }
+  p { text-wrap: pretty; margin-bottom: .4em; } .where { color: #e2bfa9; }
+  .gold { fill: #e0a43c; } .metal { fill: #c3b4a6; } .face { fill: #f8ead9; } .slice { fill: #e58fb0; }
+  .hand { stroke: #2b1420; stroke-width: 6; stroke-linecap: round; } .wood { fill: #c9764a; } .lid { fill: #a8553a; }
+  @media (max-width: 1040px) {
+    .find { width: var(--room-w); max-width: none; margin: 22vh auto 0; padding: 20px 18px 14px; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; background: #2a1219; border-radius: 12px; }
+  }
+</style>

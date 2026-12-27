@@ -7,23 +7,25 @@ interface Props {
   id: string;
   label: string;
   status: string;
-  copy: { projectId: string; title: string };
+  copy: { projectId: string; alsoId?: string; title: string };
 }
 const { id, label, status, copy } = Astro.props;
-const project = projects.find((p) => p.id === copy.projectId)!;
+const shown = [copy.projectId, copy.alsoId].flatMap((id) => projects.filter((p) => p.id === id));
 ---
 
 <article class="room" data-room={id} data-copy={JSON.stringify(copy)}>
   <div class="notes">
     <h2>{copy.title}</h2>
-    <p class="what">{project.title}</p>
-    <p>{project.summary}</p>
-    <details>
-      <summary>How it was done</summary>
-      <p>{project.detail}</p>
-      <p class="stack">{project.stack.join(', ')}</p>
-    </details>
-    <p class="where">{project.org}, {project.period}</p>
+    {shown.map((project) => (<>
+      <p class="what">{project.title}</p>
+      <p>{project.summary}</p>
+      <details>
+        <summary>How it was done</summary>
+        <p>{project.detail}</p>
+        <p class="stack">{project.stack.join(', ')}</p>
+      </details>
+    </>))}
+    <p class="where">{shown[0].org}, {shown[0].period}</p>
   </div>
 
   <div class="chamber">
@@ -50,7 +52,7 @@ const project = projects.find((p) => p.id === copy.projectId)!;
   }
   h2 { font-size: clamp(28px, 2.7vw, 44px); line-height: 1.04; font-weight: 680; font-stretch: 88%; letter-spacing: -.015em; margin-bottom: .55em; text-wrap: balance; }
   .notes p { margin-bottom: .75em; text-wrap: pretty; }
-  .what { font-weight: 650; }
+  .what { font-weight: 650; } details + .what { margin-top: 1.3em; }
   summary { cursor: pointer; font-weight: 600; padding: 4px 0; margin-bottom: .4em; }
   summary:hover { color: var(--lamp); }
   .where, .stack { color: #e2bfa9; }
