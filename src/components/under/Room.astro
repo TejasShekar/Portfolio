@@ -1,0 +1,88 @@
+---
+// One room under the street: the project's text, the drawn chamber, and a control panel that
+// stays hidden until the room's script calls openRoom(). Slot: SVG drawn in an 820x540 box.
+import { projects } from '../../data/content';
+
+interface Props {
+  id: string;
+  label: string;
+  status: string;
+  copy: { projectId: string; title: string };
+}
+const { id, label, status, copy } = Astro.props;
+const project = projects.find((p) => p.id === copy.projectId)!;
+---
+
+<article class="room" data-room={id} data-copy={JSON.stringify(copy)}>
+  <div class="notes">
+    <h2>{copy.title}</h2>
+    <p class="what">{project.title}</p>
+    <p>{project.summary}</p>
+    <details>
+      <summary>How it was done</summary>
+      <p>{project.detail}</p>
+      <p class="stack">{project.stack.join(', ')}</p>
+    </details>
+    <p class="where">{project.org}, {project.period}</p>
+  </div>
+
+  <div class="chamber">
+    <svg viewBox="0 0 820 540" role="img" aria-label={label}>
+      <rect class="back" width="820" height="540" rx="18" />
+      <rect width="820" height="540" rx="18" fill="url(#us-glow)" />
+      <path class="bricks" d="M0 60H820M0 100H820M70 60v40M210 60v40M350 60v40M490 60v40M630 60v40M770 60v40M140 20v40M280 20v40M560 20v40M700 20v40" />
+      <path class="floor" d="M0 478H820V522Q820 540 802 540H18Q0 540 0 522Z" />
+      <slot />
+      <path class="joint" d="M388 0h44v14h-44z" />
+      <path class="joint outlet" d="M388 530h44v14h-44z" />
+    </svg>
+    <div class="panel" hidden data-panel>
+      <p class="status" role="status" data-status>{status}</p>
+      <div class="controls"><slot name="controls" /></div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .room {
+    position: relative; display: grid; align-items: start; gap: 4vw; padding-left: var(--pad);
+    grid-template-columns: calc(var(--pipe-x) - var(--room-w) / 2 - var(--pad) - 4vw) var(--room-w);
+  }
+  h2 { font-size: clamp(28px, 2.7vw, 44px); line-height: 1.04; font-weight: 680; font-stretch: 88%; letter-spacing: -.015em; margin-bottom: .55em; text-wrap: balance; }
+  .notes p { margin-bottom: .75em; text-wrap: pretty; }
+  .what { font-weight: 650; }
+  summary { cursor: pointer; font-weight: 600; padding: 4px 0; margin-bottom: .4em; }
+  summary:hover { color: var(--lamp); }
+  .where, .stack { color: #e2bfa9; }
+
+  .chamber svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .back { fill: #2a1219; stroke: #d08a63; stroke-width: 7; }
+  .bricks { stroke: #ffffff12; stroke-width: 2; fill: none; }
+  .floor { fill: #43202a; }
+  /* slotted SVG carries its own component's scope, hence :global */
+  .chamber :global(.feed) { fill: none; stroke: var(--pipe); stroke-width: 26; stroke-linejoin: round; }
+  .chamber :global(.feed-hi) { fill: none; stroke: var(--pipe-hi); stroke-width: 5; stroke-linejoin: round; }
+  .chamber :global(.joint) { fill: var(--pipe-lo); }
+  .chamber :global(.lamp) { fill: #9dffb0; transition: fill .2s; }
+  .chamber :global(.name) { font-size: 28px; font-weight: 680; fill: var(--ink); }
+  .chamber :global(.sub) { font-size: 21px; fill: var(--ink); }
+
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 48px; align-items: center; padding-top: 18px; }
+  .panel[hidden] { display: none; }
+  .status { min-height: 3em; display: flex; align-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+  .controls :global(button) { background: var(--bone); color: var(--ink); font-weight: 620; font-size: 16px; padding: 10px 12px 8px; white-space: nowrap; border-radius: 6px; transition: background .15s; }
+  .controls :global(button:hover) { background: var(--lamp); }
+  .controls :global(button[aria-disabled]) { background: #b99a92; cursor: progress; }
+  .controls :global(button[hidden]) { display: none; }
+
+  /* Narrow: the room becomes one box, so the pipe behind it never crosses the text. */
+  @media (max-width: 1040px) {
+    .room { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; width: var(--room-w); margin-inline: auto; padding: 0; background: #2a1219; border: 3px solid #d08a63; border-radius: 12px; }
+    .back { stroke: none; } .chamber .outlet { display: none; }
+    .notes { padding: 26px 18px 10px; }
+    .panel { grid-template-columns: minmax(0, 1fr); padding: 12px 18px 0; }
+    .controls :global(button) { flex: 1; padding-inline: 8px; }
+    .chamber :global(.name) { font-size: 33px; } .chamber :global(.sub) { font-size: 27px; }
+  }
+</style>
