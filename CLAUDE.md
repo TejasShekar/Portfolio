@@ -79,10 +79,12 @@ All copy lives in `src/data/content.ts`. Two standing rules:
   deliberately — this may become public and git history is forever. LinkedIn and GitHub are
   the entire contact path, and both are already-public profiles. `profile.email` no longer
   exists; do not reintroduce it, including in `mailto:` links or the shell's `open` targets.
-- **Only claim work Tejas shipped himself.** The EKS preprod cutover and the Onsurity design
-  system are *not* his to claim: he did the analysis and the runbook, but the delivered work
-  was done by others. This was asserted incorrectly once and had to be retracted. Project 05
-  (Amplify/CloudFront → bare metal) and the npm→pnpm migration are confirmed his.
+- **Only claim work Tejas shipped himself.** The EKS preprod cutover is *not* his to claim:
+  he did the analysis and the runbook, but the delivered work was done by others. This was
+  asserted incorrectly once and had to be retracted. For the Onsurity design system, say he
+  *contributed to its development* (the résumé wording); never claim sole ownership, or that
+  he shipped the released version, which others reworked. Project 05 (Amplify/CloudFront →
+  bare metal, completed before he left) and the npm→pnpm migration are confirmed his.
 
 ## Tests
 
