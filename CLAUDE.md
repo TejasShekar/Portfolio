@@ -44,12 +44,12 @@ React runtime, and both die with the switcher.
 ## Running
 
 ```bash
-pnpm dev --background     # manage with: pnpm astro dev stop | status | logs
-pnpm build                # must stay adapter-free and fully static
-pnpm test                 # vitest, pure logic only — no DOM, no browser
+bun run dev -- --background # manage with: bun run astro dev stop | status | logs
+bun run build             # must stay adapter-free and fully static
+bun run test              # vitest, pure logic only — no DOM, no browser
 ```
 
-**Never run `pnpm build` while a dev server is up.** Both share `node_modules/.vite`, but
+**Never run `bun run build` while a dev server is up.** Both share `node_modules/.vite`, but
 build sets `NODE_ENV=production`, so it rewrites the dev server's prebundled dependencies in
 production mode. React notices: its `jsx-dev-runtime` entry is a `NODE_ENV` conditional whose
 production half sets `exports.jsxDEV = void 0`, so hydration throws and React wipes the island
@@ -88,7 +88,7 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 
 ## Tests
 
-`pnpm test` covers the three pure modules where a regression would otherwise be silent:
+`bun run test` covers the three pure modules where a regression would otherwise be silent:
 `tones.ts` (the card colouring), `shellData.ts` (the payload escaping), `shell.ts` (the
 command registry, plus a guard that no email address can reappear in its output). Deliberately
 no DOM or component tests — everything visual in this repo has been verified by driving a real
@@ -144,7 +144,7 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **Client-side imports hide in shared components.** The importer above was `Terminal.astro`,
   pulled in *by* the variants. When tracing what's in a bundle the unit is the module graph,
   not the file you're editing.
-- **`pnpm build` is not a typecheck.** Astro strips types without checking them, so a stale
+- **`bun run build` is not a typecheck.** Astro strips types without checking them, so a stale
   `profile.email` compiles clean and ships `mailto:undefined`. `astro check` needs a dep that
   isn't installed. For logic, execute the module — `node --experimental-strip-types` over a
   copy with relative imports given extensions, or a vitest file.
@@ -162,7 +162,7 @@ Each of these cost real time and is still a live hazard in this codebase.
   substitutes literally and never re-scans.
 - **`astro:assets` requires `sharp`, and without it the build FAILS rather than degrading.**
   Tried and reverted: 30 MB of platform binaries on every install and every Vercel build to
-  resize one image. `public/avatar-216.jpeg` is pre-generated instead — `pnpm img:avatar`.
+  resize one image. `public/avatar-216.jpeg` is pre-generated instead — `bun run img:avatar`.
   Revisit only if this repo grows a real image set.
 - **Derived UI state belongs in one slot, not in scrollback.** Tab-completion candidates were
   appended as output and needed ever-cleverer de-duplication; the fix was a single
@@ -181,9 +181,9 @@ are the checks that actually caught things — worth the minutes:
    new tests should be too.
 3. **Execute, don't infer.** For anything logic-shaped, run it. The shell registry was
    verified by calling `createShell` against real content, not by reading it.
-4. **Never run `pnpm build` while a dev server is up** — see Running, above.
-5. **Ask before starting or stopping servers.** Tejas runs `pnpm dev` himself and expects to
-   keep control of it. Use `pnpm preview` on a spare port (4399) for verification and stop it
+4. **Never run `bun run build` while a dev server is up** — see Running, above.
+5. **Ask before starting or stopping servers.** Tejas runs `bun run dev` himself and expects to
+   keep control of it. Use `bun run preview` on a spare port (4399) for verification and stop it
    when done. `lsof -nP -iTCP -sTCP:LISTEN | grep node` before building.
 6. **Measure performance against the deployment, never localhost.** The font work was a
    network-latency win — two origins removed from the critical path — and is invisible

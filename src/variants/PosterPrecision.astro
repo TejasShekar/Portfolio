@@ -67,7 +67,7 @@ const ticker = [
         <!--
           avatar-216.jpeg, not the 460px original: this box paints at 76px (58px under
           640px), so 216 covers DPR 3 and the full-size file was ~6x oversized here.
-          Pre-generated and committed rather than built: regenerate with `pnpm img:avatar`
+          Pre-generated and committed rather than built: regenerate with `bun run img:avatar`
           after ever replacing avatar.jpeg, or this goes stale silently. astro:assets would
           do it automatically but needs `sharp` — 30 MB of platform binaries on every install
           and every Vercel build, to resize one image. Revisit if this site ever grows a
