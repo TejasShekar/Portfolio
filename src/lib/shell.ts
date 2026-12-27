@@ -90,7 +90,7 @@ export const COMMANDS: Command[] = [
       t(d.profile.fullName, 'head'),
       BLANK,
       t(`  role       ${d.profile.role}`),
-      t(`  experience ${d.profile.years} years`),
+      t(`  experience ${d.profile.years}+ years`),
       t(`  based      ${d.profile.location} (${d.profile.timezone})`),
       t(`  focus      micro-frontends · build systems · production ownership`),
       t(`  learning   Go, backend fundamentals`),

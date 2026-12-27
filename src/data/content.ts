@@ -29,10 +29,10 @@ export const profile = {
   },
 
   bio: [
-    `Three years in, and most of my work has been the half of frontend nobody demos — the
-     module boundaries, the build pipeline, the deploy path, the pager. I own the frontend
-     surface across four products at an insurtech, and I'm the person who gets called when
-     production is on fire.`,
+    `Over three years in, and most of my work has been the half of frontend nobody demos — the
+     module boundaries, the build pipeline, the deploy path, the pager. I've owned the frontend
+     surface across four products at an insurtech, led infrastructure and platform migrations,
+     and been the person who gets called when production is on fire.`,
     `The problems I like are the ones where the answer is a system rather than a screen:
      a micro-frontend platform that lets teams deploy independently, an admin dashboard that
      went from seven seconds to two, a migration across eight codebases that landed
@@ -149,18 +149,18 @@ export const projects: Project[] = [
     title: "Off Amplify, onto bare metal",
     kicker: "Infrastructure",
     summary:
-      "Leading the migration of the entire frontend estate from AWS Amplify and CloudFront to on-premise bare-metal servers — containerised, with CI/CD rebuilt on GitHub Actions.",
-    detail: `Currently in flight. Every frontend application is being containerised and moved off
-      managed AWS hosting onto self-hosted infrastructure, which means rebuilding the delivery
-      path as well as the runtime: Docker images per application, GitHub Actions pipelines for
-      build and deploy, and an ongoing evaluation of Jenkins for on-premise orchestration.`,
+      "Led the migration of the entire frontend estate from AWS Amplify and CloudFront to on-premise bare-metal servers — containerised, with CI/CD rebuilt on GitHub Actions.",
+    detail: `Completed before I left. Every frontend application was containerised and moved off
+      managed AWS hosting onto self-hosted infrastructure, rebuilding the delivery path as well
+      as the runtime: Docker images per application, GitHub Actions pipelines for build and
+      deploy, and an evaluation of Jenkins for on-premise orchestration.`,
     org: "Onsurity",
     domain: "Insurtech / Infrastructure",
     period: "2026",
     stack: ["Docker", "GitHub Actions", "Jenkins", "AWS"],
     locked: true,
     metrics: [
-      { label: "status", value: "in flight" },
+      { label: "status", value: "completed" },
       { label: "apps", value: "whole estate" },
     ],
   },
@@ -207,6 +207,44 @@ export const projects: Project[] = [
     locked: true,
     metrics: [{ label: "scope", value: "whole FE estate" }],
   },
+  {
+    id: "bff-ts",
+    index: "08",
+    title: "A large Next.js BFF migrated from JavaScript to TypeScript",
+    kicker: "Migration",
+    summary:
+      "Migrated a large Next.js backend-for-frontend codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types.",
+    detail: `The BFF was large, untyped JavaScript on the critical path of the frontend. The
+      migration to TypeScript was driven by custom AI workflows built around schema-derived
+      types — the shapes taken from the APIs themselves rather than hand-written declarations
+      repeated codebase-wide.`,
+    org: "Hyperface",
+    domain: "Backend-for-frontend",
+    period: "2026",
+    stack: ["TypeScript", "Next.js", "JavaScript", "AI workflows"],
+    locked: true,
+    metrics: [
+      { label: "language", value: "JavaScript → TypeScript" },
+      { label: "approach", value: "schema-derived types" },
+    ],
+  },
+  {
+    id: "ai-audits",
+    index: "09",
+    title: "AI audit workflows across security, quality and Web Vitals",
+    kicker: "AI workflows",
+    summary:
+      "Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
+    detail: `The audits covered five areas — security, coding practices, performance, UI/UX
+      consistency and Web Vitals — turning checks that are easy to skip under deadline pressure
+      into a repeatable workflow.`,
+    org: "Hyperface",
+    domain: "Engineering quality",
+    period: "2026",
+    stack: ["AI workflows", "Web Vitals", "Performance", "Security"],
+    locked: true,
+    metrics: [{ label: "areas audited", value: "5" }],
+  },
 ];
 
 export type Role = {
@@ -219,11 +257,16 @@ export type Role = {
 
 export const experience: Role[] = [
   {
+    company: "Hyperface",
+    title: "SDE-2",
+    period: "Sep 2026 — Dec 2026",
+    note: "Migrated a large Next.js BFF codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types. Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
+  },
+  {
     company: "Onsurity",
-    title: "Software Engineer, Frontend",
-    period: "Jun 2024 — present",
-    note: "Owns the frontend surface across Teamsure, ClaimX, Checkout and Claim Forms. Mentored and onboarded a contract engineer while keeping end-to-end ownership of architecture, delivery and production support.",
-    current: true,
+    title: "SDE-1, Frontend",
+    period: "Jun 2024 — Aug 2026",
+    note: "Owned the frontend surface across Teamsure, ClaimX, Checkout and Claim Forms — architecture, delivery and production support, including incident triage and root-cause analysis. Contributed to the development of the design system and UI library used across frontend applications. Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition. Mentored and onboarded a contract engineer.",
   },
   {
     company: "Independent",
@@ -235,7 +278,7 @@ export const experience: Role[] = [
     company: "Happay",
     title: "SDE-1, Frontend",
     period: "Oct 2022 — May 2023",
-    note: "Mobile workflow UX, API consumption patterns, cross-platform email rendering, and contributions to the internal UI component library used across products.",
+    note: "Production frontend workflows for a large-scale Travel & Expense product: mobile workflow UX, API consumption patterns, cross-platform email rendering, and contributions to the internal UI component library used across products.",
   },
 ];
 
@@ -250,20 +293,19 @@ export const education = {
 export const stack = {
   Languages: ["TypeScript", "JavaScript", "SQL", "Go (learning)"],
   Frameworks: ["React", "Next.js", "Node.js", "Redux / RTK"],
-  // "Component libraries" not "design systems" — the shipped work is the internal UI library
-  // at Happay. The Onsurity design system never left local dev and isn't his to claim.
-  Architecture: ["Module Federation", "Micro-frontends", "Component libraries"],
+  // Design systems are a contribution (Onsurity), never sole ownership — see CLAUDE.md.
+  Architecture: ["Module Federation", "Micro-frontends", "Design systems", "Component libraries"],
   Infrastructure: ["Docker", "AWS (S3, CloudFront, Amplify, RUM)", "GitHub Actions", "Jenkins"],
   Styling: ["Tailwind CSS", "SCSS", "Ant Design", "MUI"],
   Testing: ["Jest", "Vitest"],
-  Tools: ["Git", "Figma", "Claude Code", "Cursor"],
+  Tools: ["Git", "Figma", "Stitch", "Claude Code", "Codex", "Cursor", "OpenCode", "Antigravity"],
 };
 
 // About section: prose interleaved with sticker groups.
 // `tone` is a slot each variant maps to its own palette — the data stays colour-agnostic.
 export const about = {
   lead: "I'm a frontend engineer with",
-  leadStrong: "3 years of experience",
+  leadStrong: "3+ years of experience",
   leadRest:
     "who spent most of them on the unglamorous half of the job — the module boundaries, the build pipeline, the deploy path, and the pager.",
   groups: [
