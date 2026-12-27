@@ -1,0 +1,29 @@
+---
+// Words from people I worked with, on paper notes taped to the wall.
+import { underSurface } from '../../data/content';
+import type { Note } from '../../lib/rooms';
+const { notes } = Astro.props as { notes: Note[] };
+---
+
+<div class="wall">
+  <h2>{underSurface.notes.title}</h2>
+  <div class="sheets" data-count={notes.length}>
+    {notes.map((n) => (
+      <figure class:list={{ placeholder: n.placeholder }}>
+        <blockquote>{n.quote}</blockquote>
+        <figcaption><b>{n.name}</b>{n.role}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<style>
+  .wall { position: relative; z-index: 1; padding-inline: var(--pad) calc(var(--pad) + 24px); }
+  h2 { font-size: clamp(32px, 3.3vw, 58px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: 5svh; }
+  .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4svh 4vw; } .sheets[data-count='1'] { grid-template-columns: minmax(0, 46vw); }
+  figure { position: relative; margin: 0; padding: 1.7em 1.6em 1.2em; background: #f8ead9; color: var(--ink); transform: rotate(-.8deg); } figure:nth-child(even) { transform: rotate(.9deg); }
+  figure::before { content: ''; position: absolute; top: -13px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: #e8b04ad9; }
+  blockquote { margin: 0 0 .9em; font-size: 1.1em; line-height: 1.42; text-wrap: pretty; } figcaption b { display: block; font-weight: 680; }
+  .placeholder { background: repeating-linear-gradient(-45deg, #f8ead9 0 18px, #f1dcc2 18px 36px); }
+  @media (max-width: 1040px) { h2 { padding: 14px 16px 12px; background: #2a1219; border-radius: 12px; } .wall { padding-inline: 14px; } .sheets, .sheets[data-count='1'] { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
+</style>

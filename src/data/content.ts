@@ -344,9 +344,73 @@ export const underSurface = {
   place: "in Bangalore",
   letter: [
     "For over three years I've worked on what sits under the page: module boundaries, build pipelines, deploy paths and production.",
-    "The house is what people see. The rest of this page is what I do.",
+    "The house is what people see. Below it is how I got here, one job at a time.",
   ],
   cta: "See what's underneath",
+  skip: "Skip to work experience",
+  // The story, in first person. Wording is mine, every fact is his.
+  chapters: {
+    start: {
+      title: "It started with a smile",
+      text: [
+        "I taught myself cybersecurity and backend first. Frontend wasn't the plan.",
+        "Then a freelance client needed a portfolio website. I built it, and I still remember their smile when they saw it.",
+        "That's when I knew I wanted to build things that people can see and feel. I joined a bootcamp to sharpen my skills.",
+      ],
+      where: "Before 2022",
+      alt: "A client smiling at their new website on a big screen, with Tejas beside them.",
+    },
+    happay: {
+      title: "My portfolio got me in",
+      text: [
+        "The manager at Happay liked the portfolio I had back then. That's how I joined.",
+        "Great team, great people, interesting product. Within months I had a 95% performance rating. That was my first big win.",
+        "Then came a restructuring, and it was time to pack my desk.",
+      ],
+      where: "Happay, 2022 – 2023",
+      alt: "Tejas next to a screen showing 95%, with a packed cardboard box and a plant on the desk.",
+    },
+    freelance: {
+      title: "Back on my own",
+      text: [
+        "I went back to freelancing, to see how much better I had become.",
+        "I built websites for local businesses getting back up after the lockdowns, most of them pro bono.",
+        "Then Onsurity came looking for me.",
+      ],
+      where: "Freelance, 2023 – 2024",
+      alt: "A street of three small shops that look like browser windows. One shutter is still half closed.",
+    },
+    onsurity: {
+      title: "My best career choice so far",
+      text: [
+        "A great place with lovely people. Nearly twenty of us had lunch together, across two or three tables.",
+        "I built some of the best things in my career here, and got to explore backend and devops too.",
+        "The next few rooms are that work.",
+      ],
+      where: "Onsurity, 2024 – 2026",
+      alt: "A busy canteen: nearly twenty people having lunch together at three tables.",
+    },
+    lunch: {
+      title: "A table for one",
+      text: [
+        "Then things changed, and people started to leave. Our lunch group went from nearly twenty to just me.",
+        "That was the sad part. The good part is that we're all still in touch.",
+        "When the next opportunity came, Onsurity and I parted on good terms.",
+      ],
+      where: "Onsurity, 2026",
+      alt: "The same canteen, now empty except for Tejas eating alone.",
+      many: "Lunch, when I joined.",
+      fewer: "One by one, people moved on.",
+      few: "Lunch, near the end.",
+    },
+  },
+  // Paste LinkedIn recommendations here, with each person's OK. A `placeholder` shows in dev only.
+  notes: {
+    title: "What they said about me",
+    items: [
+      { quote: "This is a placeholder. A real LinkedIn recommendation goes here.", name: "Name", role: "Role, company", placeholder: true },
+    ],
+  },
   controls: { play: "Play", pause: "Pause" },
   rooms: {
     machines: {
@@ -375,6 +439,7 @@ export const underSurface = {
       projectId: "bff-ts",
       alsoId: "ai-audits",
       title: "Swapping parts on the move",
+      story: "Hyperface was a short stay at a fast pace. This is what I built there.",
       start: "The BFF is all JavaScript.",
       some: "{done} of {total} parts are typed.",
       all: "All typed. The shapes come from the API schema.",
@@ -401,7 +466,7 @@ export const underSurface = {
   finds: { title: "Also dug up on the way", ids: ["admin", "campaigns", "pnpm"] },
   work: { title: "Work experience", tools: "Tools I use", education: "Education" },
   water: {
-    title: "You reached the water.",
-    note: "It's morning again upstairs. If something of yours needs digging, write to me.",
+    title: "Now, something's cooking.",
+    note: "It's too early to say more. But it's morning again upstairs, and I'd love to talk. Write to me.",
   },
 };

@@ -1,13 +1,14 @@
 ---
-// One room under the street: the project's text and a drawn chamber that plays by itself.
+// One room under the street: a project's text, or a chapter of the story, beside a drawn chamber.
+// With a `status` it plays by itself.
 // Slot: SVG drawn in an 820x540 box. The markup is the finished state, so it reads without JS.
 import { projects, underSurface } from '../../data/content';
 
 interface Props {
   id: string;
   label: string;
-  status: string;
-  copy: { projectId: string; alsoId?: string; title: string };
+  status?: string;
+  copy: { title: string; projectId?: string; alsoId?: string; story?: string; text?: string[]; where?: string };
 }
 const { id, label, status, copy } = Astro.props;
 const { play, pause } = underSurface.controls;
@@ -19,34 +20,36 @@ const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.
 <article class="room" data-room={id} data-copy={JSON.stringify(copy)}>
   <div class="notes">
     <h2>{copy.title}</h2>
-    {shown.map((project) => (<>
+    {copy.story && <p>{copy.story}</p>}
+    {copy.text && <div class="tale">{copy.text.map((p) => <p>{p}</p>)}</div>}
+    {shown.map((project, i) => (<>
       <h3>{project.title}</h3>
       <p>{project.summary}</p>
-      <details name={`us-${id}`}>
+      {i === 0 && <details name={`us-${id}`}>
         <summary>How it was done</summary>
         <p>{project.detail}</p>
-      </details>
+      </details>}
     </>))}
     {metrics.length > 0 && (
       <dl>{metrics.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
     )}
-    <p class="where">{shown[0].org}, {shown[0].period}</p>
+    <p class="where">{copy.where ?? `${shown[0].org}, ${shown[0].period}`}</p>
   </div>
 
   <div class="chamber">
     <svg viewBox="0 0 820 540" role="img" aria-label={label}>
       <rect class="back" width="820" height="540" rx="18" />
       <rect class="glow" width="820" height="540" rx="18" fill="url(#us-glow)" />
-      <path class="bricks" d="M0 60H820M0 100H820M70 60v40M210 60v40M350 60v40M490 60v40M630 60v40M770 60v40M140 20v40M280 20v40M560 20v40M700 20v40" />
-      <path class="floor" d="M0 478H820V522Q820 540 802 540H18Q0 540 0 522Z" />
+      {!copy.text && <path class="bricks" d="M0 60H820M0 100H820M70 60v40M210 60v40M350 60v40M490 60v40M630 60v40M770 60v40M140 20v40M280 20v40M560 20v40M700 20v40" />}
+      {!copy.text && <path class="floor" d="M0 478H820V522Q820 540 802 540H18Q0 540 0 522Z" />}
       <slot />
       <path class="joint" d="M388 0h44v14h-44z" />
       <path class="joint outlet" d="M388 530h44v14h-44z" />
     </svg>
-    <div class="panel">
+    {status && <div class="panel">
       <p class="status" data-status>{status}</p>
       <button type="button" hidden data-toggle data-play={play} data-pause={pause}>{pause}</button>
-    </div>
+    </div>}
   </div>
 </article>
 
@@ -58,6 +61,7 @@ const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.
   h2 { font-size: clamp(32px, 3.3vw, 58px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
   h3 { font-size: 1.08em; line-height: 1.25; font-weight: 660; margin-bottom: .35em; text-wrap: balance; }
   .notes p { margin-bottom: .55em; text-wrap: pretty; }
+  .tale { font-size: 1.12em; } .tale p { margin-bottom: .8em; }
   details { margin-bottom: 1.1em; }
   summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
   summary:hover { color: var(--lamp); }

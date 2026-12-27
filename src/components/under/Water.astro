@@ -7,6 +7,12 @@ const copy = underSurface.water;
 <div class="water">
   <svg class="dawn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 0H27L58 100H16Z" /><path d="M31 0H34L76 100H62Z" /></svg>
   <svg class="teeth" viewBox="0 0 1600 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1600V34L1560 40L1540 96L1516 42L1430 36L1400 128L1364 40L1240 34L1222 70L1200 36L1010 40L986 108L950 38L800 34L772 84L748 36L590 40L560 140L520 42L400 36L382 76L356 38L220 40L190 116L150 38L60 34L40 72L18 36L0 40Z" /></svg>
+  <svg class="raft" viewBox="0 0 260 210" aria-hidden="true">
+    <path class="steam" d="M104 74q-14-16 0-32t0-32M132 70q-14-16 0-32t0-32M160 74q-14-16 0-32t0-32" />
+    <path class="pot" d="M78 100H186V138Q186 160 164 160H100Q78 160 78 138Z" /><path class="ear" d="M78 112H62M186 112h16" /><g class="cover"><path d="M72 92h120v10H72z" /><circle cx="132" cy="86" r="8" /></g>
+    <path class="fire" d="M104 180q-8-14 6-22q0 8 8 10q2-10 12-14q0 10 10 14q4-6 4-10q14 8 8 22z" />
+    <path class="logs" d="M20 180H240a11 11 0 0 1 0 22H20a11 11 0 0 1 0-22z" /><path class="rope" d="M62 180v22M198 180v22" />
+  </svg>
   <div class="pool">
     {[0, 1].map((i) => (
       <svg class={`swell s${i}`} viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V18Q75 0 150 18T300 18T450 18T600 18T750 18T900 18T1050 18T1200 18V40z" /></svg>
@@ -29,6 +35,13 @@ const copy = underSurface.water;
   /* morning light through a gap in the rock */
   .dawn { position: absolute; inset: 0; width: 100%; height: 100%; fill: #ffd9a0; opacity: .2; }
   .pool { position: absolute; z-index: 2; inset: 34% 0 0; background: linear-gradient(#1c7f7bd9, #0f4f57e8 50%, #0b323d); }
+  .raft { position: absolute; z-index: 1; right: 9vw; top: calc(34% - clamp(130px, 25svh, 230px) * .95); height: clamp(130px, 25svh, 230px); animation: us-bob 5s ease-in-out infinite alternate; }
+  .steam { fill: none; stroke: #f8ead9; stroke-width: 7; stroke-linecap: round; opacity: .55; animation: us-steam 3s ease-in-out infinite alternate; }
+  .pot { fill: #c4573d; } .ear { stroke: #8d2f24; stroke-width: 10; stroke-linecap: round; } .cover { fill: #e8b04a; transform-origin: 72px 100px; animation: us-lid 1.7s ease-in-out infinite; } .fire { fill: #ffb27a; }
+  .logs { fill: #a8653f; } .rope { stroke: #e2cdb4; stroke-width: 7; }
+  @keyframes us-bob { from { transform: rotate(-2deg); } to { transform: translateY(7px) rotate(2deg); } }
+  @keyframes us-steam { from { transform: translateY(5px); opacity: .25; } to { transform: translateY(-5px); } }
+  @keyframes us-lid { 0%, 60%, 100% { transform: none; } 70%, 85% { transform: rotate(-5deg); } 78% { transform: rotate(-1deg); } }
   .swell { position: absolute; bottom: calc(100% - 1px); left: -20%; width: 140%; max-width: none; height: 22px; fill: #1c7f7bd9; animation: us-swell 7s ease-in-out infinite alternate; }
   .s1 { fill: #6cc7bd59; height: 32px; animation-duration: 10s; animation-direction: alternate-reverse; }
   @keyframes us-swell { to { transform: translateX(9%); } }
@@ -39,6 +52,6 @@ const copy = underSurface.water;
   .ways :is(a, button) { font-size: 18px; padding: 11px 20px 9px; border-radius: 6px; font-weight: 600; text-decoration: none; color: var(--bone); box-shadow: inset 0 0 0 2px #f8ead980; transition: background .15s, color .15s; }
   .ways .main { background: var(--bone); color: var(--ink); box-shadow: none; }
   .ways :is(a, button):hover { background: var(--lamp); color: var(--ink); }
-  @media (max-width: 1040px) { .teeth { height: 80px; } .pool { top: 26%; } }
-  @media (prefers-reduced-motion: reduce) { .swell { animation: none; } }
+  @media (max-width: 1040px) { .teeth { height: 80px; } .pool { top: 26%; } .raft { right: 14px; height: 130px; top: calc(26% - 136px); } }
+  @media (prefers-reduced-motion: reduce) { .swell, .raft, .steam, .cover { animation: none; } }
 </style>
