@@ -1,4 +1,4 @@
-// Shared wiring for the rooms at /under. Each room is a short looping story: a list of steps
+// Shared wiring for the rooms on the home page. Each room is a short looping story: a list of steps
 // that runs while the room is on screen. A room's copy travels in `data-copy`, so the client
 // bundle never imports content.ts.
 type Copy = Record<string, string>;

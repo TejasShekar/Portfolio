@@ -1,17 +1,15 @@
 # Portfolio — Tejas B Chandrashekar
 
-Personal portfolio. Two designs ship simultaneously and are being A/B tested on real
-readers rather than settled by argument.
+Personal portfolio. A cross-section of a Bangalore street: the house is what people see, and
+scrolling down goes underground through the career, one job at a time.
 
-| Route | Design | Character |
-|---|---|---|
-| `/` | **Minimal + Punctuation** | Cream, Archivo variable, one orange accent. Calm base with three deliberate loud moments — a full-bleed marquee, hard-shadow stat blocks, and an inverted ink section for the work list. |
-| `/poster` | **Poster + Precision** | Black, Anton condensed skewed 7°, acid/red/blue. Loud throughout, with one deliberately quiet cream section so the loudness has somewhere to land. |
-| `/prototype` | index of all six explorations | `noindex` |
-| `/prototype/[a–f]` | each exploration, with a switcher | `noindex` |
+| Route | What it is |
+|---|---|
+| `/` | The illustrated story |
+| `/text` | The same content as plain, printable text (`noindex`) |
+| `/llms.txt` | The same content for language models |
 
-Both shipping routes render **no JavaScript framework runtime**. The only React on the site
-is the prototype switcher, which goes away when the A/B test concludes.
+Fully static, with **no JavaScript framework runtime** and no third-party requests.
 
 ---
 
@@ -35,25 +33,28 @@ src/
   data/
     content.ts          all copy, projects, experience — the only file to edit for content
     contributions.json  GitHub contribution snapshot (see below)
-    variants.ts         variant registry + per-variant font URLs
   lib/
-    contrib.ts          derives heatmap / yearly / monthly / weekday aggregates
-    contribCanvas.ts    canvas heatmap renderer + blend-mode follower cursor
+    rooms.ts            the short looping story each room plays, and the placeholder guard
+    pager.ts            desktop wheel paging: one gesture, one screen
+    tabebuia.ts         build-time geometry: trees, skyline, grass, stones
+    contrib.ts          contribution figures for the terminal
     shell.ts            terminal command registry, tokeniser, completion
+    shellData.ts        carries build-time figures to the browser as JSON
     trie.ts             prefix tree powering Tab completion
     consoleEgg.ts       devtools banner + window.tejas (a front-end over shell.ts)
   components/
-    Terminal.astro      the REPL — presentation and input only
-    PhotoPrinter.astro  scroll-triggered prop that "prints" the avatar
-    PrototypeSwitcher.tsx   the one React island; prototype routes only
-  variants/             six full designs; e and f are the shipping pair
-  layouts/Shell.astro   document shell, SEO, per-variant font loading
+    UnderSurface.astro  the home page: street, ground, pipe, order of sections
+    under/              one file per section (rooms, story chapters, notes, work, water)
+    Terminal.astro      the REPL, and the console helper's starting point
+  pages/                index, text, llms.txt
+  layouts/Shell.astro   document shell, SEO, font preload
 ```
 
 ### Content
 
 Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
-update copy, add a project, or change contact details.
+update copy or contact details. A new project also needs a place on the page: a room, or an entry in
+`underSurface.finds.ids` with a drawing in `Find.astro`. A test fails until it has one.
 
 #### Change copy
 

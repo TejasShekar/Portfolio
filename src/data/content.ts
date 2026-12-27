@@ -19,17 +19,10 @@ export const profile = {
   github: "https://github.com/TejasShekar",
   linkedin: "https://linkedin.com/in/tejasshekar",
 
-  taglines: {
-    editorial: "I build the parts of the frontend nobody sees until they break.",
-    terminal:
-      "frontend engineer · micro-frontends, build systems, production ownership",
-    brutalist: "SHIPS SYSTEMS, NOT SCREENS.",
-    minimal:
-      "Frontend engineer working on the infrastructure under the interface.",
-  },
+  tagline: "I build the parts of the frontend nobody sees until they break.",
 
   bio: [
-    `Over three years in, and most of my work has been the half of frontend nobody demos: the
+    `Over three years in, and most of my work sits under the interface: the
      module boundaries, the build pipeline, the deploy path, the pager. I've owned the frontend
      surface across four products at an insurtech, led infrastructure and platform migrations,
      and been the person who gets called when production is on fire.`,
@@ -301,44 +294,7 @@ export const stack = {
   Tools: ["Git", "Figma", "Stitch", "Claude Code", "Codex", "Cursor", "OpenCode", "Antigravity"],
 };
 
-// About section: prose interleaved with sticker groups.
-// `tone` is a slot each variant maps to its own palette — the data stays colour-agnostic.
-export const about = {
-  lead: "I'm a frontend engineer with",
-  leadStrong: "3+ years of experience",
-  leadRest:
-    "who spent most of them on the unglamorous half of the job: the module boundaries, the build pipeline, the deploy path, and the pager.",
-  groups: [
-    {
-      label: "I've shipped across:",
-      tone: "a",
-      items: ["INSURTECH", "FINTECH", "PLATFORM", "INTERNAL TOOLS"],
-    },
-    {
-      label: "My strength lies in:",
-      tone: "b",
-      items: ["MICRO-FRONTENDS", "BUILD SYSTEMS", "PERFORMANCE", "PRODUCTION OWNERSHIP"],
-    },
-    {
-      label: "What I build with:",
-      tone: "c",
-      items: ["TYPESCRIPT", "REACT", "NEXT.JS", "MODULE FEDERATION", "DOCKER", "GITHUB ACTIONS"],
-    },
-  ],
-  midline: {
-    lead: "I once took an admin dashboard from",
-    strong: "seven seconds to two",
-    rest: "and migrated eight codebases to a new asset platform with a 100% first-run success rate.",
-  },
-  personal: {
-    label: "When I'm not shipping, you can mostly find me:",
-    items: ["LEARNING GO", "GRINDING DSA PATTERNS", "READING SYSTEM DESIGN"],
-  },
-  closer: "For now that's all. More will land here as it happens.",
-};
-
-
-// Copy for the "Under the surface" prototype at /under.
+// Copy for the home page, top to bottom.
 export const underSurface = {
   role: "Frontend engineer",
   place: "in Bangalore",
@@ -385,7 +341,7 @@ export const underSurface = {
       text: [
         "A great place with lovely people. Nearly twenty of us had lunch together, across two or three tables.",
         "I built some of the best things in my career here, and got to explore backend and devops too.",
-        "The next few rooms are that work.",
+        "The work itself is further down.",
       ],
       where: "Onsurity, 2024 – 2026",
       alt: "A busy canteen: nearly twenty people having lunch together at three tables.",

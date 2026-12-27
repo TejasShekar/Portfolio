@@ -6,39 +6,25 @@ and the mistakes that are easy to repeat.
 
 ## Where this stands
 
-Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). Two designs ship:
-variant E (`src/variants/MinimalPunctuation.astro`) at `/`, variant F
-(`src/variants/PosterPrecision.astro`) at `/poster`. `a`–`d` are earlier explorations kept
-only for comparison at `/prototype/*`.
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One design:
 
-These are measured, not aspirational — treat them as the regression baseline and re-check
-after any change to fonts, CSS delivery, or the client bundle:
+- `/`: the career told as a cross-section of a Bangalore street. Each job goes deeper underground.
+  `src/components/UnderSurface.astro` is the page, `src/components/under/` its sections.
+- `/text` (`noindex`) and `/llms.txt`: the same content as plain prose.
 
-| | `/` and `/poster` |
-|---|---|
-| Accessibility / Best Practices / SEO | 100 / 100 / 100, **0 failed audits** |
-| LCP | 152 ms (TTFB 43 ms + render delay 109 ms) |
-| CLS | 0.00 |
-| Render-blocking savings still available | **0 ms** |
-| Third-party origins | **0** — fonts are self-hosted in `public/fonts/` |
-| JS transferred | 16.3 KB |
-| JS in `dist/_astro` excluding the React chunk | 55,144 bytes |
+Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
+git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
 
-If a change makes third-party origins non-zero, or puts anything render-blocking on the
-critical path that isn't the site's own CSS, it has regressed the thing this site was tuned
-for. `/prototype/*` is deliberately exempt: it scores lower because of its `noindex` and the
-React runtime, and both die with the switcher.
+Keep **0 third-party origins** and nothing render-blocking except the site's own CSS.
+The old Lighthouse baseline was for the removed designs. The new page has not been measured on
+the deployment yet: do that after it ships and record the numbers here.
 
 ## Outstanding
 
-- **Delete prototypes `a`–`d`.** The single biggest remaining win: it removes
-  `client.CS_NhApi.js` (184 KB), `PrototypeSwitcher.tsx`, `src/pages/prototype/` and the
-  `@astrojs/react` integration — i.e. all React. It also stops the four dead variants taxing
-  every cross-cutting edit; the email removal had to touch all seven files. Waiting only on
-  Tejas confirming the A/B is settled.
+- **Measure the new `/` on the deployment** and write the baseline above.
 - **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
   in `package.json` already wins, so every build logs a warning that the dashboard value is
-  being ignored. Fix it in the dashboard — do NOT delete `engines`, which would hand runtime
+  being ignored. Fix it in the dashboard. Do NOT delete `engines`, which would hand runtime
   control to a setting invisible from the code.
 
 ## Running
@@ -49,12 +35,8 @@ bun run build             # must stay adapter-free and fully static
 bun run test              # vitest, pure logic only — no DOM, no browser
 ```
 
-**Never run `bun run build` while a dev server is up.** Both share `node_modules/.vite`, but
-build sets `NODE_ENV=production`, so it rewrites the dev server's prebundled dependencies in
-production mode. React notices: its `jsx-dev-runtime` entry is a `NODE_ENV` conditional whose
-production half sets `exports.jsxDEV = void 0`, so hydration throws and React wipes the island
-— the prototype switcher renders server-side, flashes, and vanishes. Recover with
-`rm -rf node_modules/.vite` and restart.
+Avoid `bun run build` while a dev server is up: both share `node_modules/.vite`. If the dev page
+breaks afterwards, `rm -rf node_modules/.vite` and restart it.
 
 Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 
@@ -64,9 +46,10 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   query-param version of the prototype route did exactly that and made the site
   undeployable; it was replaced with `getStaticPaths` over a path param. Query strings
   cannot exist at build time — if you need per-URL variation, use a path segment.
-- **No React on `/` or `/poster`.** The only React island is `PrototypeSwitcher.tsx`, confined
-  to `/prototype/*`. Adding a React component to a shipping route pulls a ~180 KB runtime and
-  defeats the reason Astro was chosen.
+- **No UI framework runtime.** Sections are Astro components with small scripts. A React island would
+  add about 180 KB for nothing.
+- **Placeholders never ship.** `publishable()` in `src/lib/rooms.ts` drops recommendations marked
+  `placeholder` from production builds. A made-up quote must never go live.
 - **One command registry.** `src/lib/shell.ts` is the single source of truth for terminal
   commands. `Terminal.astro` and `consoleEgg.ts` are both *renderers* over it. Never add a
   command to one without the other — the shared registry exists to make that impossible.
@@ -88,14 +71,15 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 
 ## Tests
 
-`bun run test` covers the three pure modules where a regression would otherwise be silent:
-`tones.ts` (the card colouring), `shellData.ts` (the payload escaping), `shell.ts` (the
-command registry, plus a guard that no email address can reappear in its output). Deliberately
+`bun run test` covers the pure modules where a regression would otherwise be silent:
+`shellData.ts` (the payload escaping), `shell.ts` (the command registry, plus a guard that no
+email address can reappear in its output), `rooms.ts` (every project is shown exactly once, no
+placeholder is published) and `pager.ts` (one gesture, one screen). Deliberately
 no DOM or component tests — everything visual in this repo has been verified by driving a real
 browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
 
-The suite is mutation-checked: removing the adjacency constraint from `scatterTones`, dropping
+The suite is mutation-checked: dropping
 the `<` escape from `serialise`, or reintroducing an email each make it fail. If you add a test
 here, break the code on purpose once and confirm it goes red — a green test that cannot fail is
 worse than no test, because it reads as coverage.
@@ -112,9 +96,10 @@ Each of these cost real time and is still a live hazard in this codebase.
   template element and use `:global()` — see `Terminal.astro`.
 - **`filter` applies to the whole element**, `box-shadow` included. `grayscale()` on an `<img>`
   desaturates its accent-coloured shadow. Decoration on a wrapper, filter on the content.
-- **Lenis owns the wheel.** `overflow: hidden` on `<html>` does not stop it, because it isn't
-  using native scrolling. Overlays must call `window.__lenis.stop()` and mark their scrollable
-  region `data-lenis-prevent`.
+- **CSS mandatory snapping pulls back a single mouse-wheel notch.** `lib/pager.ts` handles the wheel
+  on desktop and only then turns snapping on (`us-paged`). It ignores the open terminal.
+- **Build the finished state first.** Room markup must read correctly without JS and with reduced
+  motion; scripts only rewind and replay it. "A table for one" once showed a full table there.
 - **`overflow-x: hidden` hides bugs rather than fixing them.** It masked the hero name being
   clipped instead of scrolled. Audit overflow with it temporarily off.
 - **Measure font metrics, don't guess.** Variable-font advance widths change with the `wdth`
@@ -122,12 +107,6 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **Scroll-driven effects must not change layout.** The printer's feed height was derived from
   scroll progress *and* fed back into it — a loop. Animate `clip-path` or `transform`, never a
   property that resizes the element the measurement depends on.
-- **`auto-fit` makes column count unknowable at build time.** The poster's card colours are
-  solved as a graph colouring (`src/lib/tones.ts`), and vertical adjacency is `i + columns` —
-  so the grid had to be pinned to explicit column counts. `CARD_COLUMNS` in
-  `PosterPrecision.astro` must mirror the `.cards` breakpoints; the solver throws at build
-  time if a new breakpoint makes the constraint unsatisfiable. Four tones support at most
-  three distinct column counts.
 - **Same-specificity conflicts are decided by source order, and the source hides that.** Two
   bugs shipped this way and neither was visible while reading the file. `.sheet { transform:
   none }` sat harmlessly in a media query until `transform` became the printer's hiding
@@ -160,10 +139,6 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **Don't build console output by concatenating into the format string.** `console.log('%c' +
   text, style)` let `cat %cFAKE` inject live specifiers. `console.log('%c%s', style, text)`
   substitutes literally and never re-scans.
-- **`astro:assets` requires `sharp`, and without it the build FAILS rather than degrading.**
-  Tried and reverted: 30 MB of platform binaries on every install and every Vercel build to
-  resize one image. `public/avatar-216.jpeg` is pre-generated instead — `bun run img:avatar`.
-  Revisit only if this repo grows a real image set.
 - **Derived UI state belongs in one slot, not in scrollback.** Tab-completion candidates were
   appended as output and needed ever-cleverer de-duplication; the fix was a single
   `.term-hint` element rewritten in place. If you're writing de-dup logic, check whether the
@@ -190,11 +165,3 @@ are the checks that actually caught things — worth the minutes:
    locally. Use `performance_start_trace` on the live URL; the Lighthouse MCP tool excludes
    Performance. Close unrelated tabs first: a background Vercel dashboard once polluted a
    trace with a phantom 4,712 ms critical path.
-
-## Prototype variants
-
-`src/variants/` holds six designs. `e` (Minimal + Punctuation) and `f` (Poster + Precision)
-ship at `/` and `/poster`; `a`–`d` are earlier explorations kept for comparison during the
-A/B test. When the test concludes, delete the four losers, `PrototypeSwitcher.tsx`,
-`src/pages/prototype/` and the `@astrojs/react` integration — that removes all React from the
-project.

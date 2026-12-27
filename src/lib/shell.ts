@@ -96,7 +96,7 @@ export const COMMANDS: Command[] = [
       t(`  learning   Go, backend fundamentals`),
       BLANK,
       ...wrap(
-        'Most of my work is the half of frontend nobody demos: the module boundaries, the build pipeline, the deploy path, and the pager.',
+        'Most of my work sits under the interface: the module boundaries, the build pipeline, the deploy path, and the pager.',
         76,
         '  ',
       ),

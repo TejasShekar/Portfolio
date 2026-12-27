@@ -1,4 +1,4 @@
-// Desktop paging for /under: one wheel notch or trackpad flick moves one screen.
+// Desktop paging for the home page: one wheel notch or trackpad flick moves one screen.
 // Touch, keyboard and the scrollbar are left to CSS scroll snapping.
 
 export type Wheel = { delta: number; time: number };
@@ -29,7 +29,7 @@ export function pageByWheel(sections: HTMLElement[]) {
 
   addEventListener('wheel', (e) => {
     const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (!suits.matches || e.ctrlKey || sideways || (e.target as Element).closest('[data-lenis-prevent]')) return;
+    if (!suits.matches || e.ctrlKey || sideways || (e.target as Element).closest('[data-terminal]')) return;
 
     const middle = innerHeight / 2;
     const at = sections.findIndex((s) => s.getBoundingClientRect().bottom > middle);

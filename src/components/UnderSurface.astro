@@ -1,22 +1,22 @@
 ---
-// H — "Under the surface". A street in cross-section: the house is the interface, the ground
+// The home page. A street in cross-section: the house is the interface, the ground
 // below it is the infrastructure. The scene is build-time SVG, so it is complete without JS;
 // each room's script only adds its controls.
 import { profile, underSurface as copy } from '../data/content';
 import { tree, skyline, grass, stones } from '../lib/tabebuia';
-import Terminal from '../components/Terminal.astro';
-import Machines from '../components/under/Machines.astro';
-import Valve from '../components/under/Valve.astro';
-import Alarm from '../components/under/Alarm.astro';
-import Store from '../components/under/Store.astro';
-import Workshop from '../components/under/Workshop.astro';
-import Chapter from '../components/under/Chapter.astro';
-import Notes from '../components/under/Notes.astro';
+import Terminal from './Terminal.astro';
+import Machines from './under/Machines.astro';
+import Valve from './under/Valve.astro';
+import Alarm from './under/Alarm.astro';
+import Store from './under/Store.astro';
+import Workshop from './under/Workshop.astro';
+import Chapter from './under/Chapter.astro';
+import Notes from './under/Notes.astro';
 import { publishable } from '../lib/rooms';
-import Find from '../components/under/Find.astro';
-import Work from '../components/under/Work.astro';
-import Water from '../components/under/Water.astro';
-import Gauge from '../components/under/Gauge.astro';
+import Find from './under/Find.astro';
+import Work from './under/Work.astro';
+import Water from './under/Water.astro';
+import Gauge from './under/Gauge.astro';
 
 const treeA = tree(11);
 const treeB = tree(29);
@@ -80,7 +80,7 @@ const petals = [
 
     <div class="letter">
       <h1>{profile.name} {profile.surname}</h1>
-      <p class="line">{profile.taglines.editorial}</p>
+      <p class="line">{profile.tagline}</p>
       {copy.letter.map((p) => <p>{p}</p>)}
       <a class="message" href="#start">{copy.cta}</a>
       <a class="skip" href="#work">{copy.skip}</a>
@@ -185,7 +185,7 @@ const petals = [
      snapping pulls a single mouse-wheel notch back to where it started. */
   :global(html.us-paged) { scroll-snap-type: y mandatory; }
   @media (max-width: 1040px) { :global(html:has(.us)) { scroll-snap-type: y proximity; } }
-  .top, .level { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin: 0; }
+  .top, .level { scroll-snap-align: start; scroll-snap-stop: always; }
 
   /* ---------- street ---------- */
   .top { position: relative; z-index: 3; min-height: 100svh; background: var(--soil-0); }

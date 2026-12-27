@@ -1,25 +1,18 @@
 ---
-// Document shell shared by the real routes and the prototype comparison route.
-// Each variant declares its own font stack so a visitor only downloads what that page uses.
+// Document shell shared by every page: SEO, fonts, reset.
 import '../styles/global.css';
 import '../styles/fonts.css';
 import { profile } from '../data/content';
-import { PRELOAD_FONTS, type VariantKey } from '../data/variants';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Remote stylesheet URL, or null when the variant's faces are self-hosted. */
-  fonts: string | null;
-  variant: string;
   noindex?: boolean;
 }
 
 const {
   title = `${profile.name}'s Portfolio`,
-  description = `${profile.role} in ${profile.location}. Micro-frontends, build systems and production ownership — ${profile.years}+ years.`,
-  fonts,
-  variant,
+  description = `${profile.role} in ${profile.location}. Micro-frontends, build systems and production ownership. ${profile.years}+ years.`,
   noindex = false,
 } = Astro.props;
 
@@ -29,8 +22,6 @@ const canonical = new URL(Astro.url.pathname, site).toString();
 // Open Graph requires absolute URLs. A relative path here silently breaks every link
 // preview — WhatsApp, Slack and LinkedIn all drop the image rather than resolving it.
 const ogImage = new URL('/avatar.jpeg', site).toString();
-
-const preloadFonts = PRELOAD_FONTS[variant as VariantKey] ?? [];
 ---
 
 <!doctype html>
@@ -56,20 +47,10 @@ const preloadFonts = PRELOAD_FONTS[variant as VariantKey] ?? [];
       always fetched in CORS mode, so a preload without it lands in a different cache
       partition than the real request and the file is downloaded twice.
     */}
-    {preloadFonts.map((href) => (
-      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
-    ))}
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    {/* Only the prototype-only variants still reach for Google Fonts. */}
-    {fonts && (
-      <>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="stylesheet" href={fonts} />
-      </>
-    )}
   </head>
-  <body data-variant={variant}>
+  <body>
     <slot />
   </body>
 </html>
@@ -77,10 +58,6 @@ const preloadFonts = PRELOAD_FONTS[variant as VariantKey] ?? [];
 <style is:global>
   html { scroll-behavior: smooth; }
   body { margin: 0; }
-  /* Every variant has a fixed/sticky header, so anchor jumps would tuck the heading under it. */
-  section[id], footer[id] { scroll-margin-top: 96px; }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }

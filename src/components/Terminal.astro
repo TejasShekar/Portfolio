@@ -2,10 +2,10 @@
 // Working REPL. Opened by any [data-term] control or Cmd/Ctrl+K, closed with Esc or `exit`.
 // All command behaviour lives in src/lib/shell.ts, so this file is presentation, input, and
 // one more thing: it emits the build-time data snapshot that BOTH front-ends read. That sits
-// here rather than in each variant because the terminal and the console egg must never
+// here because the terminal and the console egg must never
 // disagree about the numbers, and one emitter is the only way to guarantee that.
 //
-// Themed by CSS custom properties, same pattern as PhotoPrinter:
+// Themed by CSS custom properties:
 //   --tm-bg  --tm-fg  --tm-dim  --tm-accent  --tm-error  --tm-ok  --tm-border  --tm-bar
 import { rollingYear, totals, byYear, capturedOn } from '../lib/contrib';
 import { serialise } from '../lib/shellData';
@@ -21,7 +21,7 @@ const { id = 'terminal', host = 'tejas@portfolio' } = Astro.props;
   Importing `lib/contrib` from a client script instead pulled all 1,096 daily records
   (703 of them zeros) into the bundle — 55 KB on every route carrying a terminal — so the
   browser could re-derive four totals and a 52x7 grid that never change after the build.
-  This element is the single source: `initConsoleEgg` in each variant reads it too, because
+  This element is the single source: the console egg below reads it too, because
   the terminal and the console egg are two front-ends over one registry and must not drift.
 */
 const shellData = serialise({
@@ -44,9 +44,7 @@ const shellData = serialise({
       <button type="button" data-term-close aria-label="Close terminal">esc</button>
     </div>
 
-    <!-- data-lenis-prevent tells Lenis to leave wheel events over this element alone;
-         without it the smooth-scroll wrapper swallows them and scrolls the page behind -->
-    <div class="term-body" data-term-body data-lenis-prevent tabindex="-1">
+    <div class="term-body" data-term-body tabindex="-1">
       <div class="term-out" data-term-out></div>
       <div class="term-line">
         <span class="term-prompt" aria-hidden="true">{host}:<b>~</b>$</span>
@@ -74,13 +72,16 @@ const shellData = serialise({
   import { createShell, type Line } from '../lib/shell';
   import { profile, projects, experience, stack } from '../data/content';
   import { read } from '../lib/shellData';
+  import { initConsoleEgg } from '../lib/consoleEgg';
 
   // build-time numbers, not a re-derivation — see the payload comment above
   const data = read();
   const root = document.querySelector<HTMLElement>('[data-terminal]');
 
   if (root && data) {
-    const shell = createShell({ profile, projects, experience, stack, ...data });
+    const full = { profile, projects, experience, stack, ...data };
+    initConsoleEgg(full);
+    const shell = createShell(full);
     const out = root.querySelector<HTMLElement>('[data-term-out]')!;
     const input = root.querySelector<HTMLInputElement>('[data-term-input]')!;
     const body = root.querySelector<HTMLElement>('[data-term-body]')!;
@@ -134,22 +135,16 @@ const shellData = serialise({
       ]);
     };
 
-    // Lenis drives page scrolling from window-level wheel events, so `overflow: hidden` on
-    // <html> doesn't stop it — it has to be told to stand down while the modal owns the screen.
-    const lenis = () => (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
-
     const open = () => {
       if (!root.hasAttribute('hidden')) return;
       root.removeAttribute('hidden');
       document.documentElement.style.overflow = 'hidden';
-      lenis()?.stop();
       if (!out.childElementCount) banner();
       requestAnimationFrame(() => input.focus());
     };
     const close = () => {
       root.setAttribute('hidden', '');
       document.documentElement.style.overflow = '';
-      lenis()?.start();
     };
 
     const submit = () => {

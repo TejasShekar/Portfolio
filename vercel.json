@@ -4,6 +4,18 @@
   "buildCommand": "bun run build",
   "installCommand": "bun install --frozen-lockfile",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/poster",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/prototype/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/_astro/(.*)",

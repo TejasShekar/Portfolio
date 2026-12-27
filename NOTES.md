@@ -206,3 +206,17 @@ and console format-string injection via echoed arguments. Both have regression t
 
 Settled in practice: E ships at `/`, F at `/poster`. `a`–`d` have answered their question and
 are now pure cost — see Outstanding in `CLAUDE.md`.
+
+## Round 5: one design (December 2026)
+
+The A/B ended with neither E nor F. The replacement tells the career as a story, drawn as a
+cross-section of a street: the house is the interface, and each job is a level further down.
+Reference: srejitk.com, for being a story rather than a list.
+
+- **All earlier designs were deleted** (E, F, a to d, and the never-shipped paper design's page).
+  React, Lenis, Anton, Archivo and Syne went with them. Everything above this line is history.
+- **The lunch table appears twice**, full and then empty, because it says more than a paragraph.
+- **Left out on purpose:** reasons for leaving that are private or critical of an employer, and any
+  detail about current projects.
+- **Font:** Anek Latin, cut to the widths, weights and characters used (112 KB to 62 KB).
+  Re-cut it from the Fontsource package if a wider width or bolder weight is ever needed.

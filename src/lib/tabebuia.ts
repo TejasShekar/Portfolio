@@ -1,4 +1,4 @@
-// Build-time geometry for the /under scene. Seeded, so every build draws the same street.
+// Build-time geometry for the street scene. Seeded, so every build draws the same street.
 
 function rng(seed: number) {
   return () => {
