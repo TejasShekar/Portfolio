@@ -13,6 +13,6 @@ describe('fill', () => {
 describe('rooms', () => {
   it('show every project exactly once, as a room or a find', () => {
     const rooms = Object.values(underSurface.rooms).flatMap((r) => ('alsoId' in r ? [r.projectId, r.alsoId] : [r.projectId]));
-    expect([...rooms, ...underSurface.finds].sort()).toEqual(projects.map((p) => p.id).sort());
+    expect([...rooms, ...underSurface.finds.ids].sort()).toEqual(projects.map((p) => p.id).sort());
   });
 });

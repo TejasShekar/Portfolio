@@ -29,7 +29,7 @@ export const profile = {
   },
 
   bio: [
-    `Over three years in, and most of my work has been the half of frontend nobody demos — the
+    `Over three years in, and most of my work has been the half of frontend nobody demos: the
      module boundaries, the build pipeline, the deploy path, the pager. I've owned the frontend
      surface across four products at an insurtech, led infrastructure and platform migrations,
      and been the person who gets called when production is on fire.`,
@@ -65,7 +65,7 @@ export const projects: Project[] = [
       "Legacy CRA apps and modern Next.js SSR apps, unified under Module Federation so teams could deploy independently without breaking shared runtime compatibility.",
     detail: `The estate had drifted into two eras of React that could not ship independently.
       I architected a heterogeneous micro-frontend platform on Module Federation that let both
-      coexist — legacy Create React App hosts and Next.js SSR remotes sharing a runtime without
+      coexist: legacy Create React App hosts and Next.js SSR remotes sharing a runtime without
       version lock-step. Autopay and Checkout were then extracted into standalone deployable
       systems, so the highest-traffic flows stopped riding on someone else's release train.`,
     org: "Onsurity",
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     kicker: "Performance",
     summary:
       "Modular rewrite that cut page load from ~7s to ~2s and build time from ~8 minutes to under 2.",
-    detail: `The dashboard had accumulated the usual entropy — everything imported everything,
+    detail: `The dashboard had accumulated the usual entropy: everything imported everything,
       so both the bundle and the build got slower every sprint. Rebuilding it around clear module
       boundaries fixed both ends at once: users got a page that loads in about two seconds, and
       engineers got a build that finishes before they context-switch away from it.`,
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     title: "Self-service campaign tooling",
     kicker: "Product engineering",
     summary:
-      "Let non-technical teams publish health campaigns themselves — removing engineering from the critical path and turning a bottleneck into revenue.",
+      "Let non-technical teams publish health campaigns themselves, removing engineering from the critical path and turning a bottleneck into revenue.",
     detail: `Every campaign used to require an engineer, which meant marketing moved at the speed
       of the sprint board. I built operational tooling that let them compose and publish campaigns
       directly, with the guardrails that made that safe. Turnaround dropped by four to five days
@@ -127,7 +127,7 @@ export const projects: Project[] = [
     kicker: "Migration",
     summary:
       "A coordinated asset-platform migration with automated auditing and validation. 100% first-run success across all eight.",
-    detail: `Asset migrations fail quietly — a missed reference doesn't break the build, it breaks
+    detail: `Asset migrations fail quietly: a missed reference doesn't break the build, it breaks
       a page in production three weeks later. So the work was mostly the auditing: tooling that
       enumerated every asset reference across eight codebases, validated the migrated targets, and
       proved coverage before cutover. All eight landed first try. The same tooling later collapsed
@@ -149,7 +149,7 @@ export const projects: Project[] = [
     title: "Off Amplify, onto bare metal",
     kicker: "Infrastructure",
     summary:
-      "Led the migration of the entire frontend estate from AWS Amplify and CloudFront to on-premise bare-metal servers — containerised, with CI/CD rebuilt on GitHub Actions.",
+      "Led the migration of the entire frontend estate from AWS Amplify and CloudFront to on-premise bare-metal servers, containerised, with CI/CD rebuilt on GitHub Actions.",
     detail: `Completed before I left. Every frontend application was containerised and moved off
       managed AWS hosting onto self-hosted infrastructure, rebuilding the delivery path as well
       as the runtime: Docker images per application, GitHub Actions pipelines for build and
@@ -170,12 +170,12 @@ export const projects: Project[] = [
     title: "npm → pnpm across eight repositories",
     kicker: "Tooling migration",
     summary:
-      "Swapped the package manager under a live CI pipeline with no freeze window — pinned per project rather than globally, because a single global version would have punished the slowest consumer.",
+      "Swapped the package manager under a live CI pipeline with no freeze window. It was pinned per project rather than globally, because a single global version would have punished the slowest consumer.",
     detail: `The obvious move was one pnpm version for everyone. It was the wrong one: the React
       Native repo and the dockerised CI runners had incompatible constraints, so a global pin
       would have forced every project down to whatever the most awkward one could tolerate.
       Pinning per project cost a little consistency and bought each repo the freedom to move at
-      its own pace. The rest was the unglamorous part — regenerating lockfiles, chasing the
+      its own pace. The rest was the unglamorous part: regenerating lockfiles, chasing the
       transitive imports that only resolved because npm's flat hoisting had been hiding them,
       and rebuilding CI caching around a different store layout.`,
     org: "Onsurity",
@@ -194,11 +194,11 @@ export const projects: Project[] = [
     title: "Primary frontend production owner",
     kicker: "Reliability",
     summary:
-      "The person paged when it breaks. Incident triage, root-cause analysis, and cross-team debugging across frontend and backend, up to Sev-level outages.",
+      "The person on call when it breaks. Incident triage, root-cause analysis, and cross-team debugging across frontend and backend, up to Sev-level outages.",
     detail: `Owning production changes how you build. I ran incident triage and root-cause analysis
       across the frontend estate, debugging across the boundary into backend systems when the cause
-      lived there. AWS RUM, Microsoft Clarity and session replay did the forensics — real user data
-      rather than reproduction guesswork — which also fed back into reliability and UX work
+      lived there. AWS RUM, Microsoft Clarity and session replay did the forensics (real user data
+      rather than reproduction guesswork), which also fed back into reliability and UX work
       before things broke.`,
     org: "Onsurity",
     domain: "Insurtech / Reliability",
@@ -216,7 +216,7 @@ export const projects: Project[] = [
       "Migrated a large Next.js backend-for-frontend codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types.",
     detail: `The BFF was large, untyped JavaScript on the critical path of the frontend. The
       migration to TypeScript was driven by custom AI workflows built around schema-derived
-      types — the shapes taken from the APIs themselves rather than hand-written declarations
+      types, with the shapes taken from the APIs themselves rather than hand-written declarations
       repeated codebase-wide.`,
     org: "Hyperface",
     domain: "Backend-for-frontend",
@@ -235,8 +235,8 @@ export const projects: Project[] = [
     kicker: "AI workflows",
     summary:
       "Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
-    detail: `The audits covered five areas — security, coding practices, performance, UI/UX
-      consistency and Web Vitals — turning checks that are easy to skip under deadline pressure
+    detail: `The audits covered five areas (security, coding practices, performance, UI/UX
+      consistency and Web Vitals), turning checks that are easy to skip under deadline pressure
       into a repeatable workflow.`,
     org: "Hyperface",
     domain: "Engineering quality",
@@ -259,32 +259,32 @@ export const experience: Role[] = [
   {
     company: "Hyperface",
     title: "SDE-2",
-    period: "Sep 2026 — Dec 2026",
+    period: "Sep 2026 – Dec 2026",
     note: "Migrated a large Next.js BFF codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types. Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
   },
   {
     company: "Onsurity",
     title: "SDE-1, Frontend",
-    period: "Jun 2024 — Aug 2026",
-    note: "Owned the frontend surface across Teamsure, ClaimX, Checkout and Claim Forms — architecture, delivery and production support, including incident triage and root-cause analysis. Contributed to the development of the design system and UI library used across frontend applications. Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition. Mentored and onboarded a contract engineer.",
+    period: "Jun 2024 – Aug 2026",
+    note: "Owned the frontend surface across Teamsure, ClaimX, Checkout and Claim Forms: architecture, delivery and production support, including incident triage and root-cause analysis. Contributed to the development of the design system and UI library used across frontend applications. Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition. Mentored and onboarded a contract engineer.",
   },
   {
     company: "Independent",
     title: "Freelance Frontend Engineer",
-    period: "Aug 2023 — Apr 2024",
-    note: "Built informational sites for local businesses rebuilding after COVID lockdowns — most of it pro bono.",
+    period: "Aug 2023 – Apr 2024",
+    note: "Built informational sites for local businesses rebuilding after COVID lockdowns, most of it pro bono.",
   },
   {
     company: "Happay",
     title: "SDE-1, Frontend",
-    period: "Oct 2022 — May 2023",
+    period: "Oct 2022 – May 2023",
     note: "Production frontend workflows for a large-scale Travel & Expense product: mobile workflow UX, API consumption patterns, cross-platform email rendering, and contributions to the internal UI component library used across products.",
   },
 ];
 
 export const education = {
   school: "Dr. Ambedkar Institute of Technology",
-  degree: "B.E. — Bachelor's in Engineering",
+  degree: "B.E. (Bachelor's in Engineering)",
   detail: "7.71 CGPA",
   year: "2020",
   location: "Bengaluru, India",
@@ -307,7 +307,7 @@ export const about = {
   lead: "I'm a frontend engineer with",
   leadStrong: "3+ years of experience",
   leadRest:
-    "who spent most of them on the unglamorous half of the job — the module boundaries, the build pipeline, the deploy path, and the pager.",
+    "who spent most of them on the unglamorous half of the job: the module boundaries, the build pipeline, the deploy path, and the pager.",
   groups: [
     {
       label: "I've shipped across:",
@@ -328,7 +328,7 @@ export const about = {
   midline: {
     lead: "I once took an admin dashboard from",
     strong: "seven seconds to two",
-    rest: "— and migrated eight codebases to a new asset platform with a 100% first-run success rate.",
+    rest: "and migrated eight codebases to a new asset platform with a 100% first-run success rate.",
   },
   personal: {
     label: "When I'm not shipping, you can mostly find me:",
@@ -340,80 +340,68 @@ export const about = {
 
 // Copy for the "Under the surface" prototype at /under.
 export const underSurface = {
+  role: "Frontend engineer",
+  place: "in Bangalore",
   letter: [
-    "I'm Tejas, a frontend engineer in Bangalore. For over three years I've worked on what sits under the page: module boundaries, build pipelines, deploy paths, and the pager.",
+    "For over three years I've worked on what sits under the page: module boundaries, build pipelines, deploy paths and production.",
     "The house is what people see. The rest of this page is what I do.",
   ],
-  descend: "This is the half of frontend nobody demos.",
+  cta: "See what's underneath",
+  controls: { play: "Play", pause: "Pause" },
   rooms: {
     machines: {
       projectId: "mfe",
       title: "Four machines, one shaft",
-      hint: "Pull one out. The others keep running.",
-      out: "{name} is out. The other {left} are still running.",
-      live: "{name} {version} is live.",
-      idle: "Everything is running.",
-      action: "Redeploy",
+      start: "Four apps share one runtime.",
+      out: "{name} is out for a redeploy. The rest keep running.",
+      live: "{name} {version} is live. Nobody upstairs noticed.",
     },
     valve: {
       projectId: "infra",
       title: "Old pipe, new pipe",
       old: "Traffic runs through AWS.",
       new: "Traffic runs on bare metal. Amplify can be switched off.",
-      turn: "Turn the valve",
-      back: "Turn it back",
     },
     store: {
       projectId: "assets",
       title: "Eight crates, no surprises",
-      start: "Eight codebases, all loading files from Cloudinary.",
-      audit: "Audit the crates",
-      auditing: "Looking for every asset reference...",
-      audited: "Every reference is found. Safe to move.",
-      move: "Move the crates",
-      blocked: "Not yet. A missed reference breaks a page three weeks later.",
-      moving: "Moving...",
+      start: "Eight codebases load their files from Cloudinary.",
+      auditing: "First, find every asset reference.",
+      audited: "Nothing is missing. Safe to move.",
+      moving: "Moving all eight.",
       moved: "8 of 8 landed on S3, first try.",
-      back: "Put them back",
-    },
-    alarm: {
-      projectId: "prod",
-      title: "Where the pager rings",
-      calm: "All quiet. For now.",
-      trip: "Trip the alarm",
-      ringing: "Something broke for real users. Where is the fault?",
-      below: "{name} is fine. The fault is further down.",
-      above: "{name} is fine. The fault is further up.",
-      found: "Found it: {fault}. Fixed, and all quiet again.",
-      spots: [
-        { id: "page", name: "The page", label: "Page", fault: "a script error on the page" },
-        { id: "api", name: "The API", label: "API", fault: "the API sent the wrong shape" },
-        { id: "service", name: "The service", label: "Service", fault: "a backend service timed out" },
-      ],
     },
     workshop: {
       projectId: "bff-ts",
       alsoId: "ai-audits",
-      title: "The newest dig",
-      start: "The BFF is all JavaScript. Swap the parts while it runs.",
-      swap: "Swap a part",
+      title: "Swapping parts on the move",
+      start: "The BFF is all JavaScript.",
       some: "{done} of {total} parts are typed.",
       all: "All typed. The shapes come from the API schema.",
-      again: "Start over",
-      audit: "Run the audit",
-      auditing: "Checking {area}...",
+      auditing: "Now the audit: {area}.",
       audited: "Five areas checked, the same way every time.",
       areas: ["Security", "Code", "Speed", "UI/UX", "Vitals"],
     },
+    alarm: {
+      projectId: "prod",
+      title: "When the lights go out",
+      calm: "2:47 am. Everything is green.",
+      ringing: "Something broke, and the house upstairs went dark.",
+      page: "The page is fine. The fault is further down.",
+      api: "The API is fine too. Further down.",
+      found: "Found it: a backend service is timing out.",
+      fixed: "Fixed. The lights are back on.",
+      spots: [
+        { id: "page", label: "Page" },
+        { id: "api", label: "API" },
+        { id: "service", label: "Service" },
+      ],
+    },
   },
-  finds: ["admin", "campaigns", "pnpm"],
-  layers: {
-    title: "The layers underneath",
-    note: "The deeper you go, the older it gets.",
-    bedrock: "Bedrock",
-  },
+  finds: { title: "Also dug up on the way", ids: ["admin", "campaigns", "pnpm"] },
+  work: { title: "Work experience", tools: "Tools I use", education: "Education" },
   water: {
     title: "You reached the water.",
-    note: "That's as deep as it goes. If something of yours needs digging, write to me.",
+    note: "It's morning again upstairs. If something of yours needs digging, write to me.",
   },
 };

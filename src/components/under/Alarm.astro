@@ -12,124 +12,90 @@ const pictures = [
 ];
 ---
 
-<Room id="alarm" copy={copy} status={copy.calm} label="A control room with an alarm lamp, a telephone and three screens: page, API and service.">
-  <clipPath id="us-walls"><rect x="4" y="4" width="812" height="532" rx="15" /></clipPath>
-  <g class="control" data-control>
+<!-- `outage` goes on the page root: the house upstairs and every light in the pipe react to it. -->
+<Room id="alarm" copy={copy} status={copy.fixed} label="An on-call desk at night: three dashboards for page, API and service, a laptop and a phone. When a service fails, the house above goes dark until the fault is found.">
+  <g data-control>
+    <rect class="night" x="4" y="4" width="812" height="532" rx="15" />
     <path class="feed" d="M410 0V540" /><path class="feed-hi" d="M403 0V540" />
-    <path class="wire" d="M150 190H670" />
-
-    <g class="beacon" clip-path="url(#us-walls)">
-      <path class="mount" d="M240 0h52v16h-52z" />
-      <path class="beam" d="M266 34L70 -18V86ZM266 34L462 -18V86Z" />
-      <path class="dome" d="M246 16h40v18a20 20 0 0 1-40 0z" />
-    </g>
+    <rect class="strip" x="60" y="34" width="700" height="8" rx="4" />
+    <rect class="wash" x="4" y="4" width="812" height="474" rx="15" />
 
     {copy.spots.map((s, i) => (
       <g class="spot" data-spot={s.id}>
-        <rect class="set" x={xs[i] - 108} y="112" width="216" height="156" rx="14" />
-        <rect class="screen" x={xs[i] - 94} y="126" width="188" height="128" rx="8" />
-        <path class="picture" d={pictures[i]} transform={`translate(${xs[i]} 188)`} />
-        <rect class="tag" x={xs[i] - 108} y="276" width="216" height="42" rx="8" />
-        <text class="name" x={xs[i]} y="306" text-anchor="middle">{s.label}</text>
-        <circle class="lamp" cx={xs[i] + 82} cy="297" r="8" />
+        <rect class="screen" x={xs[i] - 116} y="78" width="232" height="190" rx="10" />
+        <path class="picture" d={pictures[i]} transform={`translate(${xs[i]} 196)`} />
+        <text class="name" x={xs[i] - 96} y="118">{s.label}</text>
+        <circle class="lamp" cx={xs[i] + 92} cy="108" r="8" />
       </g>
     ))}
 
-    <path class="desk" d="M90 404h640v18H90zM116 422h20v56h-20zM684 422h20v56h-20z" />
-    <path class="console" d="M262 404l22-50h252l22 50z" />
-    <path class="slots" d="M306 368v24M332 368v24M358 368v24" /><path class="caps" d="M299 376h14M325 386h14M351 372h14" />
-    {[404, 432, 460, 488].map((x) => <circle class="knob" cx={x} cy="380" r="8" />)}
+    <path class="desk" d="M90 414h640v14H90zM116 428h14v50h-14zM690 428h14v50h-14z" />
+    <path class="lid" d="M318 312h184q8 0 8 8v90H310v-90q0-8 8-8z" /><path class="base" d="M288 406h244l-8 10H296z" />
+    <path class="code" d="M330 336h54M346 352h84M346 368h48M330 384h70" /><path class="code hot" d="M400 368h62M396 336h30" />
     <g class="phone">
-      <path class="phone-body" d="M156 404l10-34h68l10 34z" /><circle class="dial" cx="200" cy="388" r="10" />
-      <path class="handset" d="M150 372q0-22 50-22t50 22h-22q0-8-28-8t-28 8z" />
+      <rect class="handset" x="186" y="330" width="46" height="84" rx="8" /><rect class="face" x="191" y="337" width="36" height="70" rx="4" />
+      <path class="note" d="M195 346h28v20h-28z" />
     </g>
+    <rect class="clock" x="566" y="372" width="88" height="42" rx="6" /><text class="time" x="610" y="402" text-anchor="middle">2:47</text>
     <!-- filter coffee, in a tumbler and davara -->
-    <path class="steel" d="M612 366h36l-5 32h-26zM598 390h64l-7 14h-50z" /><path class="coffee" d="M612 366h36l-1 6h-34z" />
-    <rect class="tint" width="820" height="540" rx="18" />
+    <path class="steel" d="M676 378h32l-5 28h-22zM664 400h56l-6 14h-44z" /><path class="coffee" d="M676 378h32l-1 6h-30z" />
   </g>
-
-  <Fragment slot="controls">
-    <button type="button" data-trip>{copy.trip}</button>
-    {copy.spots.map((s) => <button type="button" hidden data-check={s.id} data-name={s.name} data-fault={s.fault}>{s.label}</button>)}
-  </Fragment>
 </Room>
 
 <script>
-  import { openRoom, fill } from '../../lib/rooms';
+  import { playRoom } from '../../lib/rooms';
 
-  openRoom('alarm', ({ room, copy, say }) => {
-    const control = room.querySelector('[data-control]');
-    const trip = room.querySelector<HTMLButtonElement>('[data-trip]');
-    const checks = [...room.querySelectorAll<HTMLButtonElement>('[data-check]')];
-    const spots = checks.map((c) => room.querySelector(`[data-spot="${c.dataset.check}"]`));
-    if (!control || !trip) return;
+  playRoom('alarm', ({ room, copy, say }) => {
+    const root = document.querySelector('.us')!;
+    const control = room.querySelector('[data-control]')!;
+    const spot = (id: string) => room.querySelector(`[data-spot="${id}"]`)!;
+    const all = [...room.querySelectorAll('[data-spot]')];
 
-    let cause = -1;
-    let last = -1;
-
-    const ring = (on: boolean) => {
-      control.classList.toggle('ringing', on);
-      trip.hidden = on;
-      checks.forEach((c) => (c.hidden = !on));
+    const calm = (text: string) => () => {
+      root.classList.remove('outage');
+      control.classList.remove('ringing');
+      all.forEach((s) => s.classList.remove('clean', 'fault'));
+      say(text);
     };
-
-    trip.addEventListener('click', () => {
-      spots.forEach((s) => s?.classList.remove('clean', 'fault'));
-      // never the same fault twice in a row
-      cause = last < 0 ? Math.floor(Math.random() * 3) : (last + 1 + Math.floor(Math.random() * 2)) % 3;
-      last = cause;
-      ring(true);
-      checks[0].focus({ preventScroll: true });
-      say(copy.ringing);
-    });
-
-    checks.forEach((button, i) => {
-      const check = () => {
-        if (cause < 0) return;
-        const { name = '', fault = '' } = button.dataset;
-        if (i !== cause) {
-          spots[i]?.classList.add('clean');
-          say(fill(i < cause ? copy.below : copy.above, { name }));
-          return;
-        }
-        cause = -1;
-        spots[i]?.classList.add('fault');
-        const hadFocus = checks.includes(document.activeElement as HTMLButtonElement);
-        ring(false);
-        if (hadFocus) trip.focus({ preventScroll: true });
-        say(fill(copy.found, { fault }));
-        setTimeout(() => cause < 0 && spots.forEach((s) => s?.classList.remove('clean', 'fault')), 2600);
-      };
-      button.addEventListener('click', check);
-      spots[i]?.addEventListener('click', check);
-    });
+    const mark = (id: string, state: string, text: string) => () => {
+      spot(id).classList.add(state);
+      say(text);
+    };
+    return [
+      [calm(copy.calm), 2400],
+      [() => {
+        root.classList.add('outage');
+        control.classList.add('ringing');
+        say(copy.ringing);
+      }, 3000],
+      [mark('page', 'clean', copy.page), 2100],
+      [mark('api', 'clean', copy.api), 2100],
+      [mark('service', 'fault', copy.found), 2600],
+      [calm(copy.fixed), 4200],
+    ];
   });
 </script>
 
 <style>
-  .wire { stroke: var(--pipe-lo); stroke-width: 12; }
-  .set { fill: #d8c7b4; } .tag { fill: #1b0b11; } .screen { fill: #12252a; transition: fill .25s; }
+  .night { fill: #0c0714; opacity: .72; }
+  .strip { fill: #ffe9b8; transition: fill .3s; } .wash { fill: #ff3b20; opacity: 0; transition: opacity .4s; }
+  .ringing .strip { fill: #ff4a30; } .ringing .wash { opacity: .16; animation: us-wash 2.4s ease-in-out infinite; }
+  @keyframes us-wash { 50% { opacity: .05; } }
+
+  .screen { fill: #10232b; stroke: #3d3547; stroke-width: 6; transition: fill .25s; }
   .picture { fill: none; stroke: var(--pipe-hi); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; transition: stroke .25s; }
   .spot .name { fill: var(--bone); }
-  .ringing .spot { cursor: pointer; }
-  .ringing .spot .picture { stroke: var(--lamp); } .ringing .spot .lamp { fill: var(--lamp); }
-  .ringing .spot.clean .picture { stroke: #9dffb0; } .ringing .spot.clean .lamp { fill: #9dffb0; }
-  .spot.fault .screen { fill: #6d1717; } .spot.fault .picture { stroke: #ffb39c; } .spot.fault .lamp { fill: #ff5a3c; }
+  .ringing .picture { stroke: var(--lamp); } .ringing .lamp { fill: var(--lamp); }
+  .ringing .clean .picture { stroke: #9dffb0; } .ringing .clean .lamp { fill: #9dffb0; }
+  .ringing .fault .screen { fill: #7a1a1a; } .ringing .fault .picture { stroke: #ffc2b0; } .ringing .fault .lamp { fill: #ff5a3c; }
 
-  .mount { fill: #8b7a73; } .dome { fill: #7c2a25; transition: fill .2s; }
-  .beam { fill: #ff5a3c; opacity: 0; transform-origin: 266px 34px; }
-  .tint { fill: #ff3b20; opacity: 0; pointer-events: none; }
-  .ringing .dome { fill: #ff5a3c; }
-  .ringing .beam { opacity: .38; animation: us-sweep 2.4s ease-in-out infinite; }
-  .ringing .tint { opacity: .1; animation: us-tint 2.4s ease-in-out infinite; }
-  @keyframes us-sweep { 50% { transform: scaleX(.12); } }
-  @keyframes us-tint { 50% { opacity: .02; } }
-
-  .desk { fill: #a8623c; } .console { fill: #6f7d7a; } .slots { stroke: #1b0b11; stroke-width: 5; stroke-linecap: round; }
-  .caps { stroke: var(--lamp); stroke-width: 8; stroke-linecap: round; } .knob { fill: #1b0b11; }
-  .phone-body, .handset { fill: #c23b2c; } .handset { fill: #e0503c; } .dial { fill: #f1e6d8; }
-  .ringing .handset { animation: us-ring .16s linear infinite alternate; transform-origin: 200px 366px; }
-  @keyframes us-ring { from { transform: translateY(-5px) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+  .desk { fill: #8d5236; } .lid { fill: #171c2b; stroke: #a9afbb; stroke-width: 5; } .base { fill: #a9afbb; }
+  .code { stroke: var(--pipe-hi); stroke-width: 6; stroke-linecap: round; } .hot { stroke: var(--lamp); }
+  .handset { fill: #a9afbb; } .face { fill: #171c2b; } .note { fill: #3d4560; transition: fill .2s; }
+  .ringing .note { fill: #ff5a3c; }
+  .ringing .phone { animation: us-buzz .9s linear infinite; }
+  @keyframes us-buzz { 0%, 50%, 100% { transform: none; } 8%, 24%, 40% { transform: translateX(-3px); } 16%, 32%, 48% { transform: translateX(3px); } }
+  .clock { fill: #171c2b; } .time { fill: var(--lamp); font-size: 27px; font-weight: 600; }
   .steel { fill: #cfd3d4; } .coffee { fill: #6b3a1e; }
-  @media (prefers-reduced-motion: reduce) { .ringing :is(.beam, .tint, .handset) { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .ringing :is(.wash, .phone) { animation: none; } }
 </style>

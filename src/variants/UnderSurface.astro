@@ -11,14 +11,29 @@ import Alarm from '../components/under/Alarm.astro';
 import Store from '../components/under/Store.astro';
 import Workshop from '../components/under/Workshop.astro';
 import Find from '../components/under/Find.astro';
-import Deep from '../components/under/Deep.astro';
+import Work from '../components/under/Work.astro';
+import Water from '../components/under/Water.astro';
+import Gauge from '../components/under/Gauge.astro';
 
 const treeA = tree(11);
 const treeB = tree(29);
 const roofs = skyline(5);
 const blades = grass(3, 240);
-const rocks = stones(8, 170);
 
+// Every level is one screen. `sky` is the time of day upstairs, so going down is one long night.
+const levels = [
+  { id: 'machines', sky: 'day', label: copy.rooms.machines.title, Room: Machines },
+  { id: 'valve', sky: 'gold', label: copy.rooms.valve.title, Room: Valve },
+  { id: 'store', sky: 'gold', label: copy.rooms.store.title, Room: Store },
+  { id: 'workshop', sky: 'dusk', label: copy.rooms.workshop.title, Room: Workshop },
+  { id: 'finds', sky: 'dusk', label: copy.finds.title },
+  { id: 'alarm', sky: 'night', label: copy.rooms.alarm.title, Room: Alarm },
+];
+const after = [
+  { id: 'work', label: copy.work.title },
+  { id: 'contact', label: copy.water.title },
+];
+const wave = (i: number) => (i % 2 ? 'M0 30V16C20 4 34 26 55 14S86 2 100 12V30z' : 'M0 30V10C16 24 36 2 58 12S84 26 100 8V30z');
 const petals = [
   [61, 0, 13], [66, 4, 16], [72, 8, 12], [79, 2, 15], [84, 6, 13], [90, 10, 17], [50, 3, 15], [55, 9, 14],
 ];
@@ -40,9 +55,11 @@ const petals = [
 </svg>
 
 <div class="us">
-  <section class="street" aria-label="Introduction">
+  <section class="top" id="top" data-sky="street" aria-label="Introduction">
+  <div class="street">
+    <div class="evening" aria-hidden="true"></div>
     <header class="bar">
-      <p class="who">{profile.fullName}</p>
+      <p class="who">{copy.role}<span> {copy.place}</span></p>
       <nav aria-label="Links">
         <a href={profile.linkedin}>LinkedIn</a>
         <a href={profile.github}>GitHub</a>
@@ -51,9 +68,10 @@ const petals = [
     </header>
 
     <div class="letter">
-      <h1>{profile.taglines.editorial}</h1>
+      <h1>{profile.name} {profile.surname}</h1>
+      <p class="line">{profile.taglines.editorial}</p>
       {copy.letter.map((p) => <p>{p}</p>)}
-      <a class="message" href={profile.linkedin}>Message me</a>
+      <a class="message" href="#machines">{copy.cta}</a>
     </div>
 
     <div class="scene" aria-hidden="true">
@@ -82,49 +100,39 @@ const petals = [
       <svg class="grass"><defs><pattern id="us-grass" width="240" height="28" patternUnits="userSpaceOnUse"><path d={blades} /></pattern></defs><rect width="100%" height="28" fill="url(#us-grass)" /></svg>
       <div class="air">{petals.map(([x, delay, dur]) => <i class="petal" style={`left:${x}%;animation-delay:-${delay}s;animation-duration:${dur}s`} />)}</div>
     </div>
+  </div>
+  <div class="pipe" aria-hidden="true"></div>
   </section>
 
-  <section class="soil" aria-label="Under the surface">
-    <svg class="strata" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path class="s1" d="M0 13C18 10 30 16 48 13S82 9 100 14V100H0z" />
-      <path class="s2" d="M0 38C22 42 38 34 58 38S88 43 100 37V100H0z" />
-      <path class="s3" d="M0 72C16 68 40 75 60 71S86 69 100 74V100H0z" />
-    </svg>
-    <svg class="rocks" aria-hidden="true">
-      {rocks.map((r) => (
-        <svg x={`${r.x}%`} y={`${r.y}%`} overflow="visible"><ellipse rx={r.rx} ry={r.ry} transform={`rotate(${r.tilt})`} class={r.light ? 'light' : ''} /></svg>
-      ))}
-    </svg>
+  {levels.map(({ id, sky, label, Room }, i) => (
+    <section class="level" id={id} data-sky={sky} style={`--n:${i}`} aria-label={label}>
+      <svg class="edge" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d={wave(i)} /></svg>
+      <svg class="rocks" aria-hidden="true">
+        {stones(8 + i, 22).map((r) => (
+          <svg x={`${r.x}%`} y={`${r.y}%`} overflow="visible"><ellipse rx={r.rx} ry={r.ry} transform={`rotate(${r.tilt})`} class={r.light ? 'light' : ''} /></svg>
+        ))}
+      </svg>
+      <div class="pipe" aria-hidden="true"><div class="run"><b class="packet"></b></div></div>
+      {Room ? <Room /> : (
+        <div class="finds">
+          <h2>{copy.finds.title}</h2>
+          {copy.finds.ids.map((find) => <Find id={find} />)}
+        </div>
+      )}
+    </section>
+  ))}
 
-    <div class="pipe down" aria-hidden="true"><b class="packet"></b></div>
-    <p class="descend">{copy.descend}</p>
-
-    <div class="stage">
-      <div class="pipe through" aria-hidden="true"><b class="packet"></b></div>
-      <Machines />
-      <Find id="admin" />
-    </div>
-    <div class="stage">
-      <div class="pipe through" aria-hidden="true"><b class="packet"></b></div>
-      <Valve />
-    </div>
-    <div class="stage">
-      <div class="pipe through" aria-hidden="true"><b class="packet"></b></div>
-      <Store />
-      <Find id="campaigns" />
-    </div>
-    <div class="stage">
-      <div class="pipe through" aria-hidden="true"><b class="packet"></b></div>
-      <Alarm />
-      <Find id="pnpm" />
-    </div>
-    <div class="stage">
-      <div class="pipe through" aria-hidden="true"><b class="packet"></b></div>
-      <Workshop />
-    </div>
+  <section class="level pale" id="work" data-sky="night" aria-label={copy.work.title}>
+    <svg class="edge" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d={wave(0)} /></svg>
+    <Work />
   </section>
 
-  <Deep />
+  <section class="level deep" id="contact" data-sky="dawn" aria-label="Contact">
+    <div class="pipe" aria-hidden="true"><div class="run"><b class="packet"></b></div></div>
+    <Water />
+  </section>
+
+  <Gauge stops={[...levels, ...after].map(({ id, label }) => ({ id, label }))} />
 
   <Terminal />
 </div>
@@ -138,14 +146,12 @@ const petals = [
     --pipe-lo: #125f60;
     --lamp: #ffd257;
     --soil-0: #a24a30;
-    --soil-1: #883a29;
-    --soil-2: #6b2b24;
     --soil-3: #4b1d1f;
     --pad: clamp(20px, 5vw, 84px);
-    --pipe-x: 70vw;
-    --room-w: min(52vw, 860px);
-    --dig: 84vh;
-    --gap: 44vh;
+    --pipe-x: 66vw;
+    /* as wide as fits, but never taller than the screen */
+    --room-w: min(57vw, (100svh - 150px) * 1.5185);
+    --room-h: calc(var(--room-w) * .6586);
 
     --tm-bg: #241019; --tm-bar: #32182270; --tm-fg: #f8ead9; --tm-dim: #b99a92;
     --tm-accent: #ffd257; --tm-link: #6cc7bd; --tm-ok: #6cc7bd; --tm-border: #55303a;
@@ -159,25 +165,37 @@ const petals = [
   }
   .defs { position: absolute; }
 
+  /* One flick, one screen. Desktop snapping waits for lib/pager.ts (`us-paged`): on its own, CSS
+     snapping pulls a single mouse-wheel notch back to where it started. */
+  :global(html.us-paged) { scroll-snap-type: y mandatory; }
+  @media (max-width: 1040px) { :global(html:has(.us)) { scroll-snap-type: y proximity; } }
+  .top, .level { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin: 0; }
+
   /* ---------- street ---------- */
+  .top { position: relative; z-index: 3; min-height: 100svh; background: var(--soil-0); }
+  .top > .pipe { top: auto; height: 90px; }
   .street {
     position: relative; z-index: 2;
-    min-height: calc(100svh - 104px);
+    min-height: calc(100svh - 90px);
     padding: 0 var(--pad) 300px;
     background: linear-gradient(#a9cfe3, #d5e2e6 48%, #f9ddd3 92%);
   }
+  /* the sun sets behind the house while you scroll away from it */
+  .evening { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#3b3a6e, #b9608a 55%, #ffb27a); }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) { .evening { animation: us-evening linear both; animation-timeline: scroll(root); animation-range: 0 80vh; } }
+  }
+  @keyframes us-evening { to { opacity: .85; } }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; position: relative; z-index: 3; }
   .who { font-weight: 650; }
   .bar nav { display: flex; gap: clamp(14px, 2vw, 28px); }
   .bar nav :is(a, button) { text-underline-offset: 5px; text-decoration: underline transparent; transition: text-decoration-color .15s; padding: 6px 0; }
   .bar nav :is(a, button):hover { text-decoration-color: currentColor; }
 
-  .letter { position: relative; z-index: 3; max-width: 620px; padding-top: clamp(20px, 7vh, 84px); }
-  h1 {
-    font-size: clamp(38px, 4.5vw, 72px); line-height: .98; letter-spacing: -.022em;
-    font-weight: 720; font-stretch: 88%; text-wrap: balance; margin-bottom: .5em;
-  }
-  .letter p { max-width: 50ch; margin-bottom: .7em; text-wrap: pretty; }
+  .letter { position: relative; z-index: 3; padding-top: clamp(4px, 2.5vh, 30px); }
+  h1 { font-size: min(10.2vw, 21vh); line-height: .88; letter-spacing: -.035em; font-weight: 760; font-stretch: 84%; margin: 0 0 .2em -.03em; }
+  .letter .line { font-size: clamp(22px, 2.1vw, 34px); line-height: 1.12; font-weight: 640; font-stretch: 90%; letter-spacing: -.01em; max-width: 21em; margin-bottom: .7em; text-wrap: balance; }
+  .letter p { max-width: 46ch; margin-bottom: .7em; text-wrap: balance; }
   .message {
     display: inline-block; margin-top: .5em; padding: 11px 22px 9px; border-radius: 6px;
     background: var(--ink); color: var(--bone); font-weight: 600; text-decoration: none; transition: background .15s;
@@ -212,40 +230,44 @@ const petals = [
     to { transform: translate(-12px, 46vh) rotate(420deg); opacity: 0; }
   }
 
-  /* ---------- soil ---------- */
-  .soil { position: relative; padding-top: var(--dig); color: var(--bone); background: var(--soil-0); overflow: clip; }
-  .strata, .rocks { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .s1 { fill: var(--soil-1); } .s2 { fill: var(--soil-2); } .s3 { fill: var(--soil-3); }
+  /* ---------- levels ---------- */
+  .level { --tone: color-mix(in oklab, #a24a30, #1f1020 calc(var(--n) * 19%)); position: relative; min-height: 100svh; padding-block: max(30px, (100svh - var(--room-h) - 60px) / 2) 24px; color: var(--bone); background: var(--tone); }
+  .edge { position: absolute; z-index: 0; left: 0; top: -45px; width: 100%; height: 46px; fill: var(--tone); }
+  /* a fixed screen tall, so opening a text block cannot stretch or move the ground */
+  .rocks { position: absolute; top: 0; left: 0; width: 100%; height: 100svh; }
   .rocks ellipse { fill: #00000026; } .rocks .light { fill: #ffd9b014; }
+  .level > :global(.room) { position: relative; z-index: 1; }
 
-  .us :global(.pipe) {
-    position: absolute; left: var(--pipe-x); width: 26px; margin-left: -13px;
+  .finds { position: relative; display: grid; gap: 0 4vw; padding-left: var(--pad); grid-template-columns: repeat(2, calc((var(--pipe-x) - var(--pad) - 8vw - 20px) / 2)) calc(94vw - var(--pipe-x) - 20px); }
+  .finds > :global(:last-child) { margin-left: 56px; }
+  .finds h2 { grid-column: 1 / -1; font-size: clamp(32px, 3.3vw, 58px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: 4.5vh; }
+  .pale { --tone: #e6d2b8; z-index: 2; padding-block: clamp(34px, 6vh, 80px) 40px; }
+  .deep { background: #1b0d13; overflow: clip; min-height: max(100svh, 600px); }
+  .deep > .pipe { bottom: 50%; }
+
+  .pipe {
+    position: absolute; top: -46px; bottom: 0; overflow: clip; overflow-clip-margin: 30px; left: var(--pipe-x); width: 26px; margin-left: -13px;
     background:
       repeating-linear-gradient(transparent 0 214px, var(--pipe-lo) 214px 217px, var(--pipe) 217px 231px, var(--pipe-lo) 231px 234px),
       linear-gradient(90deg, var(--pipe-lo), var(--pipe) 22%, var(--pipe-hi) 36%, var(--pipe) 52%, var(--pipe-lo));
   }
-  .down { top: 0; height: calc(var(--dig) + 60px); }
-  /* sticky inside the pipe: scrolling is what carries the light down to the room */
-  .us :global(.packet) { position: sticky; top: 46vh; display: block; width: 14px; height: 34px; margin-left: 6px; border-radius: 9px; background: var(--lamp); box-shadow: 0 0 24px 8px #ffd25799; }
+  .run { height: 100%; animation: us-run 2.6s linear infinite; }
+  .packet { display: block; width: 14px; height: 34px; margin-left: 6px; border-radius: 9px; background: var(--lamp); box-shadow: 0 0 24px 8px #ffd25799; transition: background .3s, box-shadow .3s; }
+  @keyframes us-run { from { transform: translateY(-40px); } to { transform: translateY(100%); } }
+  .outage .packet { background: #ff5a3c; box-shadow: 0 0 24px 8px #ff5a3c80; }
 
-  .descend {
-    position: absolute; top: calc(var(--dig) * .4); left: var(--pad); max-width: 12em;
-    font-size: clamp(30px, 3.6vw, 56px); line-height: 1.04; letter-spacing: -.015em; font-weight: 620; font-stretch: 88%; text-wrap: balance;
-  }
-
-  /* The pipe runs behind each room, so its light goes in at the top and comes out below. */
-  .stage { position: relative; z-index: 1; padding-bottom: var(--gap); }
-  .through { top: 60px; bottom: -60px; }
   @media (min-width: 1041px) and (max-height: 760px) {
     .tree.big { width: 300px; height: 420px; margin-bottom: -75px; } .house { width: 310px; }
     .tree:is(.a, .b) { display: none; } .tree.d { width: 240px; height: 336px; margin-bottom: -60px; }
-    .letter { padding-top: 12px; } h1 { font-size: 52px; }
   }
   @media (min-width: 1041px) { .street { padding-bottom: 130px; } }
 
   @media (max-width: 1040px) {
-    .us { --pipe-x: 50vw; --room-w: min(100vw - 28px, 760px); --dig: 74vh; --gap: 32vh; }
-    .stage:last-child .through { mask-image: linear-gradient(#000 calc(100% - 26vh), transparent calc(100% - 70px)); }
+    .us { --pipe-x: 50vw; --room-w: min(100vw - 28px, 760px); }
+    .level { padding-block: 44px; } .rocks { height: 800px; }
+    h1 { font-size: min(15.4vw, 120px); line-height: .9; }
+    .finds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: var(--room-w); margin-inline: auto; padding: 0; } .finds h2 { grid-column: auto; margin: 0; padding: 14px 16px 12px; background: #2a1219; border-radius: 12px; } .finds > :global(:last-child) { margin-left: 0; }
+    .pale { padding-block: 40px; }
     .street { padding-bottom: 300px; }
     .letter { padding-top: 14px; }
     .house { width: 270px; }
@@ -255,13 +277,13 @@ const petals = [
     .tree.far { width: 140px; height: 196px; margin-bottom: -35px; }
     .petal { top: auto; bottom: 46vh; }
     .bar { padding: 16px 0; gap: 10px; font-size: 15px; white-space: nowrap; }
-    .bar nav { gap: 12px; }
+    .bar nav { gap: 12px; } .who span { display: none; }
     @media (max-width: 379px) { .bar { font-size: 14px; } .bar nav { gap: 9px; } }
     .rocks .light { display: none; }
-    .descend { max-width: 5.4em; font-size: 29px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .petal { display: none; }
+    .run { animation: none; transform: translateY(8px); }
   }
 </style>

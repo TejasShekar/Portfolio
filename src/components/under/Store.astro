@@ -7,7 +7,7 @@ const paints = ['#e0a43c', '#c9583a', '#3f9c93', '#d8c7b4', '#3f9c93', '#d8c7b4'
 const crates = paints.map((paint, i) => ({ paint, x: 52 + (i % 4) * 70, y: i < 4 ? 192 : 342 }));
 ---
 
-<!-- Rendered as it ended (all on S3). The script puts the crates back so you can move them. -->
+<!-- Rendered as it ended (all on S3). The script puts the crates back and plays the move. -->
 <Room id="store" copy={copy} status={copy.moved} label="A store room with two shelves. Eight crates, one per codebase, move from the Cloudinary shelf to the S3 shelf.">
   <g class="store audited moved" data-store>
     <path class="feed" d="M410 0V540" /><path class="feed-hi" d="M403 0V540" />
@@ -28,52 +28,24 @@ const crates = paints.map((paint, i) => ({ paint, x: 52 + (i % 4) * 70, y: i < 4
     ))}
     <rect class="scan" x="36" y="172" width="10" height="240" rx="5" />
   </g>
-  <Fragment slot="controls">
-    <button type="button" data-audit>{copy.audit}</button>
-    <button type="button" data-move>{copy.move}</button>
-  </Fragment>
 </Room>
 
 <script>
-  import { openRoom } from '../../lib/rooms';
+  import { playRoom } from '../../lib/rooms';
 
-  openRoom('store', ({ room, copy, say }) => {
-    const store = room.querySelector('[data-store]');
-    const audit = room.querySelector<HTMLButtonElement>('[data-audit]');
-    const move = room.querySelector<HTMLButtonElement>('[data-move]');
-    if (!store || !audit || !move) return;
-    let landing = 0;
-    const is = (state: string) => store.classList.contains(state);
-
-    const reset = () => {
-      clearTimeout(landing);
-      store.classList.remove('audited', 'moved');
-      audit.removeAttribute('aria-disabled');
-      move.textContent = copy.move;
-      say(copy.start);
+  playRoom('store', ({ room, copy, say }) => {
+    const store = room.querySelector('[data-store]')!;
+    const show = (text: string, ...states: string[]) => () => {
+      for (const s of ['scanning', 'audited', 'moved']) store.classList.toggle(s, states.includes(s));
+      say(text);
     };
-
-    audit.addEventListener('click', () => {
-      if (is('audited') || is('scanning')) return;
-      store.classList.add('scanning');
-      audit.setAttribute('aria-disabled', 'true');
-      say(copy.auditing);
-      setTimeout(() => {
-        store.classList.replace('scanning', 'audited');
-        say(copy.audited);
-      }, 1500);
-    });
-
-    move.addEventListener('click', () => {
-      if (is('moved')) return reset();
-      if (!is('audited')) return say(copy.blocked);
-      store.classList.add('moved');
-      move.textContent = copy.back;
-      say(copy.moving);
-      landing = window.setTimeout(() => say(copy.moved), 1500);
-    });
-
-    reset();
+    return [
+      [show(copy.start), 2000],
+      [show(copy.auditing, 'scanning'), 1700],
+      [show(copy.audited, 'audited'), 1700],
+      [show(copy.moving, 'audited', 'moved'), 1600],
+      [show(copy.moved, 'audited', 'moved'), 3600],
+    ];
   });
 </script>
 

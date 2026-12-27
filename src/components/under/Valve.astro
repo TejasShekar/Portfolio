@@ -7,7 +7,7 @@ const oldRun = 'M410 150H170V430H410';
 const newRun = 'M410 150H650V430H410';
 ---
 
-<!-- Rendered as it ended (traffic on bare metal). The script winds it back so you can turn it. -->
+<!-- Rendered as it ended (traffic on bare metal). The script winds it back and plays the move. -->
 <Room id="valve" copy={copy} status={copy.new} label="A valve joins two pipes. One leads to AWS Amplify, the other to a rack of bare-metal servers.">
   <g class="valve-room moved" data-valve>
     <path class="feed" d={`M410 0V150M410 430V540${oldRun}${newRun}`} />
@@ -36,33 +36,24 @@ const newRun = 'M410 150H650V430H410';
       ))}
     </g>
 
-    <g class="tap" data-tap>
+    <g class="tap">
       <circle class="tap-body" cx="410" cy="150" r="38" />
       <g class="lever"><path class="arm" d="M410 150H496" /><circle class="grip" cx="498" cy="150" r="13" /></g>
       <circle class="bolt" cx="410" cy="150" r="10" />
     </g>
   </g>
 
-  <button slot="controls" type="button" data-turn>{copy.turn}</button>
 </Room>
 
 <script>
-  import { openRoom } from '../../lib/rooms';
+  import { playRoom } from '../../lib/rooms';
 
-  openRoom('valve', ({ room, copy, say }) => {
-    const valve = room.querySelector('[data-valve]');
-    const button = room.querySelector<HTMLButtonElement>('[data-turn]');
-    if (!valve || !button) return;
-
-    const set = (moved: boolean) => {
-      valve.classList.toggle('moved', moved);
-      button.textContent = moved ? copy.back : copy.turn;
+  playRoom('valve', ({ room, copy, say }) => {
+    const turn = (moved: boolean) => () => {
+      room.querySelector('[data-valve]')?.classList.toggle('moved', moved);
       say(moved ? copy.new : copy.old);
     };
-    const turn = () => set(!valve.classList.contains('moved'));
-    button.addEventListener('click', turn);
-    room.querySelector('[data-tap]')?.addEventListener('click', turn);
-    set(false);
+    return [[turn(false), 2800], [turn(true), 4600]];
   });
 </script>
 
@@ -80,7 +71,6 @@ const newRun = 'M410 150H650V430H410';
   .moved .led { fill: #9dffb0; animation: us-led 2.1s steps(1) infinite; }
   @keyframes us-led { 60% { opacity: 1; } 70% { opacity: .25; } 85% { opacity: 1; } }
 
-  .tap { cursor: pointer; }
   .tap-body { fill: #c98f2e; stroke: #8d5e1b; stroke-width: 5; } .bolt { fill: #8d5e1b; }
   .arm { stroke: #d9482f; stroke-width: 17; stroke-linecap: round; } .grip { fill: #ff7a4d; }
   .lever { transform-origin: 410px 150px; transform: rotate(-180deg); transition: transform .7s cubic-bezier(.4, 1.3, .5, 1); }

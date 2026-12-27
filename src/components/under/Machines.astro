@@ -12,7 +12,7 @@ const machines = [
 ];
 ---
 
-<Room id="machines" copy={copy} status={copy.hint} label="Four machines hang from one shared shaft: a legacy React app, Autopay, Checkout and a modern Next.js app.">
+<Room id="machines" copy={copy} status={copy.start} label="Four machines hang from one shared shaft: a legacy React app, Autopay, Checkout and a modern Next.js app.">
   <clipPath id="us-shaft"><rect x="24" y="150" width="772" height="30" rx="4" /></clipPath>
   <path class="feed" d="M410 0V150" /><path class="feed-hi" d="M403 0V150" /><path class="joint" d="M384 128h52v26h-52z" />
           <g clip-path="url(#us-shaft)">
@@ -42,46 +42,35 @@ const machines = [
             </g>
           ))}
 
-  <Fragment slot="controls">
-    {machines.filter((m) => m.module).map((m) => (
-      <button type="button" data-redeploy={m.id} data-name={m.name}>{copy.action} {m.name}</button>
-    ))}
-  </Fragment>
 </Room>
 
 <script>
-  import { openRoom, fill } from '../../lib/rooms';
+  import { playRoom, fill, type Step } from '../../lib/rooms';
 
-  openRoom('machines', ({ room, copy, say }) => {
-    const total = room.querySelectorAll('[data-machine]').length;
-    const away = new Set<string>();
+  playRoom('machines', ({ room, copy, say }) => {
+    const modules = [...room.querySelectorAll('.module')];
 
-    room.querySelectorAll<HTMLButtonElement>('[data-redeploy]').forEach((button) => {
-      const { redeploy: id = '', name = '' } = button.dataset;
-      const machine = room.querySelector<SVGGElement>(`[data-machine="${id}"]`);
-      const label = machine?.querySelector('[data-version]');
-      if (!machine || !label) return;
-
-      const redeploy = () => {
-        if (away.has(id)) return;
-        away.add(id);
-        machine.classList.add('out');
-        button.setAttribute('aria-disabled', 'true');
-        say(fill(copy.out, { name, left: total - away.size }));
-
-        setTimeout(() => {
+    const redeploy = (machine: Element): Step[] => {
+      const name = machine.querySelector('.name')?.textContent ?? '';
+      const label = machine.querySelector('[data-version]')!;
+      return [
+        [() => {
+          machine.classList.add('out');
+          say(fill(copy.out, { name }));
+        }, 2100],
+        [() => {
           const version = `v${Number(label.textContent?.slice(1)) + 1}`;
           label.textContent = version;
           machine.classList.remove('out');
-          button.removeAttribute('aria-disabled');
-          away.delete(id);
-          const live = fill(copy.live, { name, version });
-          say(away.size ? live : `${live} ${copy.idle}`);
-        }, 1900);
-      };
-      button.addEventListener('click', redeploy);
-      machine.addEventListener('click', redeploy);
-    });
+          say(fill(copy.live, { name, version }));
+        }, 2300],
+      ];
+    };
+    const start: Step = [() => {
+      modules.forEach((m) => m.classList.remove('out'));
+      say(copy.start);
+    }, 1500];
+    return [start, ...modules.flatMap(redeploy)];
   });
 </script>
 
@@ -100,7 +89,6 @@ const machines = [
   [data-machine='cra'] .wheel { animation-duration: 6s; }
   @keyframes us-wheel { to { transform: rotate(360deg); } }
   .module .name, .module .sub { fill: #fff; }
-  .module { cursor: pointer; }
   .body { transition: transform .55s cubic-bezier(.3, 1.25, .5, 1); }
   .out .body { transform: translateY(66px); transition-timing-function: cubic-bezier(.5, 0, .8, .4); }
   .out .wheel { animation-play-state: paused; } .out .lamp { fill: #ff7a4d; }

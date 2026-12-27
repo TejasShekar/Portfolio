@@ -1,7 +1,7 @@
 ---
-// One room under the street: the project's text, the drawn chamber, and a control panel that
-// stays hidden until the room's script calls openRoom(). Slot: SVG drawn in an 820x540 box.
-import { projects } from '../../data/content';
+// One room under the street: the project's text and a drawn chamber that plays by itself.
+// Slot: SVG drawn in an 820x540 box. The markup is the finished state, so it reads without JS.
+import { projects, underSurface } from '../../data/content';
 
 interface Props {
   id: string;
@@ -10,52 +10,62 @@ interface Props {
   copy: { projectId: string; alsoId?: string; title: string };
 }
 const { id, label, status, copy } = Astro.props;
+const { play, pause } = underSurface.controls;
 const shown = [copy.projectId, copy.alsoId].flatMap((id) => projects.filter((p) => p.id === id));
+// only figures earn the big type
+const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.value)) : [];
 ---
 
 <article class="room" data-room={id} data-copy={JSON.stringify(copy)}>
   <div class="notes">
     <h2>{copy.title}</h2>
     {shown.map((project) => (<>
-      <p class="what">{project.title}</p>
+      <h3>{project.title}</h3>
       <p>{project.summary}</p>
-      <details>
+      <details name={`us-${id}`}>
         <summary>How it was done</summary>
         <p>{project.detail}</p>
-        <p class="stack">{project.stack.join(', ')}</p>
       </details>
     </>))}
+    {metrics.length > 0 && (
+      <dl>{metrics.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
+    )}
     <p class="where">{shown[0].org}, {shown[0].period}</p>
   </div>
 
   <div class="chamber">
     <svg viewBox="0 0 820 540" role="img" aria-label={label}>
       <rect class="back" width="820" height="540" rx="18" />
-      <rect width="820" height="540" rx="18" fill="url(#us-glow)" />
+      <rect class="glow" width="820" height="540" rx="18" fill="url(#us-glow)" />
       <path class="bricks" d="M0 60H820M0 100H820M70 60v40M210 60v40M350 60v40M490 60v40M630 60v40M770 60v40M140 20v40M280 20v40M560 20v40M700 20v40" />
       <path class="floor" d="M0 478H820V522Q820 540 802 540H18Q0 540 0 522Z" />
       <slot />
       <path class="joint" d="M388 0h44v14h-44z" />
       <path class="joint outlet" d="M388 530h44v14h-44z" />
     </svg>
-    <div class="panel" hidden data-panel>
-      <p class="status" role="status" data-status>{status}</p>
-      <div class="controls"><slot name="controls" /></div>
+    <div class="panel">
+      <p class="status" data-status>{status}</p>
+      <button type="button" hidden data-toggle data-play={play} data-pause={pause}>{pause}</button>
     </div>
   </div>
 </article>
 
 <style>
   .room {
-    position: relative; display: grid; align-items: start; gap: 4vw; padding-left: var(--pad);
-    grid-template-columns: calc(var(--pipe-x) - var(--room-w) / 2 - var(--pad) - 4vw) var(--room-w);
+    display: grid; align-items: start; gap: 3vw; padding-left: var(--pad);
+    grid-template-columns: calc(var(--pipe-x) - var(--room-w) / 2 - var(--pad) - 3vw) var(--room-w);
   }
-  h2 { font-size: clamp(28px, 2.7vw, 44px); line-height: 1.04; font-weight: 680; font-stretch: 88%; letter-spacing: -.015em; margin-bottom: .55em; text-wrap: balance; }
-  .notes p { margin-bottom: .75em; text-wrap: pretty; }
-  .what { font-weight: 650; } details + .what { margin-top: 1.3em; }
-  summary { cursor: pointer; font-weight: 600; padding: 4px 0; margin-bottom: .4em; }
+  h2 { font-size: clamp(32px, 3.3vw, 58px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  h3 { font-size: 1.08em; line-height: 1.25; font-weight: 660; margin-bottom: .35em; text-wrap: balance; }
+  .notes p { margin-bottom: .55em; text-wrap: pretty; }
+  details { margin-bottom: 1.1em; }
+  summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
   summary:hover { color: var(--lamp); }
-  .where, .stack { color: #e2bfa9; }
+  details p { font-size: .92em; line-height: 1.45; }
+  dl { display: flex; flex-wrap: wrap; gap: .5em 2em; margin-bottom: .9em; }
+  dl div { display: flex; flex-direction: column-reverse; }
+  dt, .where { color: #e2bfa9; } dt { font-size: .85em; }
+  dd { font-size: 1.45em; line-height: 1.15; font-weight: 680; font-stretch: 88%; color: var(--lamp); }
 
   .chamber svg { display: block; width: 100%; height: auto; overflow: visible; }
   .back { fill: #2a1219; stroke: #d08a63; stroke-width: 7; }
@@ -68,23 +78,21 @@ const shown = [copy.projectId, copy.alsoId].flatMap((id) => projects.filter((p) 
   .chamber :global(.lamp) { fill: #9dffb0; transition: fill .2s; }
   .chamber :global(.name) { font-size: 28px; font-weight: 680; fill: var(--ink); }
   .chamber :global(.sub) { font-size: 21px; fill: var(--ink); }
+  .paused .chamber :global(*) { animation-play-state: paused; }
 
-  .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 48px; align-items: center; padding-top: 18px; }
-  .panel[hidden] { display: none; }
-  .status { min-height: 3em; display: flex; align-items: center; }
-  .controls { display: flex; flex-wrap: wrap; gap: 10px; }
-  .controls :global(button) { background: var(--bone); color: var(--ink); font-weight: 620; font-size: 16px; padding: 10px 12px 8px; white-space: nowrap; border-radius: 6px; transition: background .15s; }
-  .controls :global(button:hover) { background: var(--lamp); }
-  .controls :global(button[aria-disabled]) { background: #b99a92; cursor: progress; }
-  .controls :global(button[hidden]) { display: none; }
+  /* two fixed lines, so a longer caption never moves anything */
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; height: 3.9em; align-items: center; }
+  .status { max-width: calc(50vw - 0px); width: calc(var(--room-w) / 2 - 28px); line-height: 1.35; font-weight: 560; text-wrap: balance; }
+  button { font-size: 15px; font-weight: 600; padding: 7px 14px 5px; border-radius: 6px; box-shadow: inset 0 0 0 2px #f8ead966; transition: background .15s, color .15s; }
+  button[hidden] { display: none; }
+  button:hover { background: var(--bone); color: var(--ink); }
 
   /* Narrow: the room becomes one box, so the pipe behind it never crosses the text. */
   @media (max-width: 1040px) {
     .room { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; width: var(--room-w); margin-inline: auto; padding: 0; background: #2a1219; border: 3px solid #d08a63; border-radius: 12px; }
     .back { stroke: none; } .chamber .outlet { display: none; }
-    .notes { padding: 26px 18px 10px; }
-    .panel { grid-template-columns: minmax(0, 1fr); padding: 12px 18px 0; }
-    .controls :global(button) { flex: 1; padding-inline: 8px; }
+    .notes { padding: 8px 18px 12px; }
+    .panel { padding: 0 18px; gap: 16px; } .status { width: auto; max-width: none; }
     .chamber :global(.name) { font-size: 33px; } .chamber :global(.sub) { font-size: 27px; }
   }
 </style>

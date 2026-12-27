@@ -1,0 +1,48 @@
+---
+// Work experience. Pale and full width on purpose: the demos are over, this is the record.
+import { experience, education, stack, underSurface } from '../../data/content';
+
+const copy = underSurface.work;
+---
+
+<div class="work">
+  <div class="jobs">
+    <h2>{copy.title}</h2>
+    <ol>
+      {experience.map((job) => (
+        <li>
+          <p class="when">{job.period}</p>
+          <div>
+            <h3>{job.company}<span>{job.title}</span></h3>
+            <p>{job.note}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <aside>
+    <h2>{copy.tools}</h2>
+    <dl>{Object.entries(stack).map(([group, items]) => <div><dt>{group}</dt><dd>{items.join(', ')}</dd></div>)}</dl>
+    <h2>{copy.education}</h2>
+    <p>{education.degree}, {education.year}<br />{education.school}</p>
+  </aside>
+</div>
+
+<style>
+  .work { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23vw); gap: 6vw; padding-inline: var(--pad) calc(var(--pad) + 24px); color: var(--ink); font-size: clamp(16px, .35vw + 11.4px, 19px); line-height: 1.45; }
+  h2 { font-weight: 700; font-stretch: 86%; letter-spacing: -.018em; line-height: 1; }
+  .jobs h2 { font-size: clamp(38px, 4.4vw, 76px); margin-bottom: .45em; }
+  aside h2 { font-size: clamp(24px, 1.9vw, 32px); margin-bottom: .7em; } aside dl { margin-bottom: 2em; }
+  aside { padding-top: .8em; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 11.5em minmax(0, 1fr); gap: 1.5em; padding: 1em 0 1.05em; border-top: 2px solid #2b142026; }
+  h3 { font-size: 1.4em; line-height: 1.15; font-weight: 680; font-stretch: 90%; margin-bottom: .25em; }
+  h3 span { font-size: .72em; font-weight: 500; font-stretch: 100%; margin-left: .7em; color: #7a3324; }
+  li p { max-width: 74ch; text-wrap: pretty; } .when { font-weight: 600; padding-top: .3em; }
+  dl { display: grid; gap: .55em; } dt { font-weight: 650; color: #7a3324; }
+
+  @media (max-width: 1040px) {
+    .work { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-inline: var(--pad); }
+    li { grid-template-columns: minmax(0, 1fr); gap: .1em; } h3 span { display: block; margin: .2em 0 0; }
+  }
+</style>
