@@ -35,6 +35,21 @@ const shops = [[52, '#c4573d'], [300, '#1f8a86'], [548, '#7a4a78']] as const;
     <path class="desk" d="M4 408H816V522Q816 536 802 536H18Q4 536 4 522Z" /><path class="edge" d="M4 408H816V424H4Z" />
   </g>}
 
+  {id === 'expenses' && <g>
+    <path class="sky" d="M18 4H802Q816 4 816 18V536H4V18Q4 4 18 4Z" />
+    <path class="wire" d="M246 330H330M400 292V236" />
+    <rect class="dark" x="66" y="62" width="186" height="336" rx="24" /><rect class="paper" x="78" y="82" width="162" height="296" rx="10" />
+    <path class="tab" d="M88 82h142q10 0 10 10v30H78V92q0-10 10-10z" /><path class="lines" d="M96 154h66M96 190h48M96 226h58M202 154h20M196 190h26M206 226h16" />
+    <path class="tiles" d="M106 312h106q12 0 12 12v24q0 12-12 12H106q-12 0-12-12v-24q0-12 12-12z" /><path class="tick" d="M144 336l11 11l21-23" /><path class="cut" d="M94 262h130" />
+    <rect class="dark" x="304" y="52" width="270" height="192" rx="14" /><rect class="paper" x="314" y="62" width="250" height="172" rx="6" /><path class="tab" d="M320 62h238q6 0 6 6v18H314V68q0-6 6-6z" /><path class="dots" d="M330 74h.1M348 74h.1M366 74h.1" />
+    <path class="mail" d="M364 112h150v96H364z" /><path class="fold" d="M364 112l75 56l75-56" />
+    <rect class="dark" x="330" y="292" width="124" height="76" rx="12" /><path class="prompt" d="M378 312q-9 0-9 9t-8 9q8 0 8 9t9 9M406 312q9 0 9 9t8 9q-8 0-8 9t-9 9" />
+    <rect class="card" x="478" y="360" width="104" height="48" rx="6" /><rect class="paper" x="492" y="374" width="76" height="20" rx="10" /><circle class="full-dot" cx="557" cy="384" r="14" />
+    <rect class="pink" x="484" y="312" width="46" height="46" rx="6" /><path class="tick" d="M496 336l9 9l15-19" /><rect class="tiles" x="536" y="312" width="46" height="46" rx="6" /><path class="lines pale" d="M548 328h22M548 343h14" />
+    <Person x={692} y={280} size={2.2} me happy />
+    <path class="desk" d="M4 408H816V522Q816 536 802 536H18Q4 536 4 522Z" /><path class="edge" d="M4 408H816V424H4Z" />
+  </g>}
+
   {id === 'freelance' && <g>
     <path class="sky" d="M18 4H802Q816 4 816 18V536H4V18Q4 4 18 4Z" />
     {shops.map(([x, colour], i) => (
@@ -83,5 +98,8 @@ const shops = [[52, '#c4573d'], [300, '#1f8a86'], [548, '#7a4a78']] as const;
   .ring { fill: none; stroke: #ecd9bf; stroke-width: 22; } .full { stroke: #1f8a86; } .score { font-size: 62px; font-weight: 740; fill: #2b1420; }
   .card { fill: #c98f5a; } .flap { fill: #ad7644; } .tape { fill: #e8c79a; } .leaf { fill: #4f7a52; } .stem { stroke: #2f5235; stroke-width: 7; }
   .url { fill: #fff4e2; } .inside { fill: #ffe3a1; } .ware { fill: #c4573d; stroke: #8d2f24; stroke-width: 6; } .bloom { fill: #dc6f9c; }
+  .wire { fill: none; stroke: #2b1420; stroke-width: 6; stroke-dasharray: 2 13; stroke-linecap: round; } .lines { fill: none; stroke: #2b1420; stroke-width: 9; stroke-linecap: round; } .lines.pale { stroke: #fff4e2; stroke-width: 6; }
+  .tick { fill: none; stroke: #fff4e2; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; } .cut { stroke: #c8ae92; stroke-width: 4; stroke-dasharray: 9 8; }
+  .mail { fill: #f4bd4a; } .fold { fill: none; stroke: #a8653f; stroke-width: 6; stroke-linejoin: round; } .full-dot { fill: #1f8a86; }
   .shutter { fill: #b7b0ae; } .slats { stroke: #8f8788; stroke-width: 4; } .road { fill: #8a7a78; }
 </style>

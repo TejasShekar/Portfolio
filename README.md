@@ -7,8 +7,8 @@ sideways.
 | Route | What it is |
 |---|---|
 | `/` | The illustrated story |
-| `/text` | The same content as plain, printable text (`noindex`) |
-| `/llms.txt` | The same content for language models |
+| `/text` | The résumé, one printable page (`noindex`) |
+| `/llms.txt` | The same résumé for language models |
 
 Fully static, with **no JavaScript framework runtime** and no third-party requests.
 
@@ -39,6 +39,7 @@ src/
     pager.ts            desktop wheel paging: one gesture, one screen
     tabebuia.ts         build-time geometry: trees, skyline, grass, stones
     contrib.ts          contribution figures for the terminal
+    modal.ts            opens a dialog and holds the page behind it still
     shell.ts            terminal command registry, tokeniser, completion
     shellData.ts        carries build-time figures to the browser as JSON
     trie.ts             prefix tree powering Tab completion
@@ -47,7 +48,7 @@ src/
     UnderSurface.astro  the home page: street, ground, pipe, order of sections
     under/              Company (one job, its rooms side by side), the rooms, Estate (house and trees), Skills, Water
     Terminal.astro      the REPL, and the console helper's starting point
-  pages/                index, text, llms.txt
+  pages/                index, text (résumé), llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
 ```
 
@@ -57,6 +58,7 @@ Everything user-facing lives in `src/data/content.ts`. Nothing else needs touchi
 update copy or contact details. A new project also needs a place on the page: a room, or an entry in
 `underSurface.finds.ids` with a drawing in `Find.astro`. A new room also goes in `underSurface.jobs`
 (under its company) and needs a tab name in `underSurface.tabs`. Tests fail until all of this is done.
+The résumé bullets are separate, in `resume`: a new job needs an entry there too.
 
 #### Change copy
 

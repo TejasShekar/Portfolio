@@ -29,7 +29,7 @@ export function pageByWheel(sections: HTMLElement[]) {
 
   addEventListener('wheel', (e) => {
     const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (!suits.matches || e.ctrlKey || sideways || (e.target as Element).closest('[data-terminal]')) return;
+    if (!suits.matches || e.ctrlKey || sideways || (e.target as Element).closest('dialog')) return;
 
     const middle = innerHeight / 2;
     const at = sections.findIndex((s) => s.getBoundingClientRect().bottom > middle);

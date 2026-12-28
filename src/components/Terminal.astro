@@ -70,6 +70,7 @@ const shellData = serialise({
 <script>
   import { createShell, type Line } from '../lib/shell';
   import { profile, projects, experience, stack } from '../data/content';
+  import { openModal } from '../lib/modal';
   import { read } from '../lib/shellData';
   import { initConsoleEgg } from '../lib/consoleEgg';
 
@@ -142,22 +143,14 @@ const shellData = serialise({
       ]);
     };
 
-    const page = document.documentElement;
     const open = () => {
       if (root.open) return;
-      // hiding the page's scrollbar must not make the page wider
-      page.style.paddingRight = `${innerWidth - page.clientWidth}px`;
-      page.style.overflow = 'hidden';
-      root.showModal();
+      openModal(root);
       if (!out.childElementCount) banner();
       input.focus();
     };
     const close = () => root.close();
-    root.addEventListener('close', () => {
-      page.style.overflow = '';
-      page.style.paddingRight = '';
-      clearHint();
-    });
+    root.addEventListener('close', clearHint);
 
     const submit = () => {
       const raw = input.value;

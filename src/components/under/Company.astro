@@ -38,7 +38,7 @@ const many = slides.length > 1;
 <div class="track" data-track role={many ? 'region' : undefined} aria-label={many ? `${role.company}: rooms, scrolls sideways` : undefined} tabindex={many ? 0 : undefined}>
   {slides.map(({ id, anchor, Room }) => (
     <div class="slide" id={anchor}>
-      {Room ? <Room /> : id === 'notes' ? <Notes notes={notes} /> : <Chapter id={id} note={id === job.slides[0] && id !== 'freelance' ? role.note : undefined} />}
+      {Room ? <Room /> : id === 'notes' ? <Notes notes={notes} /> : <Chapter id={id} note={id === 'onsurity' ? role.note : undefined} />}
     </div>
   ))}
 </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { underSurface, projects, experience } from '../data/content';
+import { underSurface, projects, experience, resume } from '../data/content';
 import { fill, publishable } from './rooms';
 
 describe('fill', () => {
@@ -11,7 +11,7 @@ describe('fill', () => {
 });
 
 describe('publishable', () => {
-  const real = { company: 'c', quote: 'q', full: ['q'], from: 'f', relation: 'x' };
+  const real = { company: 'c', quote: 'q', full: ['q'], from: 'f' };
   const dummy = { ...real, placeholder: true };
   it('keeps placeholder recommendations out of a production build', () => {
     expect(publishable([real, dummy], false)).toEqual([real]);
@@ -31,6 +31,13 @@ describe('recommendations', () => {
     for (const n of underSurface.notes.items) {
       for (const part of n.quote.split(' … ')) expect(n.full.join(' '), n.quote).toContain(part);
     }
+  });
+});
+
+describe('resume', () => {
+  it('has points for every job, and for nothing else', () => {
+    expect(Object.keys(resume.points).sort()).toEqual(experience.map((e) => e.company).sort());
+    for (const [company, points] of Object.entries(resume.points)) expect(points.length, company).toBeGreaterThan(0);
   });
 });
 

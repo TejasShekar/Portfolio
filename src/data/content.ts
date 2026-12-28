@@ -277,6 +277,38 @@ export const experience: Role[] = [
   },
 ];
 
+// The résumé behind /text and /llms.txt. `points` is keyed by the company in `experience`.
+export const resume: { summary: string; points: Record<string, string[]> } = {
+  summary:
+    "Frontend engineer with four years of experience in insurtech, fintech and freelance work. Strongest under the interface: micro-frontend architecture, build and deploy pipelines, performance, large migrations and production support.",
+  points: {
+    Hyperface: [
+      "Migrated a large Next.js BFF codebase from JavaScript to TypeScript, using custom AI workflows and schema-derived types.",
+      "Built AI audit workflows for security, coding practices, performance, UI/UX consistency and Web Vitals.",
+    ],
+    Onsurity: [
+      "Owned the frontend of Teamsure, ClaimX, Checkout and Claim Forms: architecture, delivery and production support.",
+      "Architected a micro-frontend platform on Module Federation that runs legacy CRA and Next.js SSR apps together. Extracted Autopay and Checkout into systems that deploy on their own.",
+      "Led the move of all frontend apps from AWS Amplify and CloudFront to on-premise bare-metal servers, with Docker images and new GitHub Actions pipelines.",
+      "Rearchitected the admin dashboard: page load went from about 7s to 2s, and build time from about 8 minutes to under 2.",
+      "Moved the assets of eight codebases from Cloudinary to S3 with automated auditing and validation. All eight succeeded on the first run, and the same tooling cut a rebrand from one week to one day.",
+      "Built self-service campaign tooling for non-technical teams. It saved 4–5 days per campaign, and those campaigns brought in over ₹10 lakh.",
+      "Migrated eight repositories from npm to pnpm with no freeze window.",
+      "Primary frontend owner in production: incident triage, root-cause analysis and debugging across frontend and backend, with AWS RUM, Microsoft Clarity and session replay.",
+      "Contributed to the development of the design system and UI library used across frontend applications.",
+      "Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition.",
+      "Mentored and onboarded a contract engineer.",
+    ],
+    Independent: ["Built informational sites for local businesses rebuilding after the COVID lockdowns, most of them pro bono."],
+    Happay: [
+      "Built production frontend workflows for a large-scale travel and expense product.",
+      "Worked on mobile workflow UX and API consumption patterns.",
+      "Worked on cross-platform email rendering.",
+      "Contributed to the internal UI component library used across products.",
+    ],
+  },
+};
+
 export const education = {
   school: "Dr. Ambedkar Institute of Technology",
   degree: "B.E. (Bachelor's in Engineering)",
@@ -327,6 +359,17 @@ export const underSurface = {
       where: "Happay, 2022 – 2023",
       alt: "Tejas next to a screen showing 95%, with a packed cardboard box and a plant on the desk.",
     },
+    expenses: {
+      title: "Expenses, on any screen",
+      text: [
+        "Happay is a large travel and expense product. I built production frontend for it.",
+        "On phones, I worked on the UX of the mobile workflows. Behind the screens, on how they use the APIs.",
+        "I also worked on emails, so they look right on every platform.",
+        "And I contributed to the internal UI library, which several products shared.",
+      ],
+      where: "Happay, 2022 – 2023",
+      alt: "Tejas at a desk with a phone showing an approved expense, an email open in a window, and a stack of interface parts.",
+    },
     freelance: {
       title: "Back on my own",
       text: [
@@ -364,13 +407,14 @@ export const underSurface = {
   // One section per job, in order. Its slides scroll sideways; the first one tells the story.
   // `slides` are chapter, room or list ids, and each needs a short tab name in `tabs`.
   jobs: [
-    { id: "happay", company: "Happay", sky: "day", slides: ["happay"] },
+    { id: "happay", company: "Happay", sky: "day", slides: ["happay", "expenses"] },
     { id: "freelance", company: "Independent", sky: "gold", slides: ["freelance"] },
     { id: "onsurity", company: "Onsurity", sky: "dusk", slides: ["onsurity", "machines", "valve", "store", "finds", "alarm", "lunch"] },
     { id: "hyperface", company: "Hyperface", sky: "night", slides: ["workshop"] },
   ],
   tabs: {
     happay: "The story",
+    expenses: "What I built",
     freelance: "The story",
     onsurity: "The team",
     machines: "Micro-frontends",
@@ -389,11 +433,11 @@ export const underSurface = {
   notes: {
     title: "What they said about me",
     more: "Read all of it",
+    close: "Close",
     items: [
       {
         company: "Happay",
-        from: "My manager",
-        relation: "at Happay",
+        from: "My manager at Happay",
         quote: "Explores all the edge cases and tries to write bug free code. If you give any unexplored thing he will make sure to learn and complete the tasks on time.",
         full: [
           "Tejas is very proactive, quick learner and have a great listening skills. Explores all the edge cases and tries to write bug free code. If you give any unexplored thing he will make sure to learn and complete the tasks on time. I am sure wherever he is, he will be great add on for the team.",
@@ -401,8 +445,7 @@ export const underSurface = {
       },
       {
         company: "Onsurity",
-        from: "Senior engineer",
-        relation: "worked with me at Onsurity",
+        from: "Backend engineering manager at Onsurity",
         quote: "From day one, Tejas demonstrated a deep understanding of our internal platforms and brought a level of clarity that helped the entire team move faster and smarter.",
         full: [
           "I had the pleasure of working with Tejas on the Multi-channel Communications Service project, and his impact was immediate and lasting. From day one, Tejas demonstrated a deep understanding of our internal platforms and brought a level of clarity that helped the entire team move faster and smarter.",
@@ -413,8 +456,7 @@ export const underSurface = {
       },
       {
         company: "Onsurity",
-        from: "Product manager",
-        relation: "same team at Onsurity",
+        from: "Product manager at Onsurity",
         quote: "He does not stay confined to the given PRDs but goes above and beyond with his drive to make the feature UX friendly. … He’s incredibly thorough in considering edge cases and always ensures that solutions are robust and scalable.",
         full: [
           "I’ve had the pleasure of collaborating with Tejas, and he is truly one of the most talented and enthusiastic front-end engineers I’ve worked with. Despite being super quick and efficient in his work, Tejas has a remarkable attention to detail and consistent high-quality work. He does not stay confined to the given PRDs but goes above and beyond with his drive to make the feature UX friendly.",
@@ -424,8 +466,7 @@ export const underSurface = {
       },
       {
         company: "Onsurity",
-        from: "Product manager",
-        relation: "same team at Onsurity",
+        from: "Product manager at Onsurity",
         quote: "I never had to follow up with him on tasks, a testament to his impeccable organization and dedication to being thorough and proper, especially with documentation.",
         full: [
           "It was great working with Tejas during our time at Onsurity. He is a brilliant and hardworking professional with a remarkable eye for detail.",

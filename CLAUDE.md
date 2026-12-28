@@ -12,7 +12,8 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One de
   `src/components/UnderSurface.astro` is the page, `src/components/under/` its sections.
   Down = time: how it started, one section per job, skills, contact. Sideways = the rooms of one
   job (`Company.astro`, driven by `underSurface.jobs`), with its recommendations last.
-- `/text` (`noindex`) and `/llms.txt`: the same content as plain prose.
+- `/text` (`noindex`) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
+  `experience` in `content.ts`. `/text` should print on one A4 page.
 
 Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
 git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
@@ -105,7 +106,10 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **`filter` applies to the whole element**, `box-shadow` included. `grayscale()` on an `<img>`
   desaturates its accent-coloured shadow. Decoration on a wrapper, filter on the content.
 - **CSS mandatory snapping pulls back a single mouse-wheel notch.** `lib/pager.ts` handles the wheel
-  on desktop and only then turns snapping on (`us-paged`). It ignores the open terminal.
+  on desktop and only then turns snapping on (`us-paged`). It ignores open dialogs.
+- **No scroll area inside a page section.** Nobody can tell which one the wheel will move. Long text
+  opens in a dialog through `lib/modal.ts`, which holds the page still.
+- **Rotated text looks blurry.** Tilt the paper behind it (a pseudo-element), never the text.
 - **Build the finished state first.** Room markup must read correctly without JS and with reduced
   motion; scripts only rewind and replay it. "A table for one" once showed a full table there.
 - **`overflow-x: hidden` hides bugs rather than fixing them.** It masked the hero name being
