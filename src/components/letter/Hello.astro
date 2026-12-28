@@ -2,6 +2,7 @@
 // The first screen. The tree stands alone for a moment, then the words come one after another. It is CSS only,
 // so it also works without JS, and any input makes the rest appear at once.
 import { letter } from '../../data/content';
+import Ctas from './Ctas.astro';
 const { hi, name, text, talk, resume, scroll } = letter.hello;
 ---
 
@@ -16,7 +17,7 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   <div class="col">
     <h1><span class="hi" style="--at:.9s">{hi}</span> <span class="name" style="--at:1.7s">{name}</span></h1>
     <p class="text" style="--at:2.9s">{text}</p>
-    <p class="ways" style="--at:3.8s"><a class="main" href="#contact" data-talk>{talk}</a><a href="/resume">{resume}</a></p>
+    <Ctas style="--at:3.8s" items={[{ text: talk, href: '#contact', 'data-talk': true }, { text: resume, href: '/resume' }]} />
     <a class="on" href="#start" style="--at:4.6s">{scroll}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10.5l6 6l6 -6" /></svg></a>
   </div>
 </section>
@@ -28,11 +29,12 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
 </script>
 
 <style>
-  .hello { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 2svh var(--pad) 13svh; }
+  .hello { position: relative; min-height: 100dvh; display: grid; align-items: center; padding: 2svh var(--pad) 13svh; }
   .col { max-width: var(--col); }
-  h1 { line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .55em; font-size: clamp(38px, min(5.3vw, 12svh), 140px); } h1 span { display: block; }
+  h1 { line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .55em; font-size: clamp(38px, min(5.3dvw, 12svh), 140px); } h1 span { display: block; }
   .hi { font-size: .62em; color: var(--accent); margin-bottom: .18em; }
-  .text { font-size: clamp(18px, min(1.45vw, 2.9svh), 34px); line-height: 1.5; text-wrap: pretty; }
+  .text { font-size: clamp(18px, min(1.45dvw, 2.9svh), 34px); line-height: 1.5; text-wrap: pretty; }
+  .col :global(.ways) { margin-top: 1.1em; }
   .on { display: inline-block; margin-top: 1.1em; padding: 8px 0; font-family: var(--sans); font-weight: 560; text-decoration: none; transition: color .15s; } .on:hover { color: var(--accent); }
   .on svg { display: inline-block; width: 1.1em; margin-left: .45em; vertical-align: -.22em; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: no-preference) {
@@ -42,6 +44,6 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   @keyframes lt-arrive { from { opacity: 0; transform: translateY(18px); } }
   @keyframes lt-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
 
-  @media (max-width: 900px) { .hello { align-items: start; padding-top: calc(var(--tree) * .42); padding-bottom: 6svh; } h1 { font-size: min(11.6vw, 72px); } }
-  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45vw; } h1 { font-size: 5.4vw; } }
+  @media (max-width: 900px) { .hello { align-items: start; padding-top: calc(var(--tree) * .42); padding-bottom: 6svh; } h1 { font-size: min(11.6dvw, 72px); } }
+  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45dvw; } h1 { font-size: 5.4dvw; } }
 </style>

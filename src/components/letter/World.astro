@@ -1,37 +1,67 @@
 ---
-// The place every page is set in: the colours of the two themes (amber autumn by day, blossom by moonlight), the type, and the tree behind it all.
+// The place every page is set in: the type, the sizes, and the tree behind it all. The colours are in `lib/themes.ts`.
 // `still` keeps the first picture while the page scrolls.
+import { themeCss } from '../../lib/themes';
 import Scene from './Scene.astro';
 const { still = false } = Astro.props as { still?: boolean };
 ---
 
-<div class="lt"><Scene still={still} /><slot /></div>
+<style is:inline set:html={themeCss}></style>
+<div class="lt">
+  {/* the same switch as the sun and the moon, for the keyboard and for screen readers */}
+  <button type="button" class="flip" data-flip hidden>Switch day and night</button>
+  <Scene still={still} />
+  <slot />
+</div>
+
+<script>
+  import { flipTheme } from '../../lib/theme';
+
+  // Easter egg: a tap on the sun or the moon. The words lie above the sky, so the page asks where the tap landed
+  // instead of putting a button there, which would sit on top of the cards that scroll past it.
+  const orb = document.querySelector('.orb')!;
+  const world = document.querySelector('.lt')!;
+  const middle = () => {
+    const { left, top, width } = orb.getBoundingClientRect();
+    return { x: left + width / 2, y: top + width / 2, r: width / 2 + 6 };
+  };
+  const onOrb = (e: MouseEvent) => {
+    const { x, y, r } = middle();
+    if (Math.hypot(e.clientX - x, e.clientY - y) > r) return false;
+    const over = e.target as Element;
+    if (over.closest('a, button, summary, p, h1, h2, h3, figure, dialog, nav')) return false;
+    for (let el: Element | null = over; el && el !== world; el = el.parentElement) {
+      if (getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)') return false; // something covers it
+    }
+    return world.contains(over);
+  };
+  const flip = () => {
+    const { x, y } = middle();
+    flipTheme(x, y);
+  };
+  document.addEventListener('click', (e) => { if (onOrb(e)) flip(); });
+  if (matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointermove', (e) => { document.documentElement.style.cursor = onOrb(e) ? 'pointer' : ''; }, { passive: true });
+  }
+  const button = document.querySelector<HTMLButtonElement>('[data-flip]')!;
+  button.hidden = false;
+  button.addEventListener('click', flip);
+</script>
 
 <style>
   .lt {
-    --ink: #1b2430; --soft: #3b4350; --accent: #8a300b; --card: #fffaf1; --note: #f2e0c2; --stamp: #1f3a52; --night: #1b2430;
-    --sky-1: linear-gradient(#a6cbe2, #dbe7e8 55%, #f6e8cf); --sky-2: linear-gradient(#8fc0df, #cde1ea 60%, #ecebdc); --sky-3: linear-gradient(#a5bbd1, #e9ccaa 57%, #f7b874);
-    --stars: none; --orb-size: 13vh; --orb: #fffbe6; --badge: #a9cbe0; --orb-glow: radial-gradient(closest-side, #fffbe6d0 8%, #fff6d490 20%, #fff3cf40 42%, #fff3cf00);
-    --bark: #33251f; --bark-lit: #7d5f4a; --b0: #6b240e; --b1: #a33a10; --b2: #cc5c17; --b3: #e3852a; --b4: #f1ac4c; --b5: #fbd68e;
-    --hill-far: #8ba3ab; --hill-lit: #a5b9bd; --hill: #8b9a68; --grass: #6b7a3f; --grass-low: #566634;
-    --leaf: inline; --blossom: none; --glow: #fbd68e;
-
-    --pad: clamp(22px, 6vw, 190px); --col: min(43vw, 980px); --tree: min(max(118vh, 66vw), 80vw);
+    --orb-size: 13lvh; --pad: clamp(22px, 6dvw, 190px); --col: min(43dvw, 980px); --tree: min(max(118lvh, 66dvw), 80dvw);
     --sans: 'Anek Latin', system-ui, sans-serif;
-    position: relative; font-family: 'Eczar', Georgia, serif; font-size: clamp(17px, .4vw + 13px, 26px); line-height: 1.5; color: var(--ink);
+    position: relative; font-family: 'Eczar', Georgia, serif; font-size: clamp(17px, .4dvw + 13px, 26px); line-height: 1.5; color: var(--ink);
     background: var(--sky-1); overflow-x: clip;
   }
-  @media (prefers-color-scheme: dark) {
-    .lt {
-      --ink: #eeebfa; --soft: #d0cde8; --accent: #f5aecb; --card: #2b3167; --note: #4d3068; --stamp: #2a1746; --night: #0b0a20;
-      --sky-1: linear-gradient(#0a1030, #1a2450 60%, #333a70); --sky-2: linear-gradient(#060a20, #121a42 60%, #242b5c); --sky-3: linear-gradient(#141a45, #3a3468 60%, #6d4a78);
-      --stars: block; --orb: #f6f3ff; --badge: #2b3167; --orb-glow: radial-gradient(closest-side, #e6e6ffc0 9%, #b4baff58 16%, #98a0f530 34%, #8a93f014 62%, #8a93f000);
-      --bark: #120f2a; --bark-lit: #7c7cb4; --b0: #2b1d4d; --b1: #4b2f6d; --b2: #7a5596; --b3: #a785bb; --b4: #d3badd; --b5: #f8eefb;
-      --hill-far: #232c5a; --hill-lit: #2f3a70; --hill: #18204a; --grass: #101838; --grass-low: #0a0f28;
-      --leaf: none; --blossom: inline; --glow: #8a3f80;
-    }
-  }
-  @media (max-width: 900px) { .lt { --col: 100%; --tree: min(160vw, 75svh); --orb-size: 64px; } }
-  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 90vw; } }
-  @media print { .lt { background: none; } }
+  .flip { position: fixed; z-index: 6; top: 12px; left: 12px; padding: 10px 16px 8px; border-radius: 10px; background: var(--card); font-family: var(--sans); font-weight: 600; }
+  .flip:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
+  @media (max-width: 900px) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: 64px; } }
+  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 90dvw; } }
+  @media print { .lt { background: none; } .flip { display: none; } }
+
+  :global(.turning::view-transition-old(root)) { animation: none; }
+  :global(.turning::view-transition-new(root)) { animation: lt-daybreak .9s ease-in-out both; mix-blend-mode: normal; }
+  @keyframes lt-daybreak { from { clip-path: circle(0 at var(--sun)); } to { clip-path: circle(150vmax at var(--sun)); } }
 </style>

@@ -1,0 +1,15 @@
+---
+// The street in cross-section: the second design of this site, kept alive at a private address.
+// The repo is public, so the address is not in it: set STREET_PATH in `.env` and in Vercel. Without it the page is not built.
+import Shell from '../layouts/Shell.astro';
+import UnderSurface from '../components/under/UnderSurface.astro';
+
+export function getStaticPaths() {
+  const street = import.meta.env.STREET_PATH ?? process.env.STREET_PATH;
+  return street ? [{ params: { street } }] : [];
+}
+---
+
+<Shell noindex>
+  <UnderSurface />
+</Shell>

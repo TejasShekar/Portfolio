@@ -1,7 +1,7 @@
 # Portfolio — Tejas B Chandrashekar
 
 Personal portfolio. A walk through my story, under one big tree: amber autumn in the light theme, blossom by moonlight in the dark one. The sky changes while you
-scroll. Light and dark follow the system: morning, or the same tree by moonlight.
+scroll. Light and dark follow the system, and there is a small secret in the sky that changes them.
 
 | Route | What it is |
 |---|---|
@@ -9,6 +9,7 @@ scroll. Light and dark follow the system: morning, or the same tree by moonlight
 | `/resume` | The résumé, one printable page (`noindex`) |
 | anything else | `404.astro`, in the same scene |
 | `/llms.txt` | The same résumé for language models |
+| a private address | An earlier design, a street in cross-section. Not linked, `noindex`, and only built when `STREET_PATH` is set |
 
 Fully static, with **no JavaScript framework runtime** and no third-party requests.
 
@@ -33,23 +34,34 @@ Node 22 is required (see `.nvmrc`) — Astro 7's floor.
 src/
   data/
     content.ts          all copy, projects, experience — the only file to edit for content
+    street.ts           copy that only the street page has
   lib/
     tree.ts             build-time drawing of the tree, the grass, the fallen leaves and the wood rings
     notes.ts            the placeholder guard for recommendations
+    themes.ts           the colours of both themes
+    theme.ts            switching between them by hand
+    ambience.ts         the ambient sound, generated in the browser; loaded only when someone turns it on
+    rooms.ts, pager.ts, tabebuia.ts   only for the street page
     modal.ts            opens a dialog and holds the page behind it still
   components/
     letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
                         ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
-                        Guide (the floating section control)
+                        Guide (the floating section control), Sound (its switch), Ctas (every call to action)
+    under/              the street page
   pages/                index, resume, 404, llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
 ```
 
+### The private page
+
+The repo is public, so the address is not in it. Put `STREET_PATH=some-name` in `.env` (ignored by git) and in Vercel
+under Settings, Environment Variables. The page is then at `/some-name`. Without it the page is not built.
+
 ### Content
 
-Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
+Everything user-facing on the public pages lives in `src/data/content.ts`. Nothing else needs touching to
 update copy or contact details. A new project also needs a `title` (the result), a `subtitle` (what was done and what it changed) and a place in
-`letter.jobs`, under its company. Tests fail until that is done.
+`letter.jobs`, under its company, and in `street.ts` (a room or a list). Tests fail until that is done.
 The résumé bullets are separate, in `resume`: a new job needs an entry there too.
 
 #### Change copy

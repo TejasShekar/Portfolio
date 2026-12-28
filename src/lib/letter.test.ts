@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as content from '../data/content';
 import { publishable } from './notes';
-import world from '../components/letter/World.astro?raw';
+import { day, night } from './themes';
 
 const { letter, projects, experience, resume } = content;
 
@@ -78,12 +78,15 @@ describe('colours', () => {
     const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-  const [day, night] = world.split('prefers-color-scheme: dark');
-  it.each([['light', day], ['dark', night]])('keep text readable at every time of day: %s', (_, css) => {
-    const hex = (name: string) => css.match(new RegExp(`--${name}: ([^;]+);`))![1].match(/#[0-9a-f]{6}/g)!;
+  it.each([['light', day], ['dark', night]])('keep text readable at every time of day: %s', (_, theme) => {
+    const hex = (name: string) => theme[`--${name}`].match(/#[0-9a-f]{6}/g)!;
     const [skies, papers] = [['sky-1', 'sky-2', 'sky-3'].flatMap(hex), ['card', 'note'].flatMap(hex)];
     expect(skies).toHaveLength(9);
     for (const behind of skies) for (const text of ['ink', 'soft']) expect(contrast(hex(text)[0], behind), `${text} on ${behind}`).toBeGreaterThanOrEqual(4.5);
     for (const behind of papers) for (const text of ['ink', 'accent']) expect(contrast(hex(text)[0], behind), `${text} on ${behind}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('are the same set in both themes', () => {
+    expect(Object.keys(night)).toEqual(Object.keys(day));
   });
 });

@@ -10,7 +10,7 @@ interface Props {
   noindex?: boolean;
   /** Extra font files to preload, for the page that uses them. */
   fonts?: string[];
-  /** The page follows the system's light or dark setting. */
+  /** The page has a light and a dark theme. */
   themed?: boolean;
 }
 
@@ -24,6 +24,9 @@ const {
 
 const site = Astro.site ?? new URL('https://tejasshekar.vercel.app');
 const canonical = new URL(Astro.url.pathname, site).toString();
+
+// the top of the first sky of each theme (lib/themes.ts)
+const sky: Record<string, string> = { light: '#a6cbe2', dark: '#0a1030' };
 
 // Open Graph requires absolute URLs. A relative path here silently breaks every link
 // preview — WhatsApp, Slack and LinkedIn all drop the image rather than resolving it.
@@ -56,8 +59,24 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
     <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
     {fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
     {themed && <><meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#a6cbe2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a1030" media="(prefers-color-scheme: dark)" /></>}
+    {['light', 'dark'].map((own) => <meta name="theme-color" content={sky[own]} media={`(prefers-color-scheme: ${own})`} data-own={own} data-light={sky.light} data-dark={sky.dark} />)}
+    {/* the reader's own choice of theme, before the first paint. `lib/theme.ts` sends the event. */}
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        const paint = (choice) => {
+          if (choice) root.dataset.theme = choice;
+          else delete root.dataset.theme;
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = m.dataset[choice || m.dataset.own]; });
+        };
+        const saved = () => {
+          try { return ['light', 'dark'].find((t) => t === localStorage.getItem('theme')); } catch { return undefined; }
+        };
+        paint(saved());
+        addEventListener('theme', (e) => paint(e.detail));
+        addEventListener('pageshow', (e) => { if (e.persisted) paint(saved()); });
+      }
+    </script></>}
 
     {/* fetch the other page when a link to it is hovered, so the transition starts at once */}
     <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: ['/', '/resume'] }, eagerness: 'moderate' }] })} />

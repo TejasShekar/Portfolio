@@ -1,6 +1,7 @@
 ---
 // Always in reach after the first screen: a small round picture of the tree, and one dot for each section.
-// On narrow screens the picture is a button that opens the list.
+// On narrow screens the picture is a button that opens the list. The switch for the sound is at the end of it.
+import Sound from './Sound.astro';
 const { stops } = Astro.props as { stops: { id: string; label: string }[] };
 ---
 
@@ -11,7 +12,10 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
       <path class="trunk" d="M32 47Q35 37 30 29M32 38Q37 33 41 31" /><path class="crown" d="M22 24h0M31 18h0M40 25h0M30 27h0" />
     </svg>
   </button>
-  <ol id="guide-list">{stops.map((s) => <li><a href={`#${s.id}`} data-stop={s.id}><span>{s.label}</span></a></li>)}</ol>
+  <div class="menu" id="guide-list">
+    <ol>{stops.map((s) => <li><a href={`#${s.id}`} data-stop={s.id}><span>{s.label}</span></a></li>)}</ol>
+    <Sound />
+  </div>
 </nav>
 
 <script>
@@ -25,7 +29,7 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
   };
   // on wide screens the list is always there, so the picture simply goes back to the top
   button.addEventListener('click', () => (narrow.matches ? toggle(!guide.classList.contains('open')) : links[0].click()));
-  document.addEventListener('click', (e) => { if (!button.contains(e.target as Node)) toggle(false); });
+  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-guide] button')) toggle(false); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !guide.classList.contains('open')) return;
     toggle(false);
@@ -40,9 +44,9 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
 </script>
 
 <style>
-  .guide { position: fixed; z-index: 5; right: 12px; top: 50%; transform: translateY(-50%); width: 48px; padding: 4px 4px 8px; border-radius: 26px; background: var(--night); font-family: var(--sans); transition: opacity .3s, visibility .3s; }
+  .guide { position: fixed; z-index: 5; right: 12px; top: 50%; transform: translateY(-50%); width: 48px; padding: 4px 4px 8px; border-radius: 26px; background: var(--night); box-shadow: 0 0 0 1px var(--edge); font-family: var(--sans); transition: opacity .3s, visibility .3s; }
   .guide:not(.shown) { opacity: 0; visibility: hidden; }
-  button { display: block; width: 40px; padding: 0; border-radius: 50%; cursor: pointer; } svg { display: block; width: 40px; }
+  .guide > button { display: block; width: 40px; padding: 0; border-radius: 50%; } svg { display: block; width: 40px; }
   .sky { fill: var(--badge); } .hill { fill: var(--grass); } .trunk { fill: none; stroke: var(--bark-lit); stroke-width: 4; stroke-linecap: round; } .crown { stroke: var(--b2); stroke-width: 13; stroke-linecap: round; }
   ol { list-style: none; margin: 4px 0 0; padding: 0; }
   a { position: relative; text-decoration: none; display: grid; place-items: center; height: 26px; }
@@ -50,13 +54,11 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
   a:hover::before { background: #fff; } a[aria-current]::before { background: var(--b4); transform: scale(1.5); }
   span { position: absolute; right: 48px; padding: 6px 12px 4px; border-radius: 6px; background: var(--night); color: #fffaf5; font-size: 15px; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
   a:is(:hover, :focus-visible) span { opacity: 1; }
-  @media (prefers-color-scheme: dark) { .guide { box-shadow: 0 0 0 1px #ffffff26; } }
   @media (max-width: 1040px) {
     .guide { top: auto; bottom: 14px; transform: none; padding: 4px; }
-    ol { position: absolute; right: 0; bottom: 58px; margin: 0; padding: 8px; border-radius: 14px; background: var(--night); } .guide:not(.open) ol { display: none; }
+    ol { margin: 0; } .menu { position: absolute; right: 0; bottom: 58px; padding: 8px; border-radius: 14px; background: var(--night); box-shadow: 0 0 0 1px var(--edge); } .guide:not(.open) .menu { display: none; }
     a { grid-template-columns: 8px auto; justify-content: start; gap: 12px; height: 44px; padding: 0 18px 0 10px; } span { position: static; padding: 0; background: none; opacity: 1; font-size: 17px; }
   }
-  @media (max-width: 1040px) and (max-height: 480px) { ol { columns: 2; width: 320px; } }
-  @media (max-width: 1040px) and (prefers-color-scheme: dark) { ol { box-shadow: 0 0 0 1px #ffffff26; } }
+  @media (max-width: 1040px) and (max-height: 480px) { .menu { width: min(400px, 100dvw - 28px); } ol { columns: 2; column-gap: 0; } }
   @media print { .guide { display: none; } }
 </style>

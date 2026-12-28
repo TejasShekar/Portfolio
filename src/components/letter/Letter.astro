@@ -3,6 +3,7 @@
 // a clear autumn day, or the same tree by moonlight (`World.astro`).
 import { letter, stack, education, profile } from '../../data/content';
 import { rings } from '../../lib/tree';
+import Ctas from './Ctas.astro';
 import Guide from './Guide.astro';
 import World from './World.astro';
 import Hello from './Hello.astro';
@@ -42,11 +43,11 @@ const stops = [
       <h2>{end.title}</h2>
       <p>{end.text}</p>
       <div class="sign"><Signature /></div>
-      <p class="ways" data-ways>
-        <a class="main" href={profile.linkedin}>Message me on LinkedIn</a>
-        <a class="hub" href={profile.github}>GitHub</a>
-        <a href="/resume">Résumé</a>
-      </p>
+      <Ctas data-ways items={[
+        { text: 'Message me on LinkedIn', href: profile.linkedin, class: 'write' },
+        { text: 'GitHub', href: profile.github, class: 'write' },
+        { text: letter.hello.resume, href: '/resume' },
+      ]} />
     </section>
   </main>
   <Guide stops={stops} />
@@ -69,14 +70,14 @@ const stops = [
     });
   }
 
-  // "Say hello" goes to the end of the letter, and the two ways to write light up once when they are on screen.
+  // "Say hello" goes to the end of the letter, and the two ways to write are pointed out once when they are on screen.
   document.querySelector('[data-talk]')!.addEventListener('click', () => {
     const ways = document.querySelector('[data-ways]')!;
     const there = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       there.disconnect();
-      ways.classList.add('glow');
-      ways.addEventListener('animationend', () => ways.classList.remove('glow'), { once: true });
+      ways.classList.add('notice');
+      ways.addEventListener('animationend', () => ways.classList.remove('notice'), { once: true });
     }, { threshold: 1 });
     there.observe(ways);
   });
@@ -86,19 +87,15 @@ const stops = [
   .defs { position: absolute; width: 0; height: 0; }
   main { position: relative; z-index: 1; }
   .part { max-width: calc(var(--col) + var(--pad)); padding: 15svh 0 5svh var(--pad); }
-  h2 { font-size: clamp(34px, 3.7vw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  h2 { font-size: clamp(34px, 3.7dvw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
   h3 { font-size: 1.4em; font-weight: 640; margin: 1.3em 0 .3em; }
   .part > p { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
-  .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
-  /* also the buttons on the first screen */
-  main :global(.ways) { display: flex; flex-wrap: wrap; gap: 6px 1.7em; margin-top: 1.1em; font-family: var(--sans); font-size: 1.2em; }
-  main :global(.ways a) { padding: 9px 0; font-weight: 700; text-decoration: none; color: var(--accent); border-radius: 99px; transition: background .2s, box-shadow .2s; }
-  /* light around the words, with no edge to it */
-  @media (hover: hover) { main :global(.ways a:hover) { background: color-mix(in srgb, var(--glow) 55%, transparent); box-shadow: 0 0 16px 9px color-mix(in srgb, var(--glow) 55%, transparent); } }
-  .glow :is(.main, .hub) { animation: lt-glow 2.4s .35s ease-in-out; }
-  @keyframes lt-glow { 40%, 55% { background: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 0 26px 16px color-mix(in srgb, var(--glow) 60%, transparent); } }
+  .end { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
+  /* one small hop, after "Say hello" */
+  .notice :global(.write) { animation: lt-notice 1s .45s ease-in-out 2; }
+  @keyframes lt-notice { 40% { color: var(--ink); transform: translateY(-4px); } }
   .sign { margin-block: 2svh 1svh; }
 
   .part > *, main :global(.job > *) { transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1); }
@@ -106,11 +103,11 @@ const stops = [
   @media print { main :global(.later) { opacity: 1; transform: none; } }
 
   @media (max-width: 900px) {
-    .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); } main :global(.ways) { column-gap: 1.1em; font-size: 1.08em; }
-    .end { justify-content: flex-end; min-height: max(100svh, 700px); padding-bottom: 15svh; }
+    .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); }
+    .end { justify-content: flex-end; min-height: max(100dvh, 700px); padding-bottom: 15svh; }
     .part { max-width: 44rem; padding-right: var(--pad); }
     dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }
   /* a phone on its side: the crown takes the right half, the first screen's text the left */
-  @media (max-width: 900px) and (orientation: landscape) { .end { min-height: 100svh; } .end > * { max-width: 45vw; } }
+  @media (max-width: 900px) and (orientation: landscape) { .end { min-height: 100dvh; } .end > * { max-width: 45dvw; } }
 </style>

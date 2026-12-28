@@ -7,7 +7,7 @@ import { letter } from '../../data/content';
 ---
 
 <dialog class="letter">
-  <header><button type="button" data-close>{letter.close}</button></header>
+  <header><button type="button" data-close aria-label={letter.close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg></button></header>
   <div data-body></div>
 </dialog>
 
@@ -47,8 +47,6 @@ import { letter } from '../../data/content';
       button.hidden = false;
       button.addEventListener('click', () => {
         sheet.setAttribute('aria-label', note.querySelector('[data-title]')!.textContent!);
-        // the transition is drawn outside the page's theme, so it needs the paper colour handed over
-        document.documentElement.style.setProperty('--growing', getComputedStyle(note).getPropertyValue('--note'));
         sheet.querySelector('[data-body]')!.replaceChildren(...[...note.querySelectorAll('[data-full]')].map((part) => part.cloneNode(true)));
         opened = note;
         morph(note, sheet, () => {
@@ -74,14 +72,15 @@ import { letter } from '../../data/content';
 </script>
 
 <style>
-  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--note); color: var(--ink); border-radius: 14px; }
+  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: 80dvh; margin: auto; padding: clamp(20px, 4dvw, 40px) clamp(20px, 4dvw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--note); color: var(--ink); border-radius: 14px; }
   .letter::backdrop { background: rgba(8, 12, 20, .62); }
   /* no height of its own, so the text starts where it starts on the card */
-  .letter header { position: sticky; z-index: 1; top: 0; float: right; margin-left: 16px; font-family: var(--sans); }
-  .letter header button { padding: 9px 16px 7px; font-weight: 600; background: var(--ink); color: var(--card); border-radius: 8px; }
+  .letter header { position: sticky; z-index: 1; top: 0; float: right; margin: -8px -10px 0 14px; }
+  .letter header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--note); transition: color .2s; } .letter header button:hover { color: var(--accent); }
+  .letter header svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
   .letter [data-body] :global(p) { margin-bottom: .8em; text-wrap: pretty; }
 
-  :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--growing); border-radius: 14px; overflow: clip; }
+  :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--note); border-radius: 14px; overflow: clip; }
   /* fill the growing paper instead of stretching the words */
   :global(::view-transition-old(lt-letter)), :global(::view-transition-new(lt-letter)) { width: 100%; height: 100%; object-fit: cover; object-position: top left; overflow: clip; mix-blend-mode: normal; }
   /* one text leaves before the other arrives */

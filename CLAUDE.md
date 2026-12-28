@@ -10,12 +10,17 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). This b
 
 - `/`: the career as a story under one big tree: amber autumn in light, pink blossom by moonlight in dark. Tejas chose that pair. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
-  Light and dark follow the system setting only. In the dark the moon is the only light: no lamps.
+  Light and dark follow the system setting. A tap on the sun or the moon switches them (easter egg, `World.astro`): the choice is
+  saved, and forgotten again when it equals the system setting. In the dark the moon is the only light: no lamps.
   The first screen starts with the landscape alone, then the words come one by one (CSS only, any input ends it,
   and it is skipped when coming back). No numbers, no signature (that is at the end), no header. The terminal, the devtools helper
   and the contribution snapshot were removed in December 2026: they pulled people out of the story.
 - `/resume` (`noindex`, `/text` redirects to it) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
   `experience` in `content.ts`. `/resume` should print on one A4 page.
+
+- The street in cross-section (the `feat/portfolio-v2` design, `src/components/under/`) lives on at a private address, read from
+  `STREET_PATH` by `src/pages/[street].astro`. **Never write the address in the repo**, a commit, robots.txt or a link: the repo is
+  public. It shares projects, recommendations and the signature with the home page; the rest of its copy is in `street.ts`.
 
 Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
 git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
@@ -68,7 +73,12 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   what the work was and what it changed (a test limits the length). It does not open: how the work was done is for the interview. The dialog is only for recommendations.
 - **Pink only at night.** In light it read as girly, so light is amber and navy. Both keep the sharp ridges, the wood
   rings and the heavy trunk.
-- **Links to act on have no box behind them.** They are bold words in the accent colour, no underline; hover lights them up softly. Cards and papers have round corners.
+- **Links to act on have no box behind them.** They are bold words in the accent colour, no underline, and turn to ink on hover: no glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
+- **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
+  choice. Add a variable to both themes instead (a test compares them).
+- **Sound is off until asked for**, lasts for one visit, and is generated in `ambience.ts`: no audio files.
+- **Units.** `dvh` for what must fill the screen (first and last screen, 404, dialog), `lvh` for the scenery so it never resizes while a phone
+  hides its bars, `svh` for gaps and type sizes: with `dvh` there, the page would jump while someone reads. `dvw` for widths.
 - **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
 - **Everything is in the HTML from the start.** Parts below the first screen are only hidden by a script (`.later`)
   until the reader reaches them. Do not load them later or use `content-visibility`: both change the page height.
@@ -102,7 +112,8 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 
 `bun run test` covers the pure modules where a regression would otherwise be silent:
 `letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
-published, quotes are verbatim, years match the dates, no email or phone number in the content).
+published, quotes are verbatim, years match the dates, text is readable on every sky, no email or phone number in the content),
+`street.test.ts` (the same for the street page) and `pager.test.ts` (one gesture, one screen).
 Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
 real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
@@ -116,6 +127,8 @@ worse than no test, because it reads as coverage.
 
 Each of these cost real time and is still a live hazard in this codebase.
 
+- **`100vh` is taller than a phone's screen** while the browser's bars are visible. `min-height: 100vh` on `body` made the 404 page scroll with
+  nothing below it.
 - **`1fr` / `flex: 1` won't shrink below content.** Grid tracks and flex items default their
   minimum to `auto` (= min-content). The 53-column heatmap blew the layout out sideways until
   `minmax(0, 1fr)`; the terminal body refused to scroll until `min-height: 0`.

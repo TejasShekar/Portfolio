@@ -1,6 +1,7 @@
 ---
 // Vercel serves this for any address that does not exist.
 import Shell from '../layouts/Shell.astro';
+import Ctas from '../components/letter/Ctas.astro';
 import World from '../components/letter/World.astro';
 ---
 
@@ -9,16 +10,15 @@ import World from '../components/letter/World.astro';
     <main data-page="letter">
       <h1>This page blew away.</h1>
       <p>The link may be old, or the address has a typo. My story is still here.</p>
-      <p class="ways"><a href="/">Walk through my story</a><a href="/resume">Résumé</a></p>
+      <Ctas items={[{ text: 'Walk through my story', href: '/' }, { text: 'Résumé', href: '/resume' }]} />
     </main>
   </World>
 </Shell>
 
 <style>
-  main { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: calc(var(--col) + var(--pad)); padding: 4svh 0 20svh var(--pad); }
-  h1 { font-size: clamp(38px, min(4.6vw, 9svh), 116px); line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .45em; text-wrap: balance; }
-  p { font-size: 1.12em; text-wrap: pretty; }
-  .ways { display: flex; flex-wrap: wrap; gap: 1.5em; margin-top: 1em; font-family: var(--sans); font-weight: 700; } .ways a { padding: 8px 0; color: var(--accent); text-decoration: none; } .ways a:hover { color: var(--ink); }
+  main { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; max-width: calc(var(--col) + var(--pad)); padding: 4svh 0 20svh var(--pad); }
+  h1 { font-size: clamp(38px, min(4.6dvw, 9svh), 116px); line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .45em; text-wrap: balance; }
+  p { font-size: 1.12em; text-wrap: pretty; margin-bottom: 1em; }
   @media (max-width: 900px) { main { padding: calc(var(--tree) * .4) var(--pad) 12svh; justify-content: flex-start; } }
-  @media (max-width: 900px) and (orientation: landscape) { main { max-width: 52vw; padding-top: 14px; } }
+  @media (max-width: 900px) and (orientation: landscape) { main { max-width: 52dvw; padding-top: 14px; } }
 </style>
