@@ -1,36 +1,28 @@
 ---
-// The opening letter. The underlined phrases are links to the work behind them, further down.
+// The first screen: who Tejas is as an engineer, two ways to go on, and a pointer to the story below.
 import { profile, letter } from '../../data/content';
-import Signature from './Signature.astro';
+const { title, text, talk, resume, scroll } = letter.hello;
 ---
 
 <section class="hello" id="top" aria-label="Introduction">
   <div class="col">
-    <nav aria-label="Links"><a href="/resume">Résumé</a><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a></nav>
-    <h1>{letter.hello}</h1>
-    {letter.body.map((parts) => <p>{parts.map((p) => (typeof p === 'string' ? p : <a class="phrase" href={`#${p[1]}`}>{p[0]}</a>))}</p>)}
-    <Signature id="sign" />
+    <h1>{title}</h1>
+    {text.map((p) => <p>{p}</p>)}
+    <p class="ways"><a class="main" href={profile.linkedin}>{talk}</a><a href="/resume">{resume}</a></p>
+    <a class="on" href="#start">{scroll}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10.5l6 6l6 -6" /></svg></a>
   </div>
 </section>
 
 <style>
-  .hello { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 2svh var(--pad) 11svh; }
+  .hello { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 2svh var(--pad) 13svh; }
   .col { max-width: var(--col); }
-  nav { display: flex; gap: 1.5em; margin-bottom: clamp(10px, 6svh, 64px); font-family: var(--sans); font-weight: 560; }
-  nav a { padding: 8px 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color .15s; } nav a:hover { text-decoration-color: currentColor; }
-  h1 { font-size: clamp(38px, min(4.6vw, 9svh), 116px); line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .45em; text-wrap: balance; }
-  .col > p { font-size: clamp(18px, min(1.45vw, 2.9svh), 34px); line-height: 1.5; margin-bottom: .75em; text-wrap: pretty; }
-  .phrase { color: var(--accent); font-weight: 560; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); transition: text-decoration-color .15s; }
-  .phrase:hover { text-decoration-color: currentColor; }
+  h1 { font-size: clamp(36px, min(4.2vw, 8.5svh), 106px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  .col > p:not(.ways) { font-size: clamp(18px, min(1.45vw, 2.9svh), 34px); line-height: 1.5; margin-bottom: .75em; text-wrap: pretty; }
+  .on { display: inline-flex; align-items: center; gap: .5em; margin-top: 1.2em; padding: 8px 0; font-family: var(--sans); font-weight: 560; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color .15s; } .on:hover { text-decoration-color: currentColor; }
+  .on svg { width: 1.1em; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: no-preference) { .on svg { animation: lt-nudge 2.4s ease-in-out infinite; } }
+  @keyframes lt-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
 
-  /* short laptop windows: the signature has to stay above the grass */
-  @media (min-width: 901px) and (max-height: 780px) {
-    .hello { padding-top: 1svh; } nav { margin-bottom: 2svh; } h1 { margin-bottom: .3em; }
-    .col > p { font-size: clamp(16px, 2.5svh, 18px); line-height: 1.45; margin-bottom: .6em; }
-  }
-  @media (max-width: 900px) {
-    .hello { align-items: start; padding-top: calc(var(--tree) * .4); padding-bottom: 6svh; }
-    nav { margin-bottom: 18px; }
-  }
-  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45vw; } }
+  @media (max-width: 900px) { .hello { align-items: start; padding-top: calc(var(--tree) * .42); padding-bottom: 6svh; } }
+  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45vw; } h1 { font-size: 30px; } }
 </style>

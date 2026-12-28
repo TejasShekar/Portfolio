@@ -32,7 +32,7 @@ const { start, jobs, skills, end } = letter;
     <section class="part end" id="contact" aria-label="Contact">
       <h2>{end.title}</h2>
       <p>{end.text}</p>
-      <Signature id="sign-end" />
+      <Signature id="sign" />
       <p class="ways">
         <a class="main" href={profile.linkedin}>Message me on LinkedIn</a>
         <a href={profile.github}>GitHub</a>
@@ -52,9 +52,10 @@ const { start, jobs, skills, end } = letter;
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
   .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
-  .ways { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.4em; font-family: var(--sans); }
-  .ways a { padding: 12px 20px 10px; font-size: 1em; font-weight: 600; text-decoration: none; background: var(--card); transition: background .15s, color .15s; }
-  .ways .main, .ways a:hover { background: var(--ink); color: var(--card); } .ways .main:hover { background: var(--accent); }
+  /* also the buttons on the first screen */
+  main :global(.ways) { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.4em; font-family: var(--sans); }
+  main :global(.ways a) { padding: 12px 20px 10px; font-size: 1em; font-weight: 600; text-decoration: none; background: var(--card); transition: background .15s, color .15s; }
+  main :global(.ways .main), main :global(.ways a:hover) { background: var(--ink); color: var(--card); } main :global(.ways .main:hover) { background: var(--accent); }
 
   @media (max-width: 900px) {
     .end { justify-content: flex-end; min-height: max(100svh, 700px); }

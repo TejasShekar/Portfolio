@@ -11,7 +11,8 @@ export const profile = {
   handle: "TejasShekar",
   // Not "Frontend Engineer": the work has grown past it. Past job titles in `experience` stay as they were.
   role: "Software Engineer",
-  years: 4,
+  // Full years, freelance included: the sum of the periods in `experience` (a test checks).
+  years: 5,
   location: "Bangalore, India",
   timezone: "GMT +5:30",
   // No phone number, no email address and no résumé PDF here on purpose — this repo may go
@@ -72,11 +73,11 @@ export const projects: Project[] = [
     kicker: "Performance",
     summary:
       "I started and led this rewrite in my first months there. Page load went from about 7s to 2s, and build time from about 8 minutes to under 2.",
-    detail: `The dashboard had accumulated the usual entropy: everything imported everything,
+    detail: `It began with an audit. The dashboard had accumulated the usual entropy: everything imported everything,
       so both the bundle and the build got slower every sprint. Rebuilding it around clear module
       boundaries fixed both ends at once: users got a page that loads in about two seconds, and
       engineers got a build that finishes before they context-switch away from it. It also needs fewer
-      resources to deploy.`,
+      resources to deploy, and its Web Vitals improved.`,
     org: "Onsurity",
     domain: "Insurtech / Internal tools",
     period: "2024",
@@ -251,9 +252,9 @@ export const projects: Project[] = [
     summary:
       "I led the migration of a large Next.js dashboard and its backend-for-frontend to TypeScript. A script checked every batch, to prove that the running code stayed the same.",
     detail: `Three quarters of the code was untyped, and few tests covered it. So I kept the migration to
-      types only and planned it in 14 waves, ordered by dependencies. I wrote the plan, the tooling and
-      half of the pull requests, and my teammates did the other half. We worked with AI
-      agents, under rules written for them. On the way we found and logged about 250 bugs that were already there.`,
+      types only and planned it in 14 waves, ordered by dependencies. I led it: I wrote the plan and the
+      tooling, and shared agent skills and workflows with everyone who joined. Half of the pull requests were
+      mine, and my teammates did the other half. On the way we found and logged about 250 bugs that were already there.`,
     org: "Hyperface",
     domain: "Fintech / Platform",
     period: "2026",
@@ -351,6 +352,8 @@ export type Role = {
   company: string;
   title: string;
   period: string;
+  /** Who owned the company, if that helps to recognise it. */
+  owner?: string;
   note: string;
   current?: boolean;
 };
@@ -378,6 +381,7 @@ export const experience: Role[] = [
     company: "Happay",
     title: "SDE-1, Frontend",
     period: "Oct 2022 – May 2023",
+    owner: "then part of CRED, now MakeMyTrip",
     note: "Linked trips with expense reports and built a config-based chauffeur service for flights. Replaced static mobile cards with swipeable drawers, rebuilt the email templates to work across devices and mail apps, added to the in-house UI library (Happay Widgets), and helped move the codebase to a newer React.",
   },
   {
@@ -391,7 +395,7 @@ export const experience: Role[] = [
 // The résumé behind /resume and /llms.txt. `points` is keyed by the company in `experience`.
 export const resume: { summary: string; points: Record<string, string[]> } = {
   summary:
-    "Software engineer with four years of experience in insurtech, fintech and freelance work. I started in the frontend with React and Next.js, and grew into platform architecture, infrastructure and delivery pipelines, large migrations, production ownership and AI-assisted engineering workflows.",
+    "Software engineer with over five years of experience: three in full-time roles in insurtech and fintech, and two as a freelancer. I started in the frontend with React and Next.js, and grew into platform architecture, infrastructure and delivery pipelines, large migrations, production ownership and AI-assisted engineering workflows.",
   points: {
     Hyperface: [
       "Led the migration of a 1,000+ file Next.js and React codebase from JavaScript to TypeScript. Finished 10 days early with no change in runtime behaviour, proven by an automated check on every batch.",
@@ -452,13 +456,16 @@ export const projectCard = (id: string): Card => {
 };
 
 export const letter = {
-  hello: "Hello, I'm Tejas.",
-  // [text, project id] is a phrase that links to that project's card
-  body: [
-    ["I'm a software engineer in Bangalore. I started in the frontend, and in four years the problems have taken me further: into architecture, servers, delivery pipelines and AI workflows."],
-    ["I gave other teams the tools to launch their own campaigns, and those campaigns ", ["earned over ₹10 lakh", "campaigns"], ". I made ", ["two eras of React run as one platform", "mfe"], ". I led ", ["every frontend app off AWS Amplify", "infra"], " and onto our own servers. And I led a team that ", ["moved 1,000+ files to TypeScript", "bff-ts"], ", ten days early."],
-    ["It started with a small website and a client who smiled when they saw it. The rest of this letter is what came after."],
-  ] as (string | [text: string, project: string])[][],
+  hello: {
+    title: "I build for the person on the other side of the screen.",
+    text: [
+      "I'm Tejas, a software engineer in Bangalore. I started in the frontend, because I like making things that people can see and feel.",
+      "Over five years, that has taken me behind the screen too: to architecture, servers and delivery pipelines. My favourite work is to take something slow, messy or manual, and leave it simple for the next person.",
+    ],
+    talk: "Say hello",
+    resume: "Résumé",
+    scroll: "Scroll down for the story so far",
+  },
   close: "Close",
   more: "How it was done",
   start: {

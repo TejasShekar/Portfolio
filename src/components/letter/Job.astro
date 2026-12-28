@@ -13,7 +13,7 @@ const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) =>
 <section class="job" id={job.id} aria-label={job.company}>
   <div class="col">
     <h2>{job.company}</h2>
-    <p class="role">{role.title}, {role.period}</p>
+    <p class="role">{role.title}, {role.period}{role.owner && <><br />{role.owner[0].toUpperCase() + role.owner.slice(1)}</>}</p>
     {job.story.map((p) => <p>{p}</p>)}
   </div>
 
@@ -64,13 +64,6 @@ const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) =>
     next.addEventListener('click', () => move(1));
     row.addEventListener('scroll', show, { passive: true });
     new ResizeObserver(show).observe(row);
-  });
-  // A link to a card: the browser scrolls a row only until the card's edge shows, so line the card up first.
-  document.addEventListener('click', (e) => {
-    const id = (e.target as Element).closest('a')?.getAttribute('href');
-    const card = id?.startsWith('#') ? document.getElementById(id.slice(1)) : null;
-    const row = card?.closest<HTMLElement>('[data-row]');
-    if (row) row.scrollTo({ left: card!.offsetLeft - parseFloat(getComputedStyle(row).paddingLeft), behavior: 'instant' });
   });
 </script>
 

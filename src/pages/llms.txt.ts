@@ -5,7 +5,7 @@ import { profile, experience, education, stack, resume } from '../data/content';
 export const GET: APIRoute = ({ site }) => {
   const lines = [
     `# ${profile.fullName}`,
-    `> ${profile.role} · ${profile.years} years of experience · ${profile.location} (${profile.timezone})`,
+    `> ${profile.role} · ${profile.years}+ years of experience · ${profile.location} (${profile.timezone})`,
     '',
     resume.summary,
     '',
@@ -15,7 +15,7 @@ export const GET: APIRoute = ({ site }) => {
     `- Site: ${site?.toString() ?? 'https://tejasshekar.vercel.app/'}`,
     '',
     '## Experience',
-    ...experience.flatMap((r) => [`### ${r.title}, ${r.company} (${r.period})`, ...resume.points[r.company].map((p) => `- ${p}`), '']),
+    ...experience.flatMap((r) => [`### ${r.title}, ${r.company}${r.owner ? `, ${r.owner}` : ''} (${r.period})`, ...resume.points[r.company].map((p) => `- ${p}`), '']),
     '## Skills',
     ...Object.entries(stack).map(([label, items]) => `- ${label}: ${items.join(', ')}`),
     '',

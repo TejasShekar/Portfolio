@@ -32,7 +32,7 @@ const bare = (url: string) => url.replace('https://', '');
       <h2>Experience</h2>
       {experience.map((r) => (
         <article>
-          <header><h3>{r.title}, {r.company}</h3><p class="when">{r.period}</p></header>
+          <header><h3>{r.title}, {r.company}{r.owner && ` (${r.owner})`}</h3><p class="when">{r.period}</p></header>
           <ul>{resume.points[r.company].map((p) => <li>{p}</li>)}</ul>
         </article>
       ))}

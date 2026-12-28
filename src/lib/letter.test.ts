@@ -51,10 +51,12 @@ describe('jobs', () => {
     expect([...letter.jobs.map((j) => j.company), 'Freelance'].sort()).toEqual([...companies].sort());
     for (const n of letter.notes.items) expect(letter.jobs.map((j) => j.company)).toContain(n.company);
   });
+});
 
-  it('give every phrase in the letter a real project to show', () => {
-    const phrases = letter.body.flat().filter((p) => typeof p !== 'string');
-    expect(phrases.length).toBeGreaterThan(0);
-    for (const [, id] of phrases) expect(cards.map((c) => c.id)).toContain(id);
+describe('years of experience', () => {
+  it('is the sum of the periods, in full years', () => {
+    const month = (s: string) => new Date(`1 ${s} UTC`).getUTCFullYear() * 12 + new Date(`1 ${s} UTC`).getUTCMonth();
+    const months = experience.map((e) => e.period.split(' – ').map(month)).reduce((sum, [from, to]) => sum + to - from + 1, 0);
+    expect(Math.floor(months / 12)).toBe(content.profile.years);
   });
 });

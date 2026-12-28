@@ -11,7 +11,7 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). This b
 - `/`: a letter under one big blossom tree. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
   Light and dark follow the system setting only. In the dark the moon is the only light: no lamps.
-  Phrases in the opening letter are plain links to the project's card. The terminal, the devtools helper
+  The first screen says who Tejas is, in simple words: no numbers, no signature (that is at the end), no header. The terminal, the devtools helper
   and the contribution snapshot were removed in December 2026: they pulled people out of the story.
 - `/resume` (`noindex`, `/text` redirects to it) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
   `experience` in `content.ts`. `/resume` should print on one A4 page.
@@ -60,12 +60,14 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   skies, in both themes. The tree must not pass behind text: it moves aside after the first screen.
 - **Tejas is a "Software Engineer" here, not a "Frontend Engineer".** Past job titles stay as they were. Do not
   write "full-stack" or "AI engineer" until there is shipped work to show for it.
+- **Years of experience include freelancing** and equal the sum of the dates in `experience`. The résumé says how
+  many were full-time and how many freelance. Keep both honest.
 - **Work cards and recommendations must look different.** Work is straight, plain paper (`--card`); a
   recommendation is tinted post with a stamp (`--note`). The dialog keeps the look and the order of what opened it.
 - **Page transitions live in `Shell.astro`**, under the type `page`, so they never touch the in-page one
   (`lt-letter`). `/`, `/resume` and the 404 page share `World.astro`, so the tree stays while the paper changes.
-- **The signature's font (Bellamy Signature) is free for personal use only.** Buy a licence or change the font
-  before this site is used for anything commercial.
+- **The signature's font (Bellamy Signature) is free for personal use only.** Tejas knows and
+  is fine with that. Change the font before this site is used for anything commercial.
 - **The signature is a font outline, on purpose.** Never make it look like Tejas's real one.
 - **Recommendations are quoted, not edited.** `quote` must be whole sentences from `full`; a test checks.
   Never add the writers' names, photos or current employers: Tejas keeps them private.
@@ -92,7 +94,7 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 
 `bun run test` covers the pure modules where a regression would otherwise be silent:
 `letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
-published, quotes are verbatim, phrases link to real projects, no email or phone number in the content).
+published, quotes are verbatim, years match the dates, no email or phone number in the content).
 Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
 real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
