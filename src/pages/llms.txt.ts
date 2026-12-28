@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ site }) => {
     '## Links',
     `- LinkedIn: ${profile.linkedin}`,
     `- GitHub: ${profile.github}`,
-    `- Site: ${site?.toString() ?? 'https://tejasshekar.vercel.app/'}`,
+    `- Site: ${site}`,
     '',
     '## Experience',
     ...experience.flatMap((r) => [`### ${r.title}, ${r.company}${r.owner ? `, ${r.owner}` : ''} (${r.period})`, ...resume.points[r.company].map((p) => `- ${p}`), '']),

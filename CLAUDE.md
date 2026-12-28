@@ -6,7 +6,7 @@ and the mistakes that are easy to repeat.
 
 ## Where this stands
 
-Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). This branch tries one design:
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One design:
 
 - `/`: the career as a story under one big tree: amber autumn in light, pink blossom by moonlight in dark. Tejas chose that pair. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
@@ -76,7 +76,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 - **Links to act on have no box behind them.** They are bold words in the accent colour, no underline, and turn to ink on hover: no glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
 - **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
   choice. Add a variable to both themes instead (a test compares them).
-- **Sound is on by default** and starts at the first tap, click or key, because browsers forbid it earlier. Turning it off is remembered.
+- **Sound is on by default.** The page tries to play at once; where the browser refuses, it starts at the first tap, click or key.
+  The switch shows what is really heard, never the setting. Turning it off is remembered.
   Whenever it plays, its switch must be reachable. It is generated in `ambience.ts`: no audio files. There is no wind on
   purpose: three generated versions sounded like waves or a growling animal.
 - **Units.** Nothing in the flow of a page that scrolls may use `dvh`, not even the first screen: a phone hides its bar when the first scroll
@@ -98,7 +99,7 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 All copy lives in `src/data/content.ts`. Two standing rules:
 
 - **No phone number, no email address, no résumé PDF in the repo.** All three were removed
-  deliberately — this may become public and git history is forever. LinkedIn and GitHub are
+  deliberately: the repo is public and git history is forever. LinkedIn and GitHub are
   the entire contact path, and both are already-public profiles. `profile.email` no longer
   exists; do not reintroduce it, including in `mailto:` links.
 - **Only claim work Tejas shipped himself.** The EKS preprod cutover is *not* his to claim:
@@ -179,12 +180,10 @@ Each of these cost real time and is still a live hazard in this codebase.
   pulled in *by* the variants. When tracing what's in a bundle the unit is the module graph,
   not the file you're editing.
 - **`bun run build` is not a typecheck.** Astro strips types without checking them, so a stale
-  `profile.email` compiles clean and ships `mailto:undefined`. `astro check` needs a dep that
-  isn't installed. For logic, execute the module — `node --experimental-strip-types` over a
-  copy with relative imports given extensions, or a vitest file.
+  `profile.email` once compiled clean and shipped `mailto:undefined`. Run `bun run check` (CI does too).
+  It needs TypeScript 6: `astro check` does not work with 7 yet.
 - **Astro does not scope `@keyframes` names.** Selectors get `data-astro-cid-*`; animation
-  names stay global. Two `slide` and two `up` already exist across variants, harmless only
-  because each page loads one variant's CSS. A shared component defining a common name would
+  names stay global. Prefix them (`lt-`, `us-`). A shared component defining a common name would
   be silently hijacked.
 - **`obj[userInput]` walks the prototype chain.** `open` indexed an object literal, so `open
   constructor` and `open __proto__` passed a truthiness guard and reached `window.open()`.

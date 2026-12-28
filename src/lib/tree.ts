@@ -17,7 +17,7 @@ type Ellipse = [cx: number, cy: number, rx: number, ry: number, points: number];
 export type Tree = { bark: string; lit: string; /** strokes by tone, 0 = shade, 5 = full light; [fine, broad] */ leaves: [string, string][] };
 
 /** The trunk goes on this far under the grass: the ground sinks faster than the tree, and would show where it ends. */
-export const DEEP = 260;
+const DEEP = 260;
 
 /** Box 1000×1000, trunk base at (700, 1000). The crown runs over the edges on purpose. */
 export function bigTree(seed: number): Tree {

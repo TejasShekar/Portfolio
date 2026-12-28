@@ -36,7 +36,7 @@ const where = copy.where ?? `${project!.org}, ${experience.find((e) => e.company
   <div class="chamber">
     <svg viewBox="0 0 820 540" role="img" aria-label={label}>
       <rect class="back" width="820" height="540" rx="18" />
-      <rect class="glow" width="820" height="540" rx="18" fill="url(#us-glow)" />
+      <rect width="820" height="540" rx="18" fill="url(#us-glow)" />
       {!plain && <path class="bricks" d="M0 60H820M0 100H820M70 60v40M210 60v40M350 60v40M490 60v40M630 60v40M770 60v40M140 20v40M280 20v40M560 20v40M700 20v40" />}
       {!plain && <path class="floor" d="M0 478H820V522Q820 540 802 540H18Q0 540 0 522Z" />}
       <slot />

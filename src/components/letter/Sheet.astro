@@ -12,63 +12,13 @@ import { letter } from '../../data/content';
 </dialog>
 
 <script>
-  import { openModal } from '../../lib/modal';
+  import { growNotes } from '../../lib/modal';
 
-  {
-    const sheet = document.querySelector<HTMLDialogElement>('dialog.letter')!;
-    let opened: HTMLElement | undefined;
-
-    // The note and the letter share a name, so the browser grows one into the other.
-    const morph = async (from: HTMLElement, to: HTMLElement, change: () => void) => {
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
-      from.style.viewTransitionName = 'lt-letter';
-      const run = document.startViewTransition(() => {
-        from.style.viewTransitionName = '';
-        change();
-        to.style.viewTransitionName = 'lt-letter';
-      });
-      run.ready.catch(() => {}); // skipped, because the next one started
-      await run.finished.catch(() => {});
-      to.style.viewTransitionName = '';
-    };
-    const close = () => {
-      const note = opened;
-      if (!note || !sheet.open) return;
-      opened = undefined;
-      // do not wait for the `close` event in here: the browser holds it back until the update is done
-      morph(sheet, note, () => {
-        note.style.visibility = ''; // before closing, so focus can return to its button
-        sheet.close();
-      });
-    };
-    document.querySelectorAll<HTMLElement>('[data-paper]').forEach((note) => {
-      const button = note.querySelector<HTMLButtonElement>('.more')!;
-      note.querySelector('details')!.hidden = true;
-      button.hidden = false;
-      button.addEventListener('click', () => {
-        sheet.setAttribute('aria-label', note.querySelector('[data-title]')!.textContent!);
-        sheet.querySelector('[data-body]')!.replaceChildren(...[...note.querySelectorAll('[data-full]')].map((part) => part.cloneNode(true)));
-        opened = note;
-        morph(note, sheet, () => {
-          note.style.visibility = 'hidden'; // it became the letter
-          openModal(sheet);
-          sheet.scrollTop = 0;
-        });
-      });
-    });
-    sheet.addEventListener('click', (e) => {
-      if (e.target === sheet || (e.target as Element).closest('[data-close]')) close(); // the backdrop, or the button
-    });
-    sheet.addEventListener('cancel', (e) => { // Esc
-      e.preventDefault();
-      close();
-    });
-    // the browser may close it by itself, without the steps above
-    sheet.addEventListener('close', () => {
-      if (opened) opened.style.visibility = '';
-      opened = undefined;
-    });
-  }
+  const sheet = document.querySelector<HTMLDialogElement>('dialog.letter')!;
+  growNotes(sheet, document.querySelectorAll<HTMLElement>('[data-paper]'), 'lt-letter', (note) => {
+    sheet.setAttribute('aria-label', note.querySelector('[data-title]')!.textContent!);
+    sheet.querySelector('[data-body]')!.replaceChildren(...[...note.querySelectorAll('[data-full]')].map((part) => part.cloneNode(true)));
+  });
 </script>
 
 <style>

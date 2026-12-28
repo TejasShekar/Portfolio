@@ -40,9 +40,9 @@ src/
     notes.ts            the placeholder guard for recommendations
     themes.ts           the colours of both themes
     theme.ts            switching between them by hand
-    ambience.ts         the ambient sound, generated in the browser; loaded at the first tap
+    ambience.ts         the ambient sound, generated in the browser; loaded once the browser lets it play
     rooms.ts, pager.ts, tabebuia.ts   only for the street page
-    modal.ts            opens a dialog and holds the page behind it still
+    modal.ts            the dialog a recommendation grows into; holds the page behind it still
   components/
     letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
                         ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
@@ -86,12 +86,10 @@ requires Node ≥ 22.12, but Vercel resolves `engines.node` against a fixed set 
 rejects ranges like `>=22.12.0` with a confusing "invalid Node.js version" error at build
 time. `.nvmrc` is *not* consulted by Vercel — it only helps locally under nvm.
 
-Before going live, set `site` in `astro.config.mjs` to the real origin so canonical URLs and
-Open Graph tags resolve.
+`site` in `astro.config.mjs` is the public address. Canonical URLs and Open Graph tags need it: change it with the domain.
 
 ---
 
 ## Notes
 
-`NOTES.md` carries the design decision record — what was explored, what was chosen, why, and
-the bugs worth remembering.
+`NOTES.md` says which designs were tried, what was chosen and why.

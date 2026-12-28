@@ -17,6 +17,9 @@
  * The files are Google's own latin / latin-ext subsets, downloaded once and committed.
  * Re-fetch with `curl -A "<a modern browser UA>" "https://fonts.googleapis.com/css2?..."`
  * — without a modern User-Agent Google serves legacy TTF instead of woff2.
+ *
+ * Browsers keep these files for a year (vercel.json) and their names carry no fingerprint: after
+ * cutting a font again, give the file a new name, or returning visitors keep the old one.
  */
 
 /* ---- Anek Latin (variable: cut down to wdth 84–100, wght 400–760), OFL, Ek Type ---- */

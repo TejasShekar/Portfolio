@@ -7,16 +7,14 @@ export const profile = {
   name: "Tejas",
   surname: "Chandrashekar",
   fullName: "Tejas B Chandrashekar",
-  // Personal account. NOT tejas-1206 — that's the work account, retired 2026-08-07.
-  handle: "TejasShekar",
   // Not "Frontend Engineer": the work has grown past it. Past job titles in `experience` stay as they were.
   role: "Software Engineer",
   // Full years, freelance included: the sum of the periods in `experience` (a test checks).
   years: 5,
   location: "Bangalore, India",
   timezone: "GMT +5:30",
-  // No phone number, no email address and no résumé PDF here on purpose — this repo may go
-  // public, and all three would live in git history forever. LinkedIn and GitHub are the
+  // No phone number, no email address and no résumé PDF here on purpose: the repo is public,
+  // and all three would live in git history forever. LinkedIn and GitHub are the
   // whole contact path; both are already public profiles, so publishing them costs nothing.
   github: "https://github.com/TejasShekar",
   linkedin: "https://linkedin.com/in/tejasshekar",

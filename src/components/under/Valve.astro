@@ -9,7 +9,7 @@ const newRun = 'M410 150H650V430H410';
 
 <!-- Rendered as it ended (traffic on bare metal). The script winds it back and plays the move. -->
 <Room id="valve" copy={copy} status={copy.new} label="A valve joins two pipes. One leads to AWS Amplify, the other to a rack of bare-metal servers.">
-  <g class="valve-room moved" data-valve>
+  <g class="moved" data-valve>
     <path class="feed" d={`M410 0V150M410 430V540${oldRun}${newRun}`} />
     <path class="feed-hi" d="M403 0V120M403 430V540M380 143H163V430M440 143H657V430" />
     <path class="flow" d="M410 0V150" /><path class="flow" d="M410 430V540" />

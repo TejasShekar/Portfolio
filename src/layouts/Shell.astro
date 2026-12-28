@@ -3,6 +3,7 @@
 import '../styles/global.css';
 import '../styles/fonts.css';
 import { profile } from '../data/content';
+import { day, night } from '../lib/themes';
 
 interface Props {
   title?: string;
@@ -22,11 +23,12 @@ const {
   themed = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL('https://tejasshekar.vercel.app');
+const site = Astro.site!; // set in astro.config.mjs
 const canonical = new URL(Astro.url.pathname, site).toString();
 
-// the top of the first sky of each theme (lib/themes.ts)
-const sky: Record<string, string> = { light: '#a6cbe2', dark: '#0a1030' };
+// the browser's own bar gets the colour of the top of the first sky
+const top = (theme: typeof day) => theme['--sky-1'].match(/#[0-9a-f]{6}/)![0];
+const sky: Record<string, string> = { light: top(day), dark: top(night) };
 
 // Open Graph requires absolute URLs. A relative path here silently breaks every link
 // preview — WhatsApp, Slack and LinkedIn all drop the image rather than resolving it.
@@ -88,7 +90,6 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
 
 <style is:global>
   html { scroll-behavior: smooth; }
-  body { margin: 0; }
   /*
    * Moving between pages: the tree stays, the paper changes. The names exist only during a page change
    * (type `page`), so the note that grows into a letter inside a page is not affected.
@@ -107,7 +108,4 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
   ::view-transition-new(page-letter), ::view-transition-new(page-paper) { animation: page-in .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes page-out { to { opacity: 0; transform: translateY(3vh); } }
   @keyframes page-in { from { opacity: 0; transform: translateY(7vh); } }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-  }
 </style>
