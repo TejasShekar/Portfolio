@@ -8,10 +8,15 @@ interface Props {
   id: string;
   label: string;
   status?: string;
+  /** The job in résumé words, folded away under the story. */
+  note?: string;
   copy: { title: string; projectId?: string; alsoId?: string; story?: string; text?: string[]; where?: string };
 }
-const { id, label, status, copy } = Astro.props;
+const { id, label, status, copy, note } = Astro.props;
 const { play, pause } = underSurface.controls;
+// inside a company's section the company is the h2
+const Title = id === 'start' ? 'h2' : 'h3';
+
 const shown = [copy.projectId, copy.alsoId].flatMap((id) => projects.filter((p) => p.id === id));
 // only figures earn the big type
 const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.value)) : [];
@@ -19,11 +24,12 @@ const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.
 
 <article class="room" data-room={id} data-copy={JSON.stringify(copy)}>
   <div class="notes">
-    <h2>{copy.title}</h2>
+    <Title class="title">{copy.title}</Title>
     {copy.story && <p>{copy.story}</p>}
     {copy.text && <div class="tale">{copy.text.map((p) => <p>{p}</p>)}</div>}
+    {note && <details><summary>{underSurface.roleSummary}</summary><p>{note}</p></details>}
     {shown.map((project, i) => (<>
-      <h3>{project.title}</h3>
+      <h4>{project.title}</h4>
       <p>{project.summary}</p>
       {i === 0 && <details name={`us-${id}`}>
         <summary>How it was done</summary>
@@ -58,8 +64,8 @@ const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.
     display: grid; align-items: start; gap: 3vw; padding-left: var(--pad);
     grid-template-columns: calc(var(--pipe-x) - var(--room-w) / 2 - var(--pad) - 3vw) var(--room-w);
   }
-  h2 { font-size: clamp(32px, 3.3vw, 58px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
-  h3 { font-size: 1.08em; line-height: 1.25; font-weight: 660; margin-bottom: .35em; text-wrap: balance; }
+  .title { font-size: clamp(27px, 2.2vw, 40px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  h4 { font-size: 1.08em; line-height: 1.25; font-weight: 660; margin-bottom: .35em; text-wrap: balance; }
   .notes p { margin-bottom: .55em; text-wrap: pretty; }
   .tale { font-size: 1.12em; } .tale p { margin-bottom: .8em; }
   details { margin-bottom: 1.1em; }
@@ -103,7 +109,7 @@ const metrics = shown.length === 1 ? shown[0].metrics.filter((m) => /\d/.test(m.
   @media (min-width: 560px) and (max-width: 1040px) and (orientation: landscape) {
     .chamber .outlet { display: none; }
     .panel { position: relative; padding: 0 14px; gap: 14px; background: #2a1219; border-radius: 0 0 12px 12px; } .status { width: auto; max-width: none; }
-    h2 { font-size: 28px; } .tale { font-size: 1.05em; }
+    .title { font-size: 26px; } .tale { font-size: 1.05em; }
   }
   /* the longest captions still need to fit the fixed row */
   @media (max-width: 379px), (min-width: 560px) and (max-width: 719px) and (orientation: landscape) { .status { font-size: 15px; line-height: 1.3; } }

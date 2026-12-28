@@ -8,7 +8,7 @@ export type Step = [run: () => void, hold: number];
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? String(values[key]) : whole));
 
-export type Note = { quote: string; name: string; role: string; placeholder?: boolean };
+export type Note = { company: string; quote: string; full: string[]; from: string; relation: string; placeholder?: boolean };
 /** A placeholder is only for laying out the page: a made-up recommendation must never be published. */
 export const publishable = (notes: Note[], dev: boolean) => notes.filter((n) => dev || !n.placeholder);
 

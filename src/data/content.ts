@@ -1,6 +1,8 @@
 // Real content, sourced from Tejas's CV + our working history.
 // Wording is mine and meant to be proof-read; every fact and figure is his.
 
+import type { Note } from '../lib/rooms';
+
 export const profile = {
   name: "Tejas",
   surname: "Chandrashekar",
@@ -10,7 +12,7 @@ export const profile = {
   // whole reason it was captured rather than fetched live.
   handle: "TejasShekar",
   role: "Frontend Engineer",
-  years: 3,
+  years: 4,
   location: "Bangalore, India",
   timezone: "GMT +5:30",
   // No phone number, no email address and no résumé PDF here on purpose — this repo may go
@@ -22,7 +24,7 @@ export const profile = {
   tagline: "I build the parts of the frontend nobody sees until they break.",
 
   bio: [
-    `Over three years in, and most of my work sits under the interface: the
+    `Four years in, and most of my work sits under the interface: the
      module boundaries, the build pipeline, the deploy path, the pager. I've owned the frontend
      surface across four products at an insurtech, led infrastructure and platform migrations,
      and been the person who gets called when production is on fire.`,
@@ -296,21 +298,20 @@ export const stack = {
 
 // Copy for the home page, top to bottom.
 export const underSurface = {
-  role: "Frontend engineer",
+  headline: "Frontend engineer",
   place: "in Bangalore",
   letter: [
-    "For over three years I've worked on what sits under the page: module boundaries, build pipelines, deploy paths and production.",
+    "For four years I've worked on what sits under the page: module boundaries, build pipelines, deploy paths and production.",
     "The house is what people see. Below it is how I got here, one job at a time.",
   ],
   cta: "See what's underneath",
-  skip: "Skip to work experience",
+  skip: "Skip to my skills",
   // The story, in first person. Wording is mine, every fact is his.
   chapters: {
     start: {
       title: "It started with a smile",
       text: [
-        "I taught myself cybersecurity and backend first. Frontend wasn't the plan.",
-        "Then a freelance client needed a portfolio website. I built it, and I still remember their smile when they saw it.",
+        "I started out freelancing. One client needed a portfolio website. I built it, and I still remember their smile when they saw it.",
         "That's when I knew I wanted to build things that people can see and feel. I joined a bootcamp to sharpen my skills.",
       ],
       where: "Before 2022",
@@ -341,7 +342,7 @@ export const underSurface = {
       text: [
         "A great place with lovely people. Nearly twenty of us had lunch together, across two or three tables.",
         "I built some of the best things in my career here, and got to explore backend and devops too.",
-        "The work itself is further down.",
+        "The work itself starts in the next room.",
       ],
       where: "Onsurity, 2024 – 2026",
       alt: "A busy canteen: nearly twenty people having lunch together at three tables.",
@@ -360,12 +361,78 @@ export const underSurface = {
       few: "Lunch, near the end.",
     },
   },
-  // Paste LinkedIn recommendations here, with each person's OK. A `placeholder` shows in dev only.
+  // One section per job, in order. Its slides scroll sideways; the first one tells the story.
+  // `slides` are chapter, room or list ids, and each needs a short tab name in `tabs`.
+  jobs: [
+    { id: "happay", company: "Happay", sky: "day", slides: ["happay"] },
+    { id: "freelance", company: "Independent", sky: "gold", slides: ["freelance"] },
+    { id: "onsurity", company: "Onsurity", sky: "dusk", slides: ["onsurity", "machines", "valve", "store", "finds", "alarm", "lunch"] },
+    { id: "hyperface", company: "Hyperface", sky: "night", slides: ["workshop"] },
+  ],
+  tabs: {
+    happay: "The story",
+    freelance: "The story",
+    onsurity: "The team",
+    machines: "Micro-frontends",
+    valve: "Bare metal",
+    store: "Asset move",
+    finds: "Also built",
+    alarm: "On call",
+    lunch: "Goodbye",
+    workshop: "The work",
+    notes: "Kind words",
+  } as Record<string, string>,
+  roleSummary: "What I worked on",
+  // LinkedIn recommendations, in their writers' own words. `quote` is what the page shows at first:
+  // whole sentences from `full`, with "…" where some are left out (a test checks). No names or current
+  // employers, on purpose: these people stay private. `company` must match a job above. A `placeholder` shows in dev only.
   notes: {
     title: "What they said about me",
+    more: "Read all of it",
     items: [
-      { quote: "This is a placeholder. A real LinkedIn recommendation goes here.", name: "Name", role: "Role, company", placeholder: true },
-    ],
+      {
+        company: "Happay",
+        from: "My manager",
+        relation: "at Happay",
+        quote: "Explores all the edge cases and tries to write bug free code. If you give any unexplored thing he will make sure to learn and complete the tasks on time.",
+        full: [
+          "Tejas is very proactive, quick learner and have a great listening skills. Explores all the edge cases and tries to write bug free code. If you give any unexplored thing he will make sure to learn and complete the tasks on time. I am sure wherever he is, he will be great add on for the team.",
+        ],
+      },
+      {
+        company: "Onsurity",
+        from: "Senior engineer",
+        relation: "worked with me at Onsurity",
+        quote: "From day one, Tejas demonstrated a deep understanding of our internal platforms and brought a level of clarity that helped the entire team move faster and smarter.",
+        full: [
+          "I had the pleasure of working with Tejas on the Multi-channel Communications Service project, and his impact was immediate and lasting. From day one, Tejas demonstrated a deep understanding of our internal platforms and brought a level of clarity that helped the entire team move faster and smarter.",
+          "He’s a seasoned team player who knows when to lead, when to listen, and how to bring everyone together to ship high-quality outcomes. His ReactJS expertise was instrumental in building robust and scalable front-end modules, and his ability to quickly grasp complex workflows across multiple tools and systems made him the go-to person for unblocking others.",
+          "What really stands out about Tejas is his calm, focused presence and collaborative mindset. He has a rare knack for simplifying technical challenges, aligning stakeholders, and always putting the end user first—whether it's refining a component or rethinking how a communication workflow should behave.",
+          "If you're looking for someone who can blend strong technical skills with product thinking and excellent teamwork, Tejas is someone I’d highly recommend.",
+        ],
+      },
+      {
+        company: "Onsurity",
+        from: "Product manager",
+        relation: "same team at Onsurity",
+        quote: "He does not stay confined to the given PRDs but goes above and beyond with his drive to make the feature UX friendly. … He’s incredibly thorough in considering edge cases and always ensures that solutions are robust and scalable.",
+        full: [
+          "I’ve had the pleasure of collaborating with Tejas, and he is truly one of the most talented and enthusiastic front-end engineers I’ve worked with. Despite being super quick and efficient in his work, Tejas has a remarkable attention to detail and consistent high-quality work. He does not stay confined to the given PRDs but goes above and beyond with his drive to make the feature UX friendly.",
+          "Whether it’s simplifying complex flows, refining UX, or suggesting thoughtful improvements to design and backend integrations, he approaches every challenge with clarity and care. He’s incredibly thorough in considering edge cases and always ensures that solutions are robust and scalable.",
+          "Beyond his technical expertise, Tejas is an absolute delight to work with. His positive attitude, enthusiasm and dedication makes any project run smoother. He is extremely collaborative and doesn’t shy away from seeking and sharing feedback. He’s an invaluable asset to any team lucky enough to have him.",
+        ],
+      },
+      {
+        company: "Onsurity",
+        from: "Product manager",
+        relation: "same team at Onsurity",
+        quote: "I never had to follow up with him on tasks, a testament to his impeccable organization and dedication to being thorough and proper, especially with documentation.",
+        full: [
+          "It was great working with Tejas during our time at Onsurity. He is a brilliant and hardworking professional with a remarkable eye for detail.",
+          "What truly set him apart was his proactive approach – he consistently took initiative, offering insightful inputs and making great points that significantly improved our projects. I never had to follow up with him on tasks, a testament to his impeccable organization and dedication to being thorough and proper, especially with documentation. Any team would be lucky to have him!",
+        ],
+      },
+    ] as Note[],
   },
   controls: { play: "Play", pause: "Pause" },
   rooms: {
@@ -420,7 +487,7 @@ export const underSurface = {
     },
   },
   finds: { title: "Also dug up on the way", ids: ["admin", "campaigns", "pnpm"] },
-  work: { title: "Work experience", tools: "Tools I use", education: "Education" },
+  skills: { title: "What I work with", record: "Where I've worked", education: "Education" },
   water: {
     title: "Now, something's cooking.",
     note: "It's too early to say more. But it's morning again upstairs, and I'd love to talk. Write to me.",

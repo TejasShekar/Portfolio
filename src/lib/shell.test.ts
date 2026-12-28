@@ -122,6 +122,15 @@ describe('tokenize', () => {
   });
 });
 
+describe('narrow screens', () => {
+  it('keeps every line inside the columns it was given', () => {
+    const narrow = createShell({ ...data, cols: 44 });
+    for (const line of ['help', 'whoami', 'ls', 'experience', 'stack', 'stats', 'graph', 'contact', ...projects.map((p) => `cat ${p.id}`)]) {
+      for (const l of narrow.run(line).lines.slice(1)) expect(l.text.length, `${line}: ${l.text}`).toBeLessThanOrEqual(44);
+    }
+  });
+});
+
 describe('tab completion', () => {
   it('completes a unique prefix and appends a space', () => {
     expect(shell.complete('who').value).toBe('whoami ');
@@ -131,6 +140,26 @@ describe('tab completion', () => {
     const { value, lines } = shell.complete('c');
     expect('contact'.startsWith(value.trim())).toBe(true);
     expect(lines.length).toBeGreaterThan(0);
+  });
+
+  it('offers nothing after a command that takes no argument', () => {
+    for (const cmd of COMMANDS.filter((c) => !c.args)) {
+      expect(shell.complete(`${cmd.name} `), cmd.name).toEqual({ value: `${cmd.name} `, lines: [] });
+    }
+  });
+
+  it('offers each command only its own arguments', () => {
+    expect(shell.complete('open ').lines[0].text.split(/\s+/)).toEqual(['github', 'linkedin']);
+    expect(shell.complete('cat ').lines[0].text).not.toContain('github');
+    expect(shell.complete('cat mf').value).toBe('cat mfe ');
+    expect(shell.complete('cat mfe ').lines).toEqual([]);
+  });
+
+  it('only offers arguments that work', () => {
+    for (const cmd of COMMANDS.filter((c) => c.args)) {
+      expect(cmd.options, cmd.name).toBeDefined();
+      for (const arg of cmd.options!(data)) expect(shell.run(`${cmd.name} ${arg}`).lines[0].tone, arg).not.toBe('error');
+    }
   });
 
   it('leaves an unmatched prefix alone rather than clearing it', () => {

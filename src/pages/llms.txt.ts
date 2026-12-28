@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { publishable } from '../lib/rooms';
 import { profile, projects, experience, education, stack, underSurface } from '../data/content';
 
 // Content strings carry source-formatting line breaks and indentation;
@@ -40,6 +41,13 @@ export const GET: APIRoute = ({ site }) => {
   for (const r of experience) {
     lines.push(`### ${r.company}, ${r.title} (${r.period})`);
     lines.push(oneLine(r.note));
+    lines.push('');
+  }
+
+  lines.push('## Recommendations');
+  for (const n of publishable(underSurface.notes.items, import.meta.env.DEV)) {
+    lines.push(`### ${n.from}, ${n.relation}`);
+    lines.push(n.full.join(' '));
     lines.push('');
   }
 

@@ -10,6 +10,8 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One de
 
 - `/`: the career told as a cross-section of a Bangalore street. Each job goes deeper underground.
   `src/components/UnderSurface.astro` is the page, `src/components/under/` its sections.
+  Down = time: how it started, one section per job, skills, contact. Sideways = the rooms of one
+  job (`Company.astro`, driven by `underSurface.jobs`), with its recommendations last.
 - `/text` (`noindex`) and `/llms.txt`: the same content as plain prose.
 
 Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
@@ -54,6 +56,12 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   commands. `Terminal.astro` and `consoleEgg.ts` are both *renderers* over it. Never add a
   command to one without the other — the shared registry exists to make that impossible.
 
+- **One scale for the pipe, one drawing for the street.** `--pipe-w` comes from `--room-w`, because
+  the pipes inside the drawings scale with the room. Never give a pipe a fixed width. The house and
+  trees are one SVG (`Estate.astro`) sized by `--estate`: change the size, never the parts, per screen.
+- **Recommendations are quoted, not edited.** `quote` must be whole sentences from `full`; a test checks.
+  Never add the writers' names, photos or current employers: Tejas keeps them private.
+
 ## Content and claims
 
 All copy lives in `src/data/content.ts`. Two standing rules:
@@ -74,7 +82,7 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 `bun run test` covers the pure modules where a regression would otherwise be silent:
 `shellData.ts` (the payload escaping), `shell.ts` (the command registry, plus a guard that no
 email address can reappear in its output), `rooms.ts` (every project is shown exactly once, no
-placeholder is published) and `pager.ts` (one gesture, one screen). Deliberately
+placeholder is published, projects sit under the right company, quotes are verbatim) and `pager.ts` (one gesture, one screen). Deliberately
 no DOM or component tests — everything visual in this repo has been verified by driving a real
 browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.

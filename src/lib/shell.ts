@@ -41,12 +41,16 @@ export type ShellData = {
   byYear: Record<string, { contributions: number; active_days: number }>;
   capturedOn: string;
   grid: number[][];
+  /** Text columns the renderer has. Lines are wrapped here, so a narrow screen must say so. */
+  cols?: number;
 };
 
 export type Command = {
   name: string;
   args?: string;
   desc: string;
+  /** What Tab offers for the argument. A command without this takes none, so Tab offers nothing. */
+  options?: (ctx: ShellData) => string[];
   run: (args: string[], ctx: ShellData) => Line[];
 };
 
@@ -54,8 +58,11 @@ const t = (text: string, tone?: Tone): Line => ({ text, tone });
 const BLANK = t('');
 const BLOCKS = [' ', '░', '▒', '▓', '█'];
 
-/** Wrap prose to a column width without breaking words. */
-function wrap(text: string, width = 76, indent = ''): Line[] {
+const columns = (d: ShellData) => Math.max(24, Math.min(d.cols ?? 78, 78));
+
+/** Wrap prose to the renderer's width without breaking words. */
+function wrap(d: ShellData, text: string, indent = '', tone: Tone = 'dim'): Line[] {
+  const width = columns(d) - indent.length;
   const words = text.replace(/\s+/g, ' ').trim().split(' ');
   const lines: string[] = [];
   let cur = '';
@@ -66,21 +73,25 @@ function wrap(text: string, width = 76, indent = ''): Line[] {
     } else cur += ' ' + w;
   }
   if (cur.trim()) lines.push(indent + cur.trim());
-  return lines.map((l) => t(l, 'dim'));
+  return lines.map((l) => t(l, tone));
+}
+
+/** A label and its text side by side. Text that does not fit continues under itself. */
+function row(d: ShellData, label: string, text: string, pad: number): Line[] {
+  const [first, ...rest] = wrap(d, text, ' '.repeat(pad + 2), 'text');
+  return [t(`  ${label.padEnd(pad)}${first.text.trimStart()}`), ...rest];
 }
 
 export const COMMANDS: Command[] = [
   {
     name: 'help',
     desc: 'list every command',
-    run: () => [
+    run: (_a, d) => [
       t('Available commands', 'head'),
       BLANK,
-      ...COMMANDS.map((c) =>
-        t(`  ${(c.name + (c.args ? ' ' + c.args : '')).padEnd(20)}${c.desc}`),
-      ),
+      ...COMMANDS.flatMap((c) => row(d, c.name + (c.args ? ' ' + c.args : ''), c.desc, 15)),
       BLANK,
-      t('  Tab completes · ↑ ↓ walks history · Esc closes', 'dim'),
+      t('  Tab completes · ↑ ↓ history · Esc closes', 'dim'),
     ],
   },
   {
@@ -89,15 +100,15 @@ export const COMMANDS: Command[] = [
     run: (_a, d) => [
       t(d.profile.fullName, 'head'),
       BLANK,
-      t(`  role       ${d.profile.role}`),
-      t(`  experience ${d.profile.years}+ years`),
-      t(`  based      ${d.profile.location} (${d.profile.timezone})`),
-      t(`  focus      micro-frontends · build systems · production ownership`),
-      t(`  learning   Go, backend fundamentals`),
+      ...row(d, 'role', d.profile.role, 12),
+      ...row(d, 'experience', `${d.profile.years}+ years`, 12),
+      ...row(d, 'based', `${d.profile.location} (${d.profile.timezone})`, 12),
+      ...row(d, 'focus', 'micro-frontends · build systems · production ownership', 12),
+      ...row(d, 'learning', 'Go, backend fundamentals', 12),
       BLANK,
       ...wrap(
+        d,
         'Most of my work sits under the interface: the module boundaries, the build pipeline, the deploy path, and the pager.',
-        76,
         '  ',
       ),
     ],
@@ -108,9 +119,7 @@ export const COMMANDS: Command[] = [
     run: (_a, d) => [
       t(`${d.projects.length} entries · all private repositories`, 'head'),
       BLANK,
-      ...d.projects.map((p) =>
-        t(`  ${p.index}  ${p.id.padEnd(11)} ${p.title}`),
-      ),
+      ...d.projects.flatMap((p) => row(d, `${p.index}  ${p.id}`, p.title, 15)),
       BLANK,
       t('  cat <name> for the full case', 'dim'),
     ],
@@ -119,6 +128,7 @@ export const COMMANDS: Command[] = [
     name: 'cat',
     args: '<name>',
     desc: 'read one highlight in full',
+    options: (d) => d.projects.map((p) => p.id),
     run: (args, d) => {
       const key = (args[0] ?? '').toLowerCase();
       if (!key) return [t('usage: cat <name>   — try `ls` for names', 'error')];
@@ -131,13 +141,13 @@ export const COMMANDS: Command[] = [
         t(p.title, 'head'),
         t(`  ${p.kicker} · ${p.org} · ${p.period}`, 'dim'),
         BLANK,
-        ...wrap(p.summary, 76, '  ').map((l) => ({ ...l, tone: 'text' as Tone })),
+        ...wrap(d, p.summary, '  ', 'text'),
         BLANK,
-        ...wrap(p.detail, 76, '  '),
+        ...wrap(d, p.detail, '  '),
         BLANK,
         ...p.metrics.map((m) => t(`  ${m.value.padEnd(16)} ${m.label}`, 'accent')),
         BLANK,
-        t(`  stack: ${p.stack.join(' · ')}`, 'dim'),
+        ...wrap(d, `stack: ${p.stack.join(' · ')}`, '  '),
       ];
     },
   },
@@ -150,7 +160,7 @@ export const COMMANDS: Command[] = [
       ...d.experience.flatMap((r) => [
         t(`  ${r.company} — ${r.title}`),
         t(`  ${r.period}`, 'dim'),
-        ...wrap(r.note, 74, '    '),
+        ...wrap(d, r.note, '    '),
         BLANK,
       ]),
     ],
@@ -163,7 +173,7 @@ export const COMMANDS: Command[] = [
       BLANK,
       ...Object.entries(d.stack).flatMap(([g, items]) => [
         t(`  ${g}`, 'accent'),
-        t(`    ${items.join(' · ')}`, 'dim'),
+        ...wrap(d, items.join(' · '), '    '),
       ]),
     ],
   },
@@ -171,21 +181,24 @@ export const COMMANDS: Command[] = [
     name: 'stats',
     desc: 'contribution numbers',
     run: (_a, d) => {
+      const bar = Math.min(24, columns(d) - 22);
       const max = Math.max(...Object.values(d.byYear).map((v) => v.contributions));
       return [
         t('Contributions', 'head'),
         BLANK,
         ...Object.entries(d.byYear).map(([y, v]) =>
           t(
-            `  ${y}  ${String(v.contributions).padStart(5)}  ${String(v.active_days).padStart(3)}d  ${'█'.repeat(Math.round((v.contributions / max) * 24))}`,
+            `  ${y}  ${String(v.contributions).padStart(5)}  ${String(v.active_days).padStart(3)}d  ${'█'.repeat(Math.round((v.contributions / max) * bar))}`,
           ),
         ),
         BLANK,
-        t(
-          `  total ${d.totals.contributions} · streak ${d.totals.longest_streak} · peak ${d.totals.best_day.count} (${d.totals.best_day.date})`,
+        ...wrap(
+          d,
+          `total ${d.totals.contributions} · streak ${d.totals.longest_streak} · peak ${d.totals.best_day.count} (${d.totals.best_day.date})`,
+          '  ',
           'accent',
         ),
-        t(`  snapshot ${d.capturedOn} — stored locally, never fetched at runtime`, 'dim'),
+        ...wrap(d, `snapshot ${d.capturedOn} — stored locally, never fetched at runtime`, '  '),
       ];
     },
   },
@@ -193,7 +206,7 @@ export const COMMANDS: Command[] = [
     name: 'graph',
     desc: 'the contribution graph, in here',
     run: (_a, d) => {
-      const cols = d.grid.slice(-52);
+      const cols = d.grid.slice(-Math.min(52, columns(d) - 2));
       const rows: Line[] = [];
       for (let r = 0; r < 7; r++) {
         let line = '  ';
@@ -228,6 +241,7 @@ export const COMMANDS: Command[] = [
     name: 'open',
     args: '<target>',
     desc: 'open a link in a new tab',
+    options: () => ['github', 'linkedin'],
     run: (args, d) => {
       const target = (args[0] ?? '').toLowerCase();
       /*
@@ -292,12 +306,16 @@ export function tokenize(input: string): string[] {
 export function createShell(data: ShellData) {
   const registry = new Map(COMMANDS.map((c) => [c.name, c]));
 
-  // command names + `cat` targets, so Tab completes arguments too
   const trie = new Trie();
   COMMANDS.forEach((c) => trie.insert(c.name));
-  const argTrie = new Trie();
-  data.projects.forEach((p) => argTrie.insert(p.id));
-  ['github', 'linkedin'].forEach((x) => argTrie.insert(x));
+  // One set of arguments per command. A single shared set made `help <Tab>` offer project names.
+  const argTries = new Map(
+    COMMANDS.filter((c) => c.options).map((c) => {
+      const words = new Trie();
+      c.options!(data).forEach((w) => words.insert(w));
+      return [c.name, words];
+    }),
+  );
 
   const run = (input: string): { lines: Line[]; clear?: boolean; exit?: boolean } => {
     const [name, ...args] = tokenize(input);
@@ -322,24 +340,19 @@ export function createShell(data: ShellData) {
    * completes the argument. Returns the text to put in the input plus anything to print.
    */
   const complete = (input: string): { value: string; lines: Line[] } => {
-    const trailingSpace = /\s$/.test(input);
-    const parts = tokenize(input);
-    const completingArg = parts.length > 1 || (parts.length === 1 && trailingSpace);
-    const target = completingArg ? argTrie : trie;
-    const word = completingArg ? (trailingSpace ? '' : parts[parts.length - 1]) : (parts[0] ?? '');
+    const nothing = { value: input, lines: [] };
+    // everything before the last word is kept exactly as typed
+    const [, before, word] = input.match(/^(.*?)(\S*)$/s)!;
+    const typed = tokenize(before);
+    if (typed.length > 1) return nothing; // every command takes one argument at most
+    const words = typed.length ? argTries.get(typed[0].toLowerCase()) : trie;
+    const prefix = word.toLowerCase();
+    const matches = words?.complete(prefix) ?? [];
+    if (!words || matches.length === 0) return nothing;
 
-    const matches = target.complete(word);
-    if (matches.length === 0) return { value: input, lines: [] };
-
-    const filled = matches.length === 1 ? matches[0] : target.longestCommonPrefix(word);
-    const head = completingArg ? parts.slice(0, trailingSpace ? parts.length : -1) : [];
-    const value = [...head, filled].join(' ') + (matches.length === 1 ? ' ' : '');
-
-    return {
-      value,
-      // one match → just fill it; several → fill to the shared prefix and show the options
-      lines: matches.length > 1 ? [t(matches.join('   '), 'dim')] : [],
-    };
+    // one match: fill it. Several: fill the shared prefix and show the options
+    if (matches.length === 1) return { value: `${before}${matches[0]} `, lines: [] };
+    return { value: before + words.longestCommonPrefix(prefix), lines: [t(matches.join('   '), 'dim')] };
   };
 
   return { run, complete, commands: COMMANDS, trie };

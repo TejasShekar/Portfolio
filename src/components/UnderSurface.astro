@@ -5,43 +5,25 @@
 import { profile, underSurface as copy } from '../data/content';
 import { tree, skyline, grass, stones } from '../lib/tabebuia';
 import Terminal from './Terminal.astro';
-import Machines from './under/Machines.astro';
-import Valve from './under/Valve.astro';
-import Alarm from './under/Alarm.astro';
-import Store from './under/Store.astro';
-import Workshop from './under/Workshop.astro';
+import Estate from './under/Estate.astro';
 import Chapter from './under/Chapter.astro';
-import Notes from './under/Notes.astro';
-import { publishable } from '../lib/rooms';
-import Find from './under/Find.astro';
-import Work from './under/Work.astro';
+import Company from './under/Company.astro';
+import Skills from './under/Skills.astro';
 import Water from './under/Water.astro';
 import Gauge from './under/Gauge.astro';
 
-const treeA = tree(11);
-const treeB = tree(29);
+const trees = [tree(11), tree(29)];
 const roofs = skyline(5);
 const blades = grass(3, 240);
 
-const notes = publishable(copy.notes.items, import.meta.env.DEV);
-
-// The career, top to bottom: each job goes deeper. Every level is one screen. `sky` is the time of day upstairs, so going down is one long night.
+// Top to bottom: how it started, then one level per job, each deeper than the last. `sky` is the
+// time of day upstairs, so going down is one long night.
 const levels = [
-  { id: 'start', sky: 'day', label: copy.chapters.start.title, chapter: 'start' },
-  { id: 'happay', sky: 'day', label: copy.chapters.happay.title, chapter: 'happay' },
-  { id: 'freelance', sky: 'day', label: copy.chapters.freelance.title, chapter: 'freelance' },
-  { id: 'onsurity', sky: 'gold', label: copy.chapters.onsurity.title, chapter: 'onsurity' },
-  { id: 'machines', sky: 'gold', label: copy.rooms.machines.title, Room: Machines },
-  { id: 'valve', sky: 'gold', label: copy.rooms.valve.title, Room: Valve },
-  { id: 'store', sky: 'dusk', label: copy.rooms.store.title, Room: Store },
-  { id: 'finds', sky: 'dusk', label: copy.finds.title },
-  { id: 'alarm', sky: 'night', label: copy.rooms.alarm.title, Room: Alarm },
-  { id: 'lunch', sky: 'night', label: copy.chapters.lunch.title, chapter: 'lunch' },
-  ...(notes.length ? [{ id: 'notes', sky: 'night', label: copy.notes.title }] : []),
-  { id: 'workshop', sky: 'night', label: copy.rooms.workshop.title, Room: Workshop },
+  { id: 'start', sky: 'day', label: copy.chapters.start.title, job: undefined },
+  ...copy.jobs.map((job) => ({ id: job.id, sky: job.sky, label: job.company, job })),
 ];
 const after = [
-  { id: 'work', label: copy.work.title },
+  { id: 'skills', label: copy.skills.title },
   { id: 'contact', label: copy.water.title },
 ];
 const wave = (i: number) => (i % 2 ? 'M0 30V16C20 4 34 26 55 14S86 2 100 12V30z' : 'M0 30V10C16 24 36 2 58 12S84 26 100 8V30z');
@@ -52,7 +34,7 @@ const petals = [
 
 <svg class="defs" width="0" height="0" aria-hidden="true">
   <defs>
-    {[treeA, treeB].map((t, i) => (
+    {trees.map((t, i) => (
       <symbol id={`us-tree-${i}`} viewBox="0 0 400 560" overflow="visible">
         <g fill="none" stroke-linecap="round" class="limb">
           <path d="M194 452Q180 500 128 520M200 456Q204 510 190 552M206 452Q226 494 276 508M199 470Q170 520 158 546" stroke-width="6" class="root" />
@@ -70,7 +52,7 @@ const petals = [
   <div class="street">
     <div class="evening" aria-hidden="true"></div>
     <header class="bar">
-      <p class="who">{copy.role}<span> {copy.place}</span></p>
+      <p class="who">{copy.headline}<span> {copy.place}</span></p>
       <nav aria-label="Links">
         <a href={profile.linkedin}>LinkedIn</a>
         <a href={profile.github}>GitHub</a>
@@ -83,31 +65,13 @@ const petals = [
       <p class="line">{profile.tagline}</p>
       {copy.letter.map((p) => <p>{p}</p>)}
       <a class="message" href="#start">{copy.cta}</a>
-      <a class="skip" href="#work">{copy.skip}</a>
+      <a class="skip" href="#skills">{copy.skip}</a>
     </div>
 
     <div class="scene" aria-hidden="true">
       <svg class="roofs" viewBox="0 0 1600 160" preserveAspectRatio="xMidYMax slice"><path d={roofs} /></svg>
-      <svg class="tree far a"><use href="#us-tree-1" /></svg>
-      <svg class="tree far b"><use href="#us-tree-0" /></svg>
-      <svg class="tree big c"><use href="#us-tree-0" /></svg>
-      <svg class="tree big d"><use href="#us-tree-1" /></svg>
-
-      <svg class="house" viewBox="0 0 380 270">
-        <path class="wall-low" d="M0 214h380v56H0z" /><path class="cap" d="M-4 208h388v9H-4z" />
-        <path class="tank" d="M210 18h46v34h-46zM206 14h54v7h-54z" />
-        <path class="roof-top" d="M70 52h240v12H70z" />
-        <path class="wall" d="M82 64h216v206H82z" /><path class="wall-shade" d="M262 64h36v206h-36z" />
-        <path class="tiles" d="M60 126l22-34h216l22 34z" />
-        <path class="tile-lines" d="M104 92l-14 34M130 92l-9 34M156 92l-5 34M182 92v34M208 92l3 34M234 92l7 34M260 92l11 34M284 92l15 34" />
-        <path class="glass" d="M98 148h50v52H98zM246 148h36v52h-36z" />
-        <path class="frame" d="M98 148h50v52H98zM123 148v52M98 174h50M246 148h36v52h-36zM264 148v52" />
-        <path class="door" d="M204 146h34v124h-34z" /><circle class="knob" cx="211" cy="212" r="2.6" />
-        <path class="step" d="M196 262h50v8h-50z" />
-        <path class="downpipe" d="M210 40h-20v230" />
-        <path class="downpipe-hi" d="M187 46v224" />
-        <path class="clip" d="M181 84h18M181 206h18" />
-      </svg>
+      <Estate />
+      <div class="pipe down"></div>
 
       <svg class="grass"><defs><pattern id="us-grass" width="240" height="28" patternUnits="userSpaceOnUse"><path d={blades} /></pattern></defs><rect width="100%" height="28" fill="url(#us-grass)" /></svg>
       <div class="air">{petals.map(([x, delay, dur]) => <i class="petal" style={`left:${x}%;animation-delay:-${delay}s;animation-duration:${dur}s`} />)}</div>
@@ -118,8 +82,8 @@ const petals = [
   </section>
 
   <div class="ground">
-  {levels.map(({ id, sky, label, Room, chapter }, i) => (
-    <section class="level" id={id} data-sky={sky} style={`--n:${Math.round((i / (levels.length - 1)) * 95)}%`} aria-label={label}>
+  {levels.map(({ id, sky, label, job }, i) => (
+    <section class:list={['level', { company: job }]} id={id} data-sky={sky} style={`--n:${Math.round((i / (levels.length - 1)) * 95)}%`} aria-label={label}>
       <svg class="edge" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d={wave(i)} /></svg>
       <svg class="rocks" aria-hidden="true">
         {stones(8 + i, 22).map((r) => (
@@ -127,18 +91,13 @@ const petals = [
         ))}
       </svg>
       <div class="pipe" aria-hidden="true"></div>
-      {Room ? <Room /> : chapter ? <Chapter id={chapter} /> : id === 'notes' ? <Notes notes={notes} /> : (
-        <div class="finds">
-          <h2>{copy.finds.title}</h2>
-          {copy.finds.ids.map((find) => <Find id={find} />)}
-        </div>
-      )}
+      {job ? <Company job={job} /> : <Chapter id="start" />}
     </section>
   ))}
 
-  <section class="level pale" id="work" data-sky="night" aria-label={copy.work.title}>
+  <section class="level pale" id="skills" data-sky="night" aria-label={copy.skills.title}>
     <svg class="edge" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d={wave(0)} /></svg>
-    <Work />
+    <Skills />
   </section>
 
   <section class="level deep" id="contact" data-sky="dawn" aria-label="Contact">
@@ -165,8 +124,13 @@ const petals = [
     --soil-3: #4b1d1f;
     --pad: clamp(20px, 5vw, 84px);
     --pipe-x: 66vw;
+    /* the drawings' pipe is 26 of their 820 units, so the page's pipe follows the room size */
+    --pipe-w: calc(var(--room-w) * .0317);
+    --light: #ffd257;
+    /* the street drawing: up to the letter on its left, and under the name */
+    --estate: min((66vw - 470px) * 2.25, 152svh - 240px, 1500px);
     /* as wide as fits, but never taller than the screen */
-    --room-w: min(57vw, (100svh - 150px) * 1.5185);
+    --room-w: min(57vw, (100svh - 235px) * 1.5185);
     --room-h: calc(var(--room-w) * .6586);
 
     --tm-bg: #241019; --tm-bar: #32182270; --tm-fg: #f8ead9; --tm-dim: #b99a92;
@@ -216,25 +180,17 @@ const petals = [
     display: inline-block; margin-top: .5em; padding: 11px 22px 9px; border-radius: 6px;
     background: var(--ink); color: var(--bone); font-weight: 600; text-decoration: none; transition: background .15s;
   }
-  .skip { display: inline-block; margin-left: 18px; padding: 8px 0; font-weight: 600; text-underline-offset: 5px; }
+  .skip { display: block; width: fit-content; margin-top: 6px; padding: 8px 0; font-weight: 600; text-underline-offset: 5px; }
   .message:hover { background: var(--pipe-lo); }
 
   .scene { position: absolute; inset: 0; }
   .roofs { position: absolute; bottom: 0; width: 100%; height: 190px; fill: #b4bfd0; opacity: .62; }
-  .tree { position: absolute; bottom: 0; overflow: visible; transform: translateX(-50%); }
-  /* the symbol's ground line sits at 460 of 560, so the last 100 units hang below as roots */
-  .tree.big { width: 380px; height: 532px; margin-bottom: -95px; }
-  .tree.far { width: 210px; height: 294px; margin-bottom: -52px; }
-  .tree.a { left: 21%; width: 170px; height: 238px; margin-bottom: -42px; } .tree.b { left: 45%; } .tree.c { left: 92%; } .tree.d { left: 56.5%; width: 300px; height: 420px; margin-bottom: -75px; }
   .limb { stroke: #54303a; } .root { stroke: #d08a63; }
   .t0 { fill: #b8487c; } .t1 { fill: #dc6f9c; } .t2 { fill: #f094b5; } .t3 { fill: #ffc4d3; }
 
-  .house { position: absolute; bottom: 0; left: var(--pipe-x); width: 380px; transform: translateX(-50%); overflow: visible; }
-  .wall { fill: #f4bd4a; } .wall-shade { fill: #dd9b35; } .wall-low { fill: #efe3d0; } .cap { fill: #cdbba5; }
-  .roof-top { fill: #fff4e2; } .tank { fill: #2f2a35; } .tiles { fill: #b9452f; } .tile-lines { stroke: #8d2f24; stroke-width: 2; }
-  .glass { fill: #fff0b8; } .frame { fill: none; stroke: #fff4e2; stroke-width: 5; } .door { fill: #2d6f86; } .knob { fill: var(--lamp); } .step { fill: #cdbba5; }
-  .downpipe { fill: none; stroke: var(--pipe); stroke-width: 13; stroke-linejoin: round; }
-  .downpipe-hi { stroke: var(--pipe-hi); stroke-width: 3; } .clip { stroke: var(--pipe-lo); stroke-width: 5; }
+  /* from the water tank (y 90 of 460) down to the grass */
+  .pipe.down { top: auto; bottom: 0; height: calc(var(--estate) * .37); }
+  .pipe.down::before { content: ''; position: absolute; top: 0; left: 0; width: calc(var(--pipe-w) / 2 + var(--estate) * .034); height: var(--pipe-w); background: var(--pipe); border-radius: calc(var(--pipe-w) * .3) 0 0 0; }
   .grass { position: absolute; bottom: -2px; width: 100%; height: 28px; fill: #5d7d3f; }
 
   .air { position: absolute; inset: 0; overflow: hidden; }
@@ -255,55 +211,49 @@ const petals = [
   .rocks ellipse { fill: #00000026; } .rocks .light { fill: #ffd9b014; }
   .level > :global(.room) { position: relative; z-index: 1; }
 
-  .finds { position: relative; display: grid; gap: 0 4vw; padding-left: var(--pad); grid-template-columns: repeat(2, calc((var(--pipe-x) - var(--pad) - 8vw - 20px) / 2)) calc(94vw - var(--pipe-x) - 20px); }
-  .finds > :global(:last-child) { margin-left: 56px; }
-  .finds h2 { grid-column: 1 / -1; font-size: clamp(32px, 3.3vw, 58px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: 4.5vh; }
+  .company { padding-block: clamp(18px, 3svh, 40px) 18px; }
   .pale { --tone: #e6d2b8; z-index: 2; padding-block: clamp(20px, 5svh, 80px) 16px; }
   .deep { background: #1b0d13; overflow: clip; min-height: max(100svh, 600px); }
   .deep > .pipe { bottom: 50%; }
 
+  /* flat, with the same highlight as the pipes in the drawings, so the two join */
   .pipe {
-    position: absolute; top: -46px; bottom: 0; overflow: clip; overflow-clip-margin: 30px; left: var(--pipe-x); width: 26px; margin-left: -13px;
+    position: absolute; top: -46px; bottom: 0; left: var(--pipe-x); width: var(--pipe-w); margin-left: calc(var(--pipe-w) / -2);
     background:
-      repeating-linear-gradient(transparent 0 214px, var(--pipe-lo) 214px 217px, var(--pipe) 217px 231px, var(--pipe-lo) 231px 234px),
-      linear-gradient(90deg, var(--pipe-lo), var(--pipe) 22%, var(--pipe-hi) 36%, var(--pipe) 52%, var(--pipe-lo));
+      repeating-linear-gradient(transparent 0 214px, var(--pipe-lo) 214px calc(214px + var(--pipe-w) * .54)),
+      linear-gradient(90deg, var(--pipe) 13.5%, var(--pipe-hi) 13.5% 32.7%, var(--pipe) 32.7%);
   }
   /* One strip of lights for the whole descent, one light per screen height. It paints above every
      pipe and below every room (z-index 1), so nothing has to line up at the section edges. */
   .ground { position: relative; isolation: isolate; }
-  .lights { position: absolute; z-index: 0; top: 0; bottom: 0; left: var(--pipe-x); width: 80px; margin-left: -40px; overflow: clip; pointer-events: none; }
+  .lights { position: absolute; z-index: 0; top: 0; bottom: 0; left: var(--pipe-x); width: calc(var(--pipe-w) * 3); margin-left: calc(var(--pipe-w) * -1.5); overflow: clip; pointer-events: none; }
   .ground > .lights { bottom: max(50svh, 300px); }
   .lights div {
     position: absolute; top: -100svh; bottom: 0; width: 100%;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='100%25'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%23ffd257' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23ffd257' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='40' cy='50' rx='36' ry='48' fill='url(%23g)'/%3E%3Crect x='33' y='33' width='14' height='34' rx='7' fill='%23ffd257'/%3E%3C/svg%3E") 0 0 / 80px 100svh repeat-y;
+    background:
+      radial-gradient(calc(var(--pipe-w) * .28) calc(var(--pipe-w) * .66) at 50% 50px, var(--light) 94%, transparent),
+      radial-gradient(calc(var(--pipe-w) * 1.4) calc(var(--pipe-w) * 1.9) at 50% 50px, color-mix(in srgb, var(--light) 75%, transparent), transparent);
+    background-size: 100% 100svh;
     animation: us-run 2.8s linear infinite;
   }
   /* Counted from the bottom, so the strip above the grass line ends exactly where the next one starts. */
   .top > .lights div { background-position: 0 100%; }
-  .outage .lights div { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='100%25'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%23ff5a3c' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23ff5a3c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='40' cy='50' rx='36' ry='48' fill='url(%23g)'/%3E%3Crect x='33' y='33' width='14' height='34' rx='7' fill='%23ff5a3c'/%3E%3C/svg%3E"); }
+  .outage { --light: #ff5a3c; }
   @keyframes us-run { to { transform: translateY(100svh); } }
 
   @media (min-width: 1041px) and (max-height: 760px) {
     h1 { font-size: min(10.2vw, 16.5vh); } .letter p { margin-bottom: .5em; } .level { font-size: 16px; }
-    .finds h2 { margin-bottom: 2.5vh; }
-    .tree.big { width: 300px; height: 420px; margin-bottom: -75px; } .house { width: 310px; }
-    .tree:is(.a, .b) { display: none; } .tree.d { width: 240px; height: 336px; margin-bottom: -60px; }
   }
   @media (min-width: 1041px) { .street { padding-bottom: 130px; } }
 
   @media (max-width: 1040px) {
-    .us { --pipe-x: 50vw; --room-w: min(100vw - 28px, 760px); }
-    .level { padding-block: 44px; } .rocks { height: 800px; }
+    .us { --pipe-x: 50vw; --room-w: min(100vw - 28px, 760px); --estate: min(152vw, 1100px); }
+    .level { padding-block: 44px; } .company { padding-block: 24px 32px; } .rocks { height: 800px; }
     h1 { font-size: min(15.4vw, 120px); line-height: .9; }
-    .finds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: var(--room-w); margin-inline: auto; padding: 0; } .finds h2 { grid-column: auto; margin: 0; padding: 14px 16px 12px; background: #2a1219; border-radius: 12px; } .finds > :global(:last-child) { margin-left: 0; }
     .pale { padding-block: 40px; }
-    .street { padding-bottom: 300px; }
-    .letter { padding-top: 14px; } .skip { display: block; width: fit-content; margin: 6px 0 0; }
-    .house { width: 270px; }
-    .tree:is(.a, .b) { display: none; }
-    .tree.c { left: 97%; width: 250px; height: 350px; margin-bottom: -62px; }
-    .tree.d { left: 17%; width: 215px; height: 301px; margin-bottom: -53px; }
-    .tree.far { width: 140px; height: 196px; margin-bottom: -35px; }
+    .top > :is(.pipe, .lights) { height: 60px; }
+    .street { min-height: calc(100svh - 60px); padding-bottom: calc(var(--estate) * .5 + 8px); }
+    .letter { padding-top: 14px; }
     .petal { top: auto; bottom: 46vh; }
     .bar { padding: 16px 0; gap: 10px; font-size: 15px; white-space: nowrap; }
     .bar nav { gap: 12px; } .who span { display: none; }
@@ -312,13 +262,11 @@ const petals = [
   }
   /* On its side: the house and the rooms move right and shrink to the screen height, text goes left. */
   @media (min-width: 560px) and (max-width: 1040px) and (orientation: landscape) {
-    .us { --pipe-x: 71vw; --room-w: min(46vw, (100svh - 110px) * 1.5185); }
+    .us { --pipe-x: 71vw; --room-w: min(46vw, (100svh - 110px) * 1.5185); --estate: min(64vw, (100svh - 150px) * 2.15 + 120px); }
     .level { padding-block: max(28px, (100svh - var(--room-h) - 70px) / 2) 24px; font-size: 16px; } .rocks { height: 100svh; }
-    .pale, .level:has(> .finds) { padding-block: 40px; }
+    .pale { padding-block: 40px; } .company { padding-block: 20px; }
     h1 { font-size: min(10.2vw, 21vh); }
-    .street { padding-bottom: 40px; } .letter :is(.line, p) { max-width: min(46ch, 48vw); }
-    .house { width: min(30vw, 270px); } .tree.d { display: none; }
-    .finds { width: auto; margin-inline: var(--pad); }
+    .street { padding-bottom: 40px; } .letter :is(.line, p) { max-width: min(46ch, 44vw); }
   }
 
   @media (prefers-reduced-motion: reduce) {

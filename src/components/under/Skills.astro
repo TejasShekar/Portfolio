@@ -1,0 +1,33 @@
+---
+// What I work with, and the career as a short list. Pale on purpose: the story is over, this is the record.
+import { experience, education, stack, underSurface } from '../../data/content';
+
+const copy = underSurface.skills;
+const section = (company: string) => underSurface.jobs.find((j) => j.company === company)!.id;
+---
+
+<div class="skills">
+  <div>
+    <h2>{copy.title}</h2>
+    <dl>{Object.entries(stack).map(([group, items]) => <div><dt>{group}</dt><dd><ul>{items.map((i) => <li>{i}</li>)}</ul></dd></div>)}</dl>
+  </div>
+  <aside>
+    <h3>{copy.record}</h3>
+    <ol>{experience.map((job) => <li><a href={`#${section(job.company)}`}>{job.company}</a><p>{job.title}<br />{job.period}</p></li>)}</ol>
+    <h3>{copy.education}</h3>
+    <p>{education.degree}, {education.year}<br />{education.school}</p>
+  </aside>
+</div>
+
+<style>
+  .skills { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22vw); gap: 6vw; padding-inline: var(--pad) calc(var(--pad) + 24px); color: var(--ink); }
+  h2 { font-size: clamp(36px, min(4.8vw, 8svh), 84px); font-weight: 720; font-stretch: 86%; letter-spacing: -.02em; line-height: 1; margin-bottom: .5em; }
+  h3 { font-size: 1.45em; line-height: 1.1; font-weight: 700; font-stretch: 88%; margin-bottom: .6em; } ol + h3 { margin-top: 1.5em; }
+  dl { margin: 0; } dl > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 1.2em; padding: clamp(8px, 1.5svh, 16px) 0; border-top: 2px solid #2b142026; }
+  dt { font-weight: 680; color: #7a3324; } dd { margin: 0; }
+  ul { display: flex; flex-wrap: wrap; gap: .1em 1.5em; list-style: none; margin: 0; padding: 0; } ul li { font-size: 1.14em; font-weight: 560; }
+  aside { padding-top: .8em; } ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .8em; }
+  ol a { display: inline-block; padding: 4px 0; font-size: 1.12em; font-weight: 680; text-underline-offset: 4px; } aside p { line-height: 1.4; }
+  @media (max-width: 1040px) { .skills { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-inline: var(--pad); } }
+  @media (max-width: 559px) { dl > div { grid-template-columns: minmax(0, 1fr); gap: .1em; } }
+</style>

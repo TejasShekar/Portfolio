@@ -34,10 +34,9 @@ const shellData = serialise({
 
 <script type="application/json" data-shell-data set:html={shellData}></script>
 
-<div class="term" id={id} data-terminal hidden>
-  <div class="term-backdrop" data-term-close></div>
-
-  <div class="term-win" role="dialog" aria-modal="true" aria-label="Terminal">
+<!-- A native modal: the page behind is inert, Esc closes, and focus returns to where it was. -->
+<dialog class="term" id={id} data-terminal aria-label="Terminal">
+  <div class="term-win">
     <div class="term-bar">
       <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="term-name">{host} — zsh</span>
@@ -45,7 +44,7 @@ const shellData = serialise({
     </div>
 
     <div class="term-body" data-term-body tabindex="-1">
-      <div class="term-out" data-term-out></div>
+      <div class="term-out" data-term-out role="log"></div>
       <div class="term-line">
         <span class="term-prompt" aria-hidden="true">{host}:<b>~</b>$</span>
         <input
@@ -66,7 +65,7 @@ const shellData = serialise({
       <div class="term-hint" id={`${id}-hint`} data-term-hint role="status" aria-live="polite" hidden></div>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
   import { createShell, type Line } from '../lib/shell';
@@ -76,16 +75,24 @@ const shellData = serialise({
 
   // build-time numbers, not a re-derivation — see the payload comment above
   const data = read();
-  const root = document.querySelector<HTMLElement>('[data-terminal]');
+  const root = document.querySelector<HTMLDialogElement>('[data-terminal]');
 
   if (root && data) {
     const full = { profile, projects, experience, stack, ...data };
     initConsoleEgg(full);
-    const shell = createShell(full);
     const out = root.querySelector<HTMLElement>('[data-term-out]')!;
     const input = root.querySelector<HTMLInputElement>('[data-term-input]')!;
     const body = root.querySelector<HTMLElement>('[data-term-body]')!;
-    const host = root.querySelector<HTMLElement>('.term-prompt')!.textContent ?? '$';
+    const host = root.querySelector<HTMLElement>('.term-prompt')!.textContent!.trim();
+
+    // how many characters fit on a line right now; the prompt is in the same monospace font
+    const cols = () => {
+      const probe = root.querySelector<HTMLElement>('.term-prompt')!;
+      const style = getComputedStyle(body);
+      const room = body.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return Math.floor(room / (probe.getBoundingClientRect().width / host.length));
+    };
+    const shell = createShell({ ...full, get cols() { return cols(); } });
 
     const hint = root.querySelector<HTMLElement>('[data-term-hint]')!;
     const history: string[] = [];
@@ -135,27 +142,32 @@ const shellData = serialise({
       ]);
     };
 
+    const page = document.documentElement;
     const open = () => {
-      if (!root.hasAttribute('hidden')) return;
-      root.removeAttribute('hidden');
-      document.documentElement.style.overflow = 'hidden';
+      if (root.open) return;
+      // hiding the page's scrollbar must not make the page wider
+      page.style.paddingRight = `${innerWidth - page.clientWidth}px`;
+      page.style.overflow = 'hidden';
+      root.showModal();
       if (!out.childElementCount) banner();
-      requestAnimationFrame(() => input.focus());
+      input.focus();
     };
-    const close = () => {
-      root.setAttribute('hidden', '');
-      document.documentElement.style.overflow = '';
-    };
+    const close = () => root.close();
+    root.addEventListener('close', () => {
+      page.style.overflow = '';
+      page.style.paddingRight = '';
+      clearHint();
+    });
 
     const submit = () => {
       const raw = input.value;
       if (raw.trim()) {
         echo(raw);
-        history.push(raw);
+        if (history.at(-1) !== raw) history.push(raw);
         const res = shell.run(raw);
         if (res.clear) out.replaceChildren();
         else write(res.lines);
-        if (res.exit) setTimeout(close, 220);
+        if (res.exit) close();
       } else {
         echo('');
       }
@@ -169,7 +181,7 @@ const shellData = serialise({
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
 
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.shiftKey) {
         e.preventDefault();
         const { value, lines } = shell.complete(input.value);
         input.value = value;
@@ -179,15 +191,13 @@ const shellData = serialise({
         return;
       }
 
-      // any other key means the hint no longer describes what's typed
-      clearHint();
-
       if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (!history.length) return;
         if (cursor === -1) draft = input.value;
         cursor = cursor === -1 ? history.length - 1 : Math.max(0, cursor - 1);
         input.value = history[cursor];
+        clearHint();
         return;
       }
 
@@ -197,12 +207,15 @@ const shellData = serialise({
         cursor++;
         if (cursor >= history.length) { cursor = -1; input.value = draft; }
         else input.value = history[cursor];
+        clearHint();
         return;
       }
 
-      // ctrl-c abandons the line, ctrl-l clears — muscle memory from a real shell
-      if (e.ctrlKey && e.key.toLowerCase() === 'c') {
-        e.preventDefault(); echo(input.value + ' ^C'); input.value = ''; cursor = -1;
+      // ctrl-c abandons the line, ctrl-l clears, as in a real shell. With text selected, ctrl-c copies.
+      const selecting = !!getSelection()?.toString() || input.selectionStart !== input.selectionEnd;
+      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'c' && !selecting) {
+        e.preventDefault(); echo(input.value + '^C'); input.value = ''; cursor = -1; clearHint();
+        body.scrollTop = body.scrollHeight;
         return;
       }
       if (e.ctrlKey && e.key.toLowerCase() === 'l') {
@@ -211,39 +224,45 @@ const shellData = serialise({
       }
     });
 
-    // clicking anywhere in the window returns focus to the prompt
-    body.addEventListener('mousedown', (e) => {
-      if (window.getSelection()?.toString()) return; // don't steal focus mid-selection
-      if (e.target !== input) { e.preventDefault(); input.focus(); }
+    // the hint describes what is typed, so it goes when that changes
+    input.addEventListener('input', clearHint);
+
+    // A click returns to the prompt; a drag selects text and is left alone.
+    root.addEventListener('click', (e) => {
+      if (e.target === root) close(); // the backdrop
+      else if (body.contains(e.target as Node) && !getSelection()?.toString()) input.focus();
+    });
+
+    // a phone keyboard covers the page instead of resizing it
+    const view = window.visualViewport;
+    view?.addEventListener('resize', () => {
+      root.style.setProperty('--view', `${view.height}px`);
+      body.scrollTop = body.scrollHeight;
     });
 
     document.querySelectorAll('[data-term]').forEach((b) => b.addEventListener('click', open));
     root.querySelectorAll('[data-term-close]').forEach((b) => b.addEventListener('click', close));
 
     addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
-      if (e.key === 'Escape' && !root.hasAttribute('hidden')) close();
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (root.open) close(); else open(); }
     });
   }
 </script>
 
 <style>
   .term {
-    position: fixed;
-    inset: 0;
-    z-index: 400;
-    display: grid;
-    place-items: center;
+    box-sizing: border-box; width: 100%; max-width: none; height: var(--view, 100dvh); max-height: none;
+    margin: 0; border: 0; background: none;
     padding: clamp(12px, 4vh, 48px) clamp(12px, 4vw, 40px);
   }
-  .term[hidden] { display: none; }
-
-  .term-backdrop { position: absolute; inset: 0; background: rgba(6, 8, 9, 0.62); backdrop-filter: blur(5px); }
+  .term[open] { display: grid; place-items: center; }
+  /* no blur: the page behind keeps moving, and blurring it again every frame is slow */
+  .term::backdrop { background: rgba(6, 8, 9, 0.74); }
 
   .term-win {
     position: relative;
     width: min(860px, 100%);
-    height: min(560px, 100%);
+    height: min(600px, 100%);
     display: flex;
     flex-direction: column;
     background: var(--tm-bg, #0b0e0f);
@@ -261,7 +280,7 @@ const shellData = serialise({
     padding: 9px 13px;
     background: var(--tm-bar, #14191b);
     border-bottom: 1px solid var(--tm-border, #2a3033);
-    font-size: 11.5px; color: var(--tm-dim, #6d7a75);
+    font-size: 13px; color: var(--tm-dim, #6d7a75);
     flex: none;
   }
   .dots { display: flex; gap: 6px; }
@@ -272,7 +291,7 @@ const shellData = serialise({
   .term-name { flex: 1; }
   .term-bar button {
     background: #23282a; border: none; color: #b8c2be; border-radius: 3px;
-    padding: 3px 9px; font: inherit; font-size: 11px; cursor: pointer;
+    padding: 5px 12px; font: inherit; cursor: pointer;
   }
   .term-bar button:hover { background: var(--tm-accent, #4ade80); color: #06120a; }
 
@@ -285,7 +304,7 @@ const shellData = serialise({
     overflow-y: auto;
     overscroll-behavior: contain;   /* don't chain the scroll to the page once we hit an end */
     padding: 14px 16px 18px;
-    font-size: 13px; line-height: 1.62; color: var(--tm-fg, #d6dbd8);
+    font-size: 14px; line-height: 1.6; color: var(--tm-fg, #d6dbd8);
     scrollbar-width: thin;
     scrollbar-color: var(--tm-border, #2a3033) transparent;
   }
@@ -322,14 +341,16 @@ const shellData = serialise({
   .term-prompt b { color: var(--tm-link, #7aa2f7); font-weight: 400; }
   .term-input {
     flex: 1; min-width: 0;
-    background: none; border: none; outline: none;
+    background: none; border: none; outline: none; box-shadow: none; /* the caret shows the focus */
     font: inherit; color: var(--tm-fg, #d6dbd8);
     caret-color: var(--tm-accent, #4ade80);
   }
 
+  @media (prefers-reduced-motion: reduce) { .term-win { animation: none; } }
   @media (max-width: 640px) {
     .term { padding: 0; }
     .term-win { height: 100%; width: 100%; border-radius: 0; border: none; }
-    .term-body { font-size: 12px; }
+    .term-body { font-size: 13px; }
+    .term-input { font-size: 16px; } /* iOS zooms the page into anything smaller */
   }
 </style>

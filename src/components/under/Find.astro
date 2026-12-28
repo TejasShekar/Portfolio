@@ -1,5 +1,5 @@
 ---
-// A smaller project, buried between the rooms.
+// One of the smaller projects.
 import { projects } from '../../data/content';
 
 const { id } = Astro.props as { id: string };
@@ -13,7 +13,7 @@ const project = projects.find((p) => p.id === id)!;
     {id === 'pnpm' && <g><path class="wood" d="M8 78h32v32H8zM44 78h32v32H44zM80 78h32v32H80z" /><path class="gold" d="M44 42h32v32H44zM80 42h32v32H80z" /><path class="face" d="M80 6h32v32H80z" /></g>}
   </svg>
   <div>
-    <h3>{project.title}</h3>
+    <h4>{project.title}</h4>
     <p>{project.summary}</p>
     <dl>{project.metrics.filter((m) => /\d/.test(m.value)).map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
     <p class="where">{project.org}, {project.period}</p>
@@ -22,8 +22,8 @@ const project = projects.find((p) => p.id === id)!;
 
 <style>
   .find { position: relative; z-index: 1; }
-  svg { width: clamp(110px, 21vh, 220px); transform: rotate(-9deg); margin-bottom: 4vh; }
-  h3 { font-size: clamp(23px, 1.8vw, 32px); line-height: 1.1; font-weight: 670; font-stretch: 88%; margin-bottom: .45em; text-wrap: balance; }
+  svg { width: clamp(90px, 17svh, 200px); transform: rotate(-9deg); margin-bottom: 4vh; }
+  h4 { font-size: clamp(23px, 1.8vw, 32px); line-height: 1.1; font-weight: 670; font-stretch: 88%; margin-bottom: .45em; text-wrap: balance; }
   p { text-wrap: pretty; margin-bottom: .6em; } .where, dt { color: #e2bfa9; }
   dl { display: flex; flex-wrap: wrap; gap: .3em 1.8em; margin: .8em 0; } dl div { display: flex; flex-direction: column-reverse; }
   dt { font-size: .85em; } dd { font-size: 1.35em; line-height: 1.15; font-weight: 680; font-stretch: 88%; color: var(--lamp); }
@@ -31,6 +31,6 @@ const project = projects.find((p) => p.id === id)!;
   .hand { stroke: #2b1420; stroke-width: 6; stroke-linecap: round; } .wood { fill: #c9764a; } .lid { fill: #a8553a; }
   @media (max-width: 1040px) {
     .find { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 16px; padding: 16px 16px 8px; background: #2a1219; border-radius: 12px; }
-    svg { width: 100%; margin: 0; } h3 { font-size: 21px; } dl { margin: .4em 0; } p { font-size: 16px; line-height: 1.4; }
+    svg { width: 100%; margin: 0; } h4 { font-size: 21px; } dl { margin: .4em 0; } p { font-size: 16px; line-height: 1.4; }
   }
 </style>

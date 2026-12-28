@@ -1,7 +1,8 @@
 # Portfolio — Tejas B Chandrashekar
 
 Personal portfolio. A cross-section of a Bangalore street: the house is what people see, and
-scrolling down goes underground through the career, one job at a time.
+scrolling down goes underground through the career, one job at a time. Inside a job, its rooms scroll
+sideways.
 
 | Route | What it is |
 |---|---|
@@ -44,7 +45,7 @@ src/
     consoleEgg.ts       devtools banner + window.tejas (a front-end over shell.ts)
   components/
     UnderSurface.astro  the home page: street, ground, pipe, order of sections
-    under/              one file per section (rooms, story chapters, notes, work, water)
+    under/              Company (one job, its rooms side by side), the rooms, Estate (house and trees), Skills, Water
     Terminal.astro      the REPL, and the console helper's starting point
   pages/                index, text, llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
@@ -54,7 +55,8 @@ src/
 
 Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
 update copy or contact details. A new project also needs a place on the page: a room, or an entry in
-`underSurface.finds.ids` with a drawing in `Find.astro`. A test fails until it has one.
+`underSurface.finds.ids` with a drawing in `Find.astro`. A new room also goes in `underSurface.jobs`
+(under its company) and needs a tab name in `underSurface.tabs`. Tests fail until all of this is done.
 
 #### Change copy
 
