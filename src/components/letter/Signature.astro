@@ -13,12 +13,14 @@ const pen: [string, number, number][] = [
   ['M74.2,-16.7C74.2 -17 74.5 -17.9 74.3 -18.3C74.1 -18.8 73.5 -19.3 72.8 -19.4C72.1 -19.5 71 -19.5 70.1 -19C69.1 -18.5 67.9 -17.4 67.1 -16.4C66.3 -15.4 65.5 -13.7 65.3 -12.9C65.1 -12.1 65.5 -11.7 65.9 -11.4C66.3 -11.1 67.1 -10.8 67.8 -11C68.5 -11.2 69.2 -12.1 70.1 -12.5C71 -12.9 72.3 -13.7 73.2 -13.7C74.1 -13.7 74.9 -12.9 75.5 -12.5C76.1 -12.1 76.3 -11.5 77 -11.4C77.7 -11.3 78.9 -11.5 79.7 -11.8C80.5 -12.1 81.3 -12.9 82 -13.4C82.7 -13.9 83.4 -14.7 83.7 -15', 2.15, 0.17],
   ['M90.7,-17.1C90.7 -17.4 91 -18.3 90.6 -18.7C90.2 -19.1 89.3 -19.6 88.5 -19.6C87.7 -19.6 86.5 -19.4 85.8 -18.7C85.1 -18 84.6 -16.8 84.2 -15.6C83.8 -14.4 83.6 -13.1 83.5 -11.8C83.4 -10.5 83.6 -9.2 83.5 -7.9C83.4 -6.6 83.3 -5.3 82.9 -4.1C82.5 -2.9 81.6 -1.7 80.9 -1C80.2 -0.3 79.1 0.1 78.6 0.1C78.1 0.1 77.8 -0.4 77.9 -1C78 -1.6 78.4 -2.5 79.3 -3.3C80.2 -4.1 81.7 -4.9 83.5 -5.8C85.3 -6.7 88.2 -7.8 90.4 -8.8C92.6 -9.9 94.9 -11.1 96.6 -12.1C98.3 -13.1 99.9 -14.2 100.6 -14.6', 2.38, 0.27],
 ];
+/** 1 is the speed of a careful hand, which felt slow on the page. Lower is faster. */
+const pace = .55;
 ---
 
 <button type="button" class="signature" data-signature aria-label="Tejas. Write it again">
   <svg viewBox="-2 -72 106 103" aria-hidden="true">
     <mask id="sign-pen" maskUnits="userSpaceOnUse" x="-100%" y="-200%" width="300%" height="500%">
-      {pen.map(([d, start, time]) => <path class="pen" d={d} pathLength="1" style={`stroke-width:3.8;animation-delay:${(start + .4).toFixed(2)}s;animation-duration:${time}s`} />)}
+      {pen.map(([d, start, time]) => <path class="pen" d={d} pathLength="1" style={`stroke-width:3.8;animation-delay:${(start * pace + .15).toFixed(2)}s;animation-duration:${(time * pace).toFixed(2)}s`} />)}
     </mask>
     <path class="ink" d={outline} />
   </svg>
