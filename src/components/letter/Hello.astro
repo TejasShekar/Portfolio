@@ -46,5 +46,6 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   @keyframes lt-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
 
   @media (max-width: 900px) { .hello { padding-top: calc(var(--tree) * .4); padding-bottom: 2svh; } h1 { font-size: min(11.6dvw, 72px); } }
+  @media (max-width: 600px) { .on { max-width: calc(100% - 124px + var(--pad)); margin-top: .5em; line-height: 1.35; text-wrap: balance; } } /* the round buttons are next to it */
   @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45dvw; } h1 { font-size: 5.4dvw; } }
 </style>

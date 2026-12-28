@@ -1,24 +1,25 @@
 ---
-// Always in reach after the first screen, and as soon as there is sound: a small round picture of the tree in the
-// corner. It opens the list of sections, with the switch for the sound at the end. Closed, it covers nothing of the tree.
+// Always in reach in the corner: the switch for the sound, and a small round picture of the tree that opens the list
+// of sections. It opens under the pointer, or with a tap or a key.
 import Sound from './Sound.astro';
 const { stops } = Astro.props as { stops: { id: string; label: string }[] };
 ---
 
-<nav class="guide" aria-label="Sections" data-guide>
-  <button type="button" aria-expanded="false" aria-controls="guide-list" aria-label="Sections">
-    <svg viewBox="0 0 60 60" aria-hidden="true">
-      <circle class="sky" cx="30" cy="30" r="28" /><path class="hill" d="M4 40Q22 33 56 39A28 28 0 0 1 4 40Z" />
-      <path class="trunk" d="M32 47Q35 37 30 29M32 38Q37 33 41 31" /><path class="crown" d="M22 24h0M31 18h0M40 25h0M30 27h0" />
-    </svg>
-  </button>
-  <div class="menu" id="guide-list">
-    <ol>{stops.map((s) => <li><a href={`#${s.id}`} data-stop={s.id}><span>{s.label}</span></a></li>)}</ol>
-    <Sound />
-  </div>
-</nav>
+<div class="corner" data-corner hidden>
+  <Sound />
+  <nav class="guide" aria-label="Sections" data-guide>
+    <button type="button" aria-expanded="false" aria-controls="guide-list" aria-label="Sections">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <circle class="sky" cx="30" cy="30" r="28" /><path class="hill" d="M4 40Q22 33 56 39A28 28 0 0 1 4 40Z" />
+        <path class="trunk" d="M32 47Q35 37 30 29M32 38Q37 33 41 31" /><path class="crown" d="M22 24h0M31 18h0M40 25h0M30 27h0" />
+      </svg>
+    </button>
+    <ol class="menu" id="guide-list">{stops.map((s) => <li><a href={`#${s.id}`} data-stop={s.id}>{s.label}</a></li>)}</ol>
+  </nav>
+</div>
 
 <script>
+  document.querySelector<HTMLElement>('[data-corner]')!.hidden = false; // nothing in it works without JS
   const guide = document.querySelector<HTMLElement>('[data-guide]')!;
   const button = guide.querySelector('button')!;
   const links = [...guide.querySelectorAll<HTMLElement>('[data-stop]')];
@@ -26,19 +27,33 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
     guide.classList.toggle('open', open);
     button.setAttribute('aria-expanded', String(open));
   };
-  button.addEventListener('click', () => toggle(!guide.classList.contains('open')));
+
+  let mouse = false; // the pointer is on it, so the list is open already and a click must not close it
+  let leaving = 0;
+  guide.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(leaving);
+    mouse = true;
+    toggle(true);
+  });
+  guide.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    mouse = false;
+    leaving = window.setTimeout(() => toggle(false), 200); // a hand can slip
+  });
+  button.addEventListener('click', (e) => toggle((mouse && e.detail > 0) || !guide.classList.contains('open')));
   document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-guide] button')) toggle(false); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !guide.classList.contains('open')) return;
     toggle(false);
-    button.focus();
+    if (guide.contains(document.activeElement)) button.focus();
   });
+
   const last = links.at(-1)!.dataset.stop!;
   let reached = '';
   let ended = false; // the last section can be too short to reach the line, so all of it on screen counts too
   const mark = () => {
     const now = ended ? last : reached;
-    guide.classList.toggle('shown', now !== links[0].dataset.stop);
     links.forEach((a) => (a.dataset.stop === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   };
   const line = new IntersectionObserver((all) => {
@@ -53,15 +68,21 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
 </script>
 
 <style>
-  .guide { position: fixed; z-index: 5; right: 12px; bottom: 14px; padding: 4px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 1px var(--edge); font-family: var(--sans); transition: opacity .3s, visibility .3s; }
-  .guide:not(.shown, :has(:global([data-playing]))) { opacity: 0; visibility: hidden; }
-  .guide > button { display: block; width: 40px; padding: 0; border-radius: 50%; } svg { display: block; width: 40px; }
+  .corner { position: fixed; z-index: 5; right: 12px; bottom: 14px; display: flex; gap: 8px; font-family: var(--sans); } .corner[hidden] { display: none; }
+  .guide { position: relative; }
+  .guide > button { display: block; width: 48px; padding: 4px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 1px var(--edge); } svg { display: block; width: 40px; }
   .sky { fill: var(--badge); } .hill { fill: var(--grass); } .trunk { fill: none; stroke: var(--bark-lit); stroke-width: 4; stroke-linecap: round; } .crown { stroke: var(--b2); stroke-width: 13; stroke-linecap: round; }
-  .menu { position: absolute; right: 0; bottom: 58px; padding: 8px; border-radius: 14px; background: var(--night); box-shadow: 0 0 0 1px var(--edge); } .guide:not(.open) .menu { display: none; }
-  ol { list-style: none; margin: 0; padding: 0; }
+  .menu { position: absolute; right: 0; bottom: 58px; list-style: none; margin: 0; padding: 8px; border-radius: 14px; background: var(--night); box-shadow: 0 0 0 1px var(--edge); transform-origin: calc(100% - 24px) 100%; }
+  .menu::after { content: ''; position: absolute; top: 100%; right: 0; width: 100%; height: 10px; } /* the way from the button to the list */
+  .guide:not(.open) .menu { visibility: hidden; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* it grows out of the button, and goes back a little faster */
+    .menu { transition: opacity .22s, transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+    .guide:not(.open) .menu { transform: translateY(10px) scale(.92); transition: opacity .15s, transform .18s ease-in, visibility 0s .18s; }
+  }
   a { display: grid; grid-template-columns: 8px auto; place-items: center start; gap: 12px; height: 44px; padding: 0 18px 0 10px; border-radius: 8px; text-decoration: none; color: #fffaf5; font-size: 17px; line-height: 1.3; white-space: nowrap; }
   a::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fffaf590; transition: background .2s, transform .2s; }
   a:hover::before { background: #fff; } a[aria-current]::before { background: var(--b4); transform: scale(1.5); }
-  @media (max-height: 480px) { .menu { width: min(400px, 100dvw - 28px); } ol { columns: 2; column-gap: 0; } }
-  @media print { .guide { display: none; } }
+  @media (max-height: 480px) { .menu { width: min(400px, 100dvw - 28px); columns: 2; column-gap: 0; } }
+  @media print { .corner { display: none; } }
 </style>

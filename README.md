@@ -46,7 +46,7 @@ src/
   components/
     letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
                         ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
-                        Guide (the floating section control), Sound (its switch), Ctas (every call to action)
+                        Guide (the corner: sections and sound), Sound (the switch), Ctas (every call to action)
     under/              the street page
   pages/                index, resume, 404, llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
