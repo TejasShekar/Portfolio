@@ -87,6 +87,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   ends, `dvh` grows, and everything below jumps down (this shipped once). Use `svh` there. `dvh` is for the dialog and the 404 page, `lvh` for
   the scenery, `dvw` for widths. For the same reason, no `max-height` media query that changes the layout of an upright phone.
 - **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
+- **The icon is one drawing in three files:** `favicon.svg` (follows the system theme), `favicon.ico` and `apple-touch-icon.png`
+  (day colours, made from the SVG). Change them together, and look at 16px.
 - **Everything is in the HTML from the start.** Parts below the first screen are only hidden by a script (`.later`)
   until the reader reaches them. Do not load them later or use `content-visibility`: both change the page height.
 - **Page transitions live in `Shell.astro`**, under the type `page`, so they never touch the in-page one
