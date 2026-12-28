@@ -1,9 +1,9 @@
 ---
-// Turns the sound of the place on and off. It is off until someone asks for it, and the choice lasts for this visit.
-// The sound itself is only loaded then.
+// The switch for the sound of the place. It is on by default, but no browser lets a page make a sound before the
+// visitor taps, clicks or presses a key, so it starts then. Once turned off, it stays off on the next visits too.
 ---
 
-<button type="button" class="sound" role="switch" aria-checked="false" aria-label="Ambient sound" data-sound hidden>
+<button type="button" class="sound" role="switch" aria-checked="true" aria-label="Ambient sound" data-sound hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M4 9.500H7.500L12 5.500V18.500L7.500 14.500H4Z" /><path class="waves" d="M15 9.200Q17 12 15 14.800M17.600 6.800Q21.200 12 17.600 17.200" /><path class="cross" d="M15.500 9.800L20 14.200M20 9.800L15.500 14.200" /></svg>
   <span>Sound</span>
 </button>
@@ -13,40 +13,55 @@
 
   const button = document.querySelector<HTMLButtonElement>('[data-sound]')!;
   let ctx: AudioContext | undefined;
-  let play: ((dark: boolean | undefined) => void) | undefined;
-  let on = false;
+  let player: Promise<(dark: boolean | undefined) => void> | undefined;
+  let on = true;
+  let heard: string | null = null; // earlier in this visit
+  try {
+    on = localStorage.getItem('sound') !== 'off';
+    heard = sessionStorage.getItem('heard');
+  } catch {}
 
   const update = async () => {
     button.setAttribute('aria-checked', String(on));
     if (!on && !ctx) return;
     // before any await: Safari only lets sound start inside the tap itself
-    ctx ??= new AudioContext();
+    if (!ctx) {
+      ctx = new AudioContext();
+      ctx.addEventListener('statechange', () => {
+        if (ctx!.state !== 'running') return;
+        button.dataset.playing = ''; // the guide comes out, so the switch can be found
+        starts.forEach((type) => removeEventListener(type, start));
+        try { sessionStorage.setItem('heard', 'yes'); } catch {}
+      });
+    }
     if (on) ctx.resume();
-    play ??= (await import('../../lib/ambience')).ambience(ctx);
+    // the promise is kept, not its result: a press and its release both come here before the file is loaded
+    player ??= import('../../lib/ambience').then((m) => m.ambience(ctx!));
+    const play = await player;
     play(on ? isDark() : undefined);
   };
-  const remember = () => { try { sessionStorage.setItem('sound', on ? 'on' : ''); } catch {} };
+
+  const starts = ['pointerdown', 'pointerup', 'keydown'];
+  const start = (e: Event) => {
+    // a finger that scrolls is not a tap, and the switch speaks for itself
+    if (!on || button.contains(e.target as Node) || navigator.userActivation?.isActive === false) return;
+    update();
+  };
+  starts.forEach((type) => addEventListener(type, start));
 
   button.hidden = false;
+  button.setAttribute('aria-checked', String(on));
   button.addEventListener('click', () => {
     on = !on;
-    remember();
+    try { on ? localStorage.removeItem('sound') : localStorage.setItem('sound', 'off'); } catch {}
     update();
   });
-  onTheme(() => { if (on) update(); });
+  onTheme(() => { if (on && ctx) update(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx?.suspend();
     else if (on) ctx?.resume();
   });
-
-  // Back from the résumé with the sound on. Browsers may hold it until the first touch.
-  let before: string | null = null;
-  try { before = sessionStorage.getItem('sound'); } catch {}
-  if (before === 'on') {
-    on = true;
-    update();
-    for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (on) ctx?.resume(); }, { once: true });
-  }
+  if (on && heard) update(); // back from another page: most browsers let it go on at once
 </script>
 
 <style>

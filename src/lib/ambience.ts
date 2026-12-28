@@ -1,5 +1,5 @@
 // The sound of the place, made by the browser: no audio files. By day small birds and a koel,
-// the bird of a Bangalore morning, with a light breeze now and then. By night a lower wind, crickets, and an owl far away.
+// the bird of a Bangalore morning, with a light breeze now and then. By night crickets, a lower breeze, and an owl far away.
 // Each is computed once into a loop of 48 seconds. Plain numbers, not hundreds of audio nodes: those took seconds to render.
 export const RATE = 22050;
 export const LONG = 48; // seconds in the loop
@@ -35,28 +35,30 @@ function sing(out: Sound, { at, long, from, to, loud, side }: Call, echoes: { la
   }
 }
 
-/** Air between two pitches, as loud as `level` says at each moment (in seconds). */
-function air(out: Sound, at: number, long: number, low: number, high: number, level: (second: number) => number) {
-  const [a, b] = [low, high].map((pitch) => 1 - Math.exp((-2 * Math.PI * pitch) / RATE));
+/**
+ * One soft whoosh of air that passes by. Its pitch glides up and back down, and it moves from one side to the other.
+ * What turns it into the sea: wide noise, a low rumble, or a swell of five seconds and more.
+ */
+export function whoosh(out: Sound, { at, long, low, high, loud }: { at: number; long: number; low: number; high: number; loud: number }) {
   const start = Math.round(at * RATE);
-  const end = Math.min(Math.round((at + long) * RATE), out[0].length);
-  let [soft, softer, deep] = [0, 0, 0];
-  for (let i = start; i < end; i++) {
-    soft += b * (Math.random() * 2 - 1 - soft);
-    softer += b * (soft - softer);
-    deep += a * (softer - deep);
-    const now = (softer - deep) * level((i - start) / RATE);
-    out[0][i] += now;
-    out[1][i] += now;
-  }
-}
-
-/** One light breeze. It comes once, never at a steady pace, with silence around it: steady air in leaves sounds like the sea. */
-function breeze(out: Sound, at: number, long: number) {
-  const peak = any(0.25, 0.45);
-  air(out, at, long, 250, 1500, (s) => {
-    const part = s / long;
-    return 0.022 * (part < peak ? (part / peak) ** 2 : ((1 - part) / (1 - peak)) ** 1.5);
+  const length = Math.min(Math.round(long * RATE), out[0].length - start);
+  const way = Math.random() < 0.5 ? -1 : 1;
+  out.forEach((ear, e) => { // each ear hears its own noise: that makes it wide and airy
+    const held = [0, 0, 0, 0];
+    for (let i = 0; i < length; i++) {
+      const part = i / length;
+      const swell = Math.sin(Math.PI * part ** 0.85) ** 2; // no corners: it comes from nothing and goes back to nothing
+      const g = Math.tan((Math.PI * low * (high / low) ** swell) / RATE);
+      let v = Math.random() * 2 - 1;
+      for (const n of [0, 2]) { // the same band twice: nothing is left of the rumble below it and the hiss above it
+        const band = (g * (v - held[n + 1]) + held[n]) / (1 + g * (g + 1));
+        const under = held[n + 1] + g * band;
+        held[n] = 2 * band - held[n];
+        held[n + 1] = 2 * under - held[n + 1];
+        v = band;
+      }
+      ear[start + i] += v * swell * loud * ears(way * (part * 1.2 - 0.6))[e];
+    }
   });
 }
 
@@ -96,12 +98,11 @@ function day(out: Sound) {
   }
   for (let i = 0; i < 5; i++) bird({ at: 15.8 + i * 0.95, long: 0.52, from: 880 + i * 45, to: 1380 + i * 75, loud: 0.01 + i * 0.0035, side: 0.5 }); // the koel climbs
 
-  breeze(out, any(6, 10), any(4.5, 6));
-  breeze(out, any(29, 36), any(4.5, 6));
+  for (const at of [any(7, 10), any(31, 36)]) whoosh(out, { at, long: any(2.6, 3.2), low: 450, high: any(1300, 1600), loud: 0.05 });
 }
 
 function night(out: Sound) {
-  air(out, 0, LONG + JOIN, 20, 240, (s) => 0.11 * (1 + 0.6 * Math.sin((2 * Math.PI * s) / 13)));
+  for (const at of [any(11, 14), any(27, 31)]) whoosh(out, { at, long: any(2.8, 3.4), low: 350, high: any(900, 1100), loud: 0.05 });
   for (const [pitch, every, loud, side] of [[4350, 0.62, 0.016, -0.6], [4720, 0.81, 0.011, 0.7], [3980, 1.13, 0.009, 0.1]]) {
     for (let at = every / 2; at < LONG + JOIN; at += every) {
       for (let i = 0; i < 3; i++) sing(out, { at: at + i * 0.034, long: 0.026, from: pitch, to: pitch * 0.99, loud, side });

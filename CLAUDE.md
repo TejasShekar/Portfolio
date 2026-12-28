@@ -76,7 +76,9 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 - **Links to act on have no box behind them.** They are bold words in the accent colour, no underline, and turn to ink on hover: no glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
 - **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
   choice. Add a variable to both themes instead (a test compares them).
-- **Sound is off until asked for**, lasts for one visit, and is generated in `ambience.ts`: no audio files.
+- **Sound is on by default** and starts at the first tap, click or key, because browsers forbid it earlier. Turning it off is remembered.
+  Whenever it plays, its switch must be reachable. It is generated in `ambience.ts`: no audio files. A breeze is one short band of air whose
+  pitch glides (`whoosh`): wide noise, a low rumble or a long swell sounds like the sea.
 - **Units.** Nothing in the flow of a page that scrolls may use `dvh`, not even the first screen: a phone hides its bar when the first scroll
   ends, `dvh` grows, and everything below jumps down (this shipped once). Use `svh` there. `dvh` is for the dialog and the 404 page, `lvh` for
   the scenery, `dvw` for widths. For the same reason, no `max-height` media query that changes the layout of an upright phone.

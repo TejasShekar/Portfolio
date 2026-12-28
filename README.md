@@ -40,7 +40,7 @@ src/
     notes.ts            the placeholder guard for recommendations
     themes.ts           the colours of both themes
     theme.ts            switching between them by hand
-    ambience.ts         the ambient sound, generated in the browser; loaded only when someone turns it on
+    ambience.ts         the ambient sound, generated in the browser; loaded at the first tap
     rooms.ts, pager.ts, tabebuia.ts   only for the street page
     modal.ts            opens a dialog and holds the page behind it still
   components/

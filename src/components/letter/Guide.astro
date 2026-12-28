@@ -1,5 +1,5 @@
 ---
-// Always in reach after the first screen: a small round picture of the tree, and one dot for each section.
+// Always in reach after the first screen, and as soon as there is sound: a small round picture of the tree, and one dot for each section.
 // On narrow screens the picture is a button that opens the list. The switch for the sound is at the end of it.
 import Sound from './Sound.astro';
 const { stops } = Astro.props as { stops: { id: string; label: string }[] };
@@ -56,7 +56,7 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
 
 <style>
   .guide { position: fixed; z-index: 5; right: 12px; top: 50%; transform: translateY(-50%); width: 48px; padding: 4px 4px 8px; border-radius: 26px; background: var(--night); box-shadow: 0 0 0 1px var(--edge); font-family: var(--sans); transition: opacity .3s, visibility .3s; }
-  .guide:not(.shown) { opacity: 0; visibility: hidden; }
+  .guide:not(.shown, :has(:global([data-playing]))) { opacity: 0; visibility: hidden; }
   .guide > button { display: block; width: 40px; padding: 0; border-radius: 50%; } svg { display: block; width: 40px; }
   .sky { fill: var(--badge); } .hill { fill: var(--grass); } .trunk { fill: none; stroke: var(--bark-lit); stroke-width: 4; stroke-linecap: round; } .crown { stroke: var(--b2); stroke-width: 13; stroke-linecap: round; }
   ol { list-style: none; margin: 4px 0 0; padding: 0; }
