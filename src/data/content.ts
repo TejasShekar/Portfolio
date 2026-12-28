@@ -52,7 +52,8 @@ export const projects: Project[] = [
       I architected a heterogeneous micro-frontend platform on Module Federation that let both
       coexist: legacy Create React App hosts and Next.js SSR remotes sharing a runtime without
       version lock-step. Autopay and Checkout were then extracted into standalone deployable
-      systems, so the highest-traffic flows stopped riding on someone else's release train.`,
+      systems, so the highest-traffic flows stopped riding on someone else's release train. I also
+      brought the Next.js login app into Teamsure, with federation working across Vite and Next.js.`,
     org: "Onsurity",
     domain: "Insurtech / Platform",
     period: "2024 – 2026",
@@ -70,14 +71,15 @@ export const projects: Project[] = [
     subtitle: "The admin dashboard, rebuilt around clear modules",
     kicker: "Performance",
     summary:
-      "Modular rewrite that cut page load from ~7s to ~2s and build time from ~8 minutes to under 2.",
+      "I started and led this rewrite in my first months there. Page load went from about 7s to 2s, and build time from about 8 minutes to under 2.",
     detail: `The dashboard had accumulated the usual entropy: everything imported everything,
       so both the bundle and the build got slower every sprint. Rebuilding it around clear module
       boundaries fixed both ends at once: users got a page that loads in about two seconds, and
-      engineers got a build that finishes before they context-switch away from it.`,
+      engineers got a build that finishes before they context-switch away from it. It also needs fewer
+      resources to deploy.`,
     org: "Onsurity",
     domain: "Insurtech / Internal tools",
-    period: "2025",
+    period: "2024",
     stack: ["React", "TypeScript", "Vite", "Code splitting"],
     locked: true,
     metrics: [
@@ -199,44 +201,149 @@ export const projects: Project[] = [
     metrics: [{ label: "scope", value: "whole FE estate" }],
   },
   {
-    id: "bff-ts",
+    id: "claims",
     index: "08",
-    title: "Types that come from the source",
-    subtitle: "A large Next.js BFF, from JavaScript to TypeScript",
-    kicker: "Migration",
+    title: "Everything for a claim in one place",
+    subtitle: "Notifications, tickets and audit trails in ClaimX",
+    kicker: "Product engineering",
     summary:
-      "Migrated a large Next.js backend-for-frontend codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types.",
-    detail: `The BFF was large, untyped JavaScript on the critical path of the frontend. The
-      migration to TypeScript was driven by custom AI workflows built around schema-derived
-      types, with the shapes taken from the APIs themselves rather than hand-written declarations
-      repeated codebase-wide.`,
-    org: "Hyperface",
-    domain: "Backend-for-frontend",
-    period: "2026",
-    stack: ["TypeScript", "Next.js", "JavaScript", "AI workflows"],
+      "I built the notification and ticket system for the claims team, added audit trails, and made all documents of a claim download as one ZIP file.",
+    detail: `ClaimX is where the claims team works all day. Notifications and tickets keep a claim moving
+      and cut mistakes. Audit trails show what was done, so the team can follow the right steps.
+      Documents used to be downloaded one by one, and now they come together. I also fixed duplicated
+      tabs, which always opened the same claim, so people can now work on several claims at once.`,
+    org: "Onsurity",
+    domain: "Insurtech / Claims",
+    period: "2024 – 2025",
+    stack: ["React", "TypeScript"],
     locked: true,
     metrics: [
-      { label: "language", value: "JavaScript → TypeScript" },
-      { label: "approach", value: "schema-derived types" },
+      { label: "claim documents", value: "one ZIP" },
     ],
   },
   {
-    id: "ai-audits",
+    id: "admin-tools",
     index: "09",
-    title: "Five reviews, on repeat",
-    subtitle: "AI workflows that audit code the same way every time",
+    title: "Less manual work, team by team",
+    subtitle: "Admin tools for finance, account managers and communications",
+    kicker: "Product engineering",
+    summary:
+      "Payment mapping for finance, VIP tagging for account managers, and one place to manage app announcements and messages to employers.",
+    detail: `Each of these replaced a slow or manual process. Finance now maps payments in one place, with
+      fewer errors and clear tracking. Account managers mark VIP members, who then get priority on
+      their claims. Announcements in the mobile app go out faster. And an event log shows everything
+      the communication service has sent out.`,
+    org: "Onsurity",
+    domain: "Insurtech / Internal tools",
+    period: "2024 – 2025",
+    stack: ["React", "TypeScript"],
+    locked: true,
+    metrics: [
+      { label: "teams helped", value: "finance, accounts, communications" },
+    ],
+  },
+  {
+    id: "bff-ts",
+    index: "10",
+    title: "1,000+ files, ten days early",
+    subtitle: "JavaScript to TypeScript, with no change in behaviour",
+    kicker: "Migration",
+    summary:
+      "I led the migration of a large Next.js dashboard and its backend-for-frontend to TypeScript. A script checked every batch, to prove that the running code stayed the same.",
+    detail: `Three quarters of the code was untyped, and few tests covered it. So I kept the migration to
+      types only and planned it in 14 waves, ordered by dependencies. I wrote the plan, the tooling and
+      half of the pull requests, and my teammates did the other half. We worked with AI
+      agents, under rules written for them. On the way we found and logged about 250 bugs that were already there.`,
+    org: "Hyperface",
+    domain: "Fintech / Platform",
+    period: "2026",
+    stack: ["TypeScript", "Next.js", "React", "AI agents"],
+    locked: true,
+    metrics: [
+      { label: "files converted", value: "1,016" },
+      { label: "deadline", value: "10 days early" },
+      { label: "existing bugs logged", value: "about 250" },
+    ],
+  },
+  {
+    id: "agents",
+    index: "11",
+    title: "One rulebook for every AI agent",
+    subtitle: "Repo rules, backed by checks in CI",
     kicker: "AI workflows",
     summary:
-      "Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
-    detail: `The audits covered five areas (security, coding practices, performance, UI/UX
-      consistency and Web Vitals), turning checks that are easy to skip under deadline pressure
-      into a repeatable workflow.`,
+      "I made the codebase ready for AI coding agents, so any developer's agent writes code that is consistent and easy to review.",
+    detail: `The rules live in the repo, in AGENTS.md and REVIEW.md, and cover how to write code and how deep
+      to review it: a feature gets a deep review, a fix gets a focused one. Rules on paper are easy to
+      skip, so CI enforces what it can: no new JavaScript files, and lint and format checks on changed files.`,
     org: "Hyperface",
     domain: "Engineering quality",
     period: "2026",
-    stack: ["AI workflows", "Web Vitals", "Performance", "Security"],
+    stack: ["AI agents", "GitHub Actions", "ESLint"],
     locked: true,
-    metrics: [{ label: "areas audited", value: "5" }],
+    metrics: [
+      { label: "enforced by", value: "CI" },
+    ],
+  },
+  {
+    id: "security",
+    index: "12",
+    title: "Security fixes for every live version",
+    subtitle: "Updates carried back to each release line that customers run",
+    kicker: "Security",
+    summary:
+      "I updated the framework and its dependencies on the main branch and on every live release line. Open security alerts fell by more than 60%.",
+    detail: `Different customers run different versions, and some accept only versions they have approved. So
+      upgrading everyone was not an option. I carried the fixes back to each version separately, and
+      adapted them where the older code was different.`,
+    org: "Hyperface",
+    domain: "Fintech / Security",
+    period: "2026",
+    stack: ["Next.js", "Dependabot", "Release branches"],
+    locked: true,
+    metrics: [
+      { label: "open alerts", value: "down by over 60%" },
+    ],
+  },
+  {
+    id: "errors",
+    index: "13",
+    title: "The alarm that had gone quiet",
+    subtitle: "Browser error tracking, repaired after a framework upgrade",
+    kicker: "Reliability",
+    summary:
+      "Browser errors had stopped reaching our error tracker. I found out why, fixed it, and tested it from end to end.",
+    detail: `Nothing looked broken, and that was the problem. After an upgrade, the new bundler no longer
+      loaded the tracker's browser setup. I moved the setup to the place where the framework now expects
+      it. My lesson: after every big upgrade, check the monitoring too.`,
+    org: "Hyperface",
+    domain: "Reliability",
+    period: "2026",
+    stack: ["Sentry", "Next.js"],
+    locked: true,
+    metrics: [
+      { label: "tested", value: "end to end" },
+    ],
+  },
+  {
+    id: "process",
+    index: "14",
+    title: "Numbers before opinions",
+    subtitle: "What really slows down code review, and lets bugs through",
+    kicker: "Engineering process",
+    summary:
+      "I measured where review time goes and why bugs escape. Most of the wait was idle time, and large pull requests let through far more bugs than small ones.",
+    detail: `The question was how to deliver faster. I answered it with data from the repo's own history, and
+      then proposed moving to agent-led review in stages, with a trial period first. I also sorted a
+      backlog of more than 500 open issues by priority and area, so the team could start with what matters.`,
+    org: "Hyperface",
+    domain: "Engineering process",
+    period: "2026",
+    stack: ["GitHub", "Data analysis"],
+    locked: true,
+    metrics: [
+      { label: "issues sorted", value: "500+" },
+    ],
   },
 ];
 
@@ -253,7 +360,7 @@ export const experience: Role[] = [
     company: "Hyperface",
     title: "SDE-2",
     period: "Sep 2026 – Dec 2026",
-    note: "Migrated a large Next.js BFF codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types. Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
+    note: "Led the TypeScript migration of a 1,000+ file Next.js codebase, finished ten days early with no change in behaviour. Set up the repo rules and CI checks for AI coding agents, carried security updates to every live release line, and used data to improve code review.",
   },
   {
     company: "Onsurity",
@@ -287,35 +394,33 @@ export const resume: { summary: string; points: Record<string, string[]> } = {
     "Software engineer with four years of experience in insurtech, fintech and freelance work. I started in the frontend with React and Next.js, and grew into platform architecture, infrastructure and delivery pipelines, large migrations, production ownership and AI-assisted engineering workflows.",
   points: {
     Hyperface: [
-      "Migrated a large Next.js BFF codebase from JavaScript to TypeScript, using custom AI workflows and schema-derived types.",
-      "Built AI audit workflows for security, coding practices, performance, UI/UX consistency and Web Vitals.",
+      "Led the migration of a 1,000+ file Next.js and React codebase from JavaScript to TypeScript. Finished 10 days early with no change in runtime behaviour, proven by an automated check on every batch.",
+      "Made the codebase ready for AI coding agents: repo-wide rules (AGENTS.md, REVIEW.md), backed by CI checks.",
+      "Shipped framework and dependency security updates to main and every live release line, cutting open alerts by over 60%.",
+      "Found and fixed a silent failure in browser error tracking (Sentry) after a framework upgrade.",
+      "Analysed review time and escaped bugs from repo data, and proposed a staged move to agent-led code review. Triaged 500+ open issues by priority and area.",
     ],
     Onsurity: [
-      "Owned the frontend of Teamsure, ClaimX, Checkout and Claim Forms: architecture, delivery and production support.",
+      "Built self-service campaign tooling for non-technical teams. It saved 4–5 days per campaign, and those campaigns brought in over ₹10 lakh.",
       "Architected a micro-frontend platform on Module Federation that runs legacy CRA and Next.js SSR apps together. Extracted Autopay and Checkout into systems that deploy on their own.",
       "Led the move of all frontend apps from AWS Amplify and CloudFront to on-premise bare-metal servers, with Docker images and new GitHub Actions pipelines.",
-      "Rearchitected the admin dashboard: page load went from about 7s to 2s, and build time from about 8 minutes to under 2.",
-      "Moved the assets of eight codebases from Cloudinary to S3 with automated auditing and validation. All eight succeeded on the first run, and the same tooling cut a rebrand from one week to one day.",
-      "Built self-service campaign tooling for non-technical teams. It saved 4–5 days per campaign, and those campaigns brought in over ₹10 lakh.",
+      "Initiated and led the rearchitecture of the admin dashboard: page load from about 7s to 2s, build time from about 8 minutes to under 2.",
+      "Moved the assets of eight codebases from Cloudinary to S3 with automated auditing. All succeeded on the first run, and the same tooling cut a rebrand from one week to one day.",
+      "Primary owner of the frontend in production (Teamsure, ClaimX, Checkout, Claim Forms): incident triage and root-cause analysis across frontend and backend, with AWS RUM, Microsoft Clarity and session replay.",
+      "Built claims tooling in ClaimX: notifications and tickets, audit trails, and bulk document download.",
+      "Built admin tools that replaced manual work: payment mapping for finance, VIP tagging, app announcements and employer communications.",
       "Migrated eight repositories from npm to pnpm with no freeze window.",
-      "Primary frontend owner in production: incident triage, root-cause analysis and debugging across frontend and backend, with AWS RUM, Microsoft Clarity and session replay.",
-      "Contributed to the development of the design system and UI library used across frontend applications.",
-      "Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition.",
-      "Mentored and onboarded a contract engineer.",
+      "Worked with backend engineers on REST API design, observability and endpoint decomposition.",
+      "Contributed to the development of the shared design system and UI library. Mentored and onboarded a contract engineer.",
     ],
     Independent: ["Built informational sites for local businesses rebuilding after the COVID lockdowns, most of them pro bono."],
     Happay: [
       "Developed two key features: linking trips with expense reports, and a config-based chauffeur service for flights.",
-      "Replaced static cards with swipeable drawers in the mobile UI.",
-      "Added validation and auto-scroll to the search fields, which cut the API calls made only for backend validation.",
-      "Independently rebuilt the email templates to be responsive across devices and browsers.",
-      "Improved and extended common components in Happay Widgets, the in-house UI library.",
-      "Contributed to upgrading the codebase to a newer version of React.",
+      "Rebuilt the email templates on my own to be responsive across devices and browsers.",
+      "Added swipeable drawers to the mobile UI, and search validation that cut unneeded API calls.",
+      "Extended the in-house UI library (Happay Widgets), and contributed to a React version upgrade.",
     ],
-    Freelance: [
-      "Designed and built responsive informational websites for local businesses, with React and its ecosystem.",
-      "Helped them get online and grow, and kept long-term client relationships.",
-    ],
+    Freelance: ["Designed and built responsive websites for local businesses with React, and kept long-term clients."],
   },
 };
 
@@ -351,7 +456,7 @@ export const letter = {
   // [text, project id] is a phrase that links to that project's card
   body: [
     ["I'm a software engineer in Bangalore. I started in the frontend, and in four years the problems have taken me further: into architecture, servers, delivery pipelines and AI workflows."],
-    ["I gave other teams the tools to launch their own campaigns, and those campaigns ", ["earned over ₹10 lakh", "campaigns"], ". I made ", ["two eras of React run as one platform", "mfe"], ". I led ", ["every frontend app off AWS Amplify", "infra"], " and onto our own servers. And I used AI workflows to ", ["move a large codebase to TypeScript", "bff-ts"], "."],
+    ["I gave other teams the tools to launch their own campaigns, and those campaigns ", ["earned over ₹10 lakh", "campaigns"], ". I made ", ["two eras of React run as one platform", "mfe"], ". I led ", ["every frontend app off AWS Amplify", "infra"], " and onto our own servers. And I led a team that ", ["moved 1,000+ files to TypeScript", "bff-ts"], ", ten days early."],
     ["It started with a small website and a client who smiled when they saw it. The rest of this letter is what came after."],
   ] as (string | [text: string, project: string])[][],
   close: "Close",
@@ -395,13 +500,13 @@ export const letter = {
         "My best career choice so far. A great place with lovely people. Nearly twenty of us had lunch together, across two or three tables.",
         "I built some of the best things in my career here, and got to explore backend and devops too.",
       ],
-      cards: ["admin", "mfe", "assets", "infra", "campaigns", "prod", "pnpm"].map(projectCard),
+      cards: ["campaigns", "mfe", "infra", "admin", "assets", "claims", "admin-tools", "prod", "pnpm"].map(projectCard),
       after: "Then things changed, and people started to leave. Our lunch group went from nearly twenty to just me. We're all still in touch, and when the next opportunity came, Onsurity and I parted on good terms.",
     },
     {
       id: "hyperface", company: "Hyperface",
-      story: ["Hyperface was a short stay at a fast pace. This is what I built there."],
-      cards: ["bff-ts", "ai-audits"].map(projectCard),
+      story: ["Hyperface was a short stay at a fast pace. I worked on the foundation: the code, the checks and the process that everyone else builds on."],
+      cards: ["bff-ts", "agents", "security", "errors", "process"].map(projectCard),
       after: undefined,
     },
   ],
