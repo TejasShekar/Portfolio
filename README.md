@@ -1,6 +1,6 @@
 # Portfolio — Tejas B Chandrashekar
 
-Personal portfolio. One long letter, written under a big blossom tree. The sky changes while you
+Personal portfolio. One long letter, written under a big tree in autumn. The sky changes while you
 scroll. Light and dark follow the system: morning, or the same tree by moonlight.
 
 | Route | What it is |
@@ -34,12 +34,13 @@ src/
   data/
     content.ts          all copy, projects, experience — the only file to edit for content
   lib/
-    tree.ts             build-time drawing of the tree, the grass and the fallen petals
+    tree.ts             build-time drawing of the tree, the grass, the fallen leaves and the wood rings
     notes.ts            the placeholder guard for recommendations
     modal.ts            opens a dialog and holds the page behind it still
   components/
     letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
-                        ground), Hello, Job, Notes, Sheet (the dialog cards grow into), Signature
+                        ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
+                        Guide (the floating section control)
   pages/                index, resume, 404, llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
 ```
@@ -47,7 +48,7 @@ src/
 ### Content
 
 Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
-update copy or contact details. A new project also needs a `title` (the result), a `subtitle` (what was done) and a place in
+update copy or contact details. A new project also needs a `title` (the result), a `subtitle` (what was done and what it changed) and a place in
 `letter.jobs`, under its company. Tests fail until that is done.
 The résumé bullets are separate, in `resume`: a new job needs an entry there too.
 

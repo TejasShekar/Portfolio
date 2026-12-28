@@ -1,5 +1,5 @@
 ---
-// One dialog for the whole page. A `[data-paper]` (a recommendation, or a piece of work) grows into it,
+// One dialog for the whole page. A recommendation (`[data-paper]`) grows into it when someone wants all of it,
 // so reading more never changes the height of the page: the sky follows the scroll position, and a taller
 // page would move the sun. The dialog shows the parts marked `data-full`, in the order and the look they have
 // on the paper, so nothing changes place when it opens. `data-title` names it for screen readers.
@@ -47,9 +47,8 @@ import { letter } from '../../data/content';
       button.hidden = false;
       button.addEventListener('click', () => {
         sheet.setAttribute('aria-label', note.querySelector('[data-title]')!.textContent!);
-        sheet.dataset.kind = note.dataset.paper;
-        // the growing paper keeps its own colour
-        document.documentElement.style.setProperty('--growing', getComputedStyle(note).getPropertyValue(note.dataset.paper === 'note' ? '--note' : '--card'));
+        // the transition is drawn outside the page's theme, so it needs the paper colour handed over
+        document.documentElement.style.setProperty('--growing', getComputedStyle(note).getPropertyValue('--note'));
         sheet.querySelector('[data-body]')!.replaceChildren(...[...note.querySelectorAll('[data-full]')].map((part) => part.cloneNode(true)));
         opened = note;
         morph(note, sheet, () => {
@@ -75,14 +74,12 @@ import { letter } from '../../data/content';
 </script>
 
 <style>
-  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--card); color: var(--ink); }
-  .letter[data-kind='note'] { background: var(--note); }
-  .letter::backdrop { background: rgba(16, 10, 28, .6); }
+  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--note); color: var(--ink); }
+  .letter::backdrop { background: rgba(8, 12, 20, .62); }
   /* no height of its own, so the text starts where it starts on the card */
   .letter header { position: sticky; z-index: 1; top: 0; float: right; margin-left: 16px; font-family: var(--sans); }
   .letter header button { padding: 9px 16px 7px; font-weight: 600; background: var(--ink); color: var(--card); }
-  .letter:not([data-kind='note']) [data-body] { font-family: var(--sans); }
-  .letter [data-body] :global(p:not(.subtitle)) { margin-bottom: .8em; text-wrap: pretty; } .letter [data-body] :global(.text) { font-size: 1em; }
+  .letter [data-body] :global(p) { margin-bottom: .8em; text-wrap: pretty; }
 
   :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--growing); }
   /* fill the growing paper instead of stretching the words */

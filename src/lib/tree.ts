@@ -1,5 +1,5 @@
-// Build-time geometry for the blossom tree. The branches grow towards open space inside the crown
-// (space colonisation), as real ones do, and carry thousands of short brush strokes as blossom.
+// Build-time geometry for the big tree. The branches grow towards open space inside the crown
+// (space colonisation), as real ones do, and carry thousands of short brush strokes as leaves.
 // Seeded, so every build draws the same tree.
 
 function rng(seed: number) {
@@ -14,10 +14,10 @@ function rng(seed: number) {
 type Node = { x: number; y: number; up: number; kids: number[]; r: number };
 type Ellipse = [cx: number, cy: number, rx: number, ry: number, points: number];
 
-export type Tree = { bark: string; lit: string; /** strokes by tone, 0 = shade, 5 = full light; [fine, broad] */ blossom: [string, string][] };
+export type Tree = { bark: string; lit: string; /** strokes by tone, 0 = shade, 5 = full light; [fine, broad] */ leaves: [string, string][] };
 
 /** Box 1000×1000, trunk base at (700, 1000). The crown runs over the edges on purpose. */
-export function blossomTree(seed: number): Tree {
+export function bigTree(seed: number): Tree {
   const rand = rng(seed);
   const spread = () => (rand() + rand() + rand()) / 1.5 - 1; // soft bell, -1 to 1
 
@@ -69,10 +69,10 @@ export function blossomTree(seed: number): Tree {
     }
   }
 
-  // a branch is as thick as the twigs it feeds
+  // a branch is as thick as the twigs it feeds; a lower exponent gives a heavier trunk
   for (let i = nodes.length - 1; i >= 0; i--) {
     const n = nodes[i];
-    n.r = n.kids.length ? n.kids.reduce((sum, k) => sum + nodes[k].r ** 1.95, 0) ** (1 / 1.95) : 1.5;
+    n.r = n.kids.length ? n.kids.reduce((sum, k) => sum + nodes[k].r ** 1.78, 0) ** (1 / 1.78) : 1.5;
   }
   nodes.slice(0, 12).forEach((n, i) => (n.r *= 1 + (12 - i) ** 2 / 210)); // roots flare
 
@@ -120,7 +120,7 @@ export function blossomTree(seed: number): Tree {
   };
   shape(-1, 0);
 
-  // blossom sits on the thin wood, in loose balls that are light on top and dark below
+  // leaves sit on the thin wood, in loose balls that are light on top and dark below
   const strokes: { x: number; y: number; tone: number; broad: boolean }[] = [];
   nodes.forEach((n, i) => {
     if (i < 27 || n.r > 4 || (n.kids.length && rand() < 0.62)) return;
@@ -143,10 +143,10 @@ export function blossomTree(seed: number): Tree {
       return d;
     }).join('').replace(/ -/g, '-').replace(/^m/, 'M');
   };
-  return { bark, lit, blossom: Array.from({ length: 6 }, (_, t) => [paint(t, false), paint(t, true)]) };
+  return { bark, lit, leaves: Array.from({ length: 6 }, (_, t) => [paint(t, false), paint(t, true)]) };
 }
 
-/** Petals on the grass, thicker under the crown. Box 1000×60. */
+/** Leaves on the grass, thicker under the crown. Box 1000×60. */
 export function fallen(seed: number, count: number): string {
   const rand = rng(seed);
   return Array.from({ length: count }, () => {
@@ -163,6 +163,22 @@ export function grass(seed: number, width: number): string {
     const h = 9 + rand() ** 2 * 28;
     const lean = (rand() - 0.5) * 14;
     d += `M${x | 0} 41q${(lean * 0.2).toFixed(1)} ${(-h * 0.6).toFixed(1)} ${lean.toFixed(1)} ${(-h).toFixed(1)}q${(1.5 - lean * 0.5).toFixed(1)} ${(h * 0.4).toFixed(1)} ${(2.6 - lean).toFixed(1)} ${h.toFixed(1)}z`;
+  }
+  return d;
+}
+
+/** The rings of a cut log, a little uneven, as wood is. Box 200×200. */
+export function rings(seed: number): string {
+  const rand = rng(seed);
+  const [a, b] = [rand() * 6, rand() * 6];
+  let d = '';
+  for (let r = 5; r < 97; r += 3 + rand() * 6.5) {
+    const points = Array.from({ length: 48 }, (_, i) => {
+      const t = (i / 48) * Math.PI * 2;
+      const at = r * (1 + 0.05 * Math.sin(t * 2 + a) + 0.03 * Math.sin(t * 3 + b)) + (rand() - 0.5) * 0.8;
+      return `${(100 + Math.cos(t) * at).toFixed(1)} ${(100 + Math.sin(t) * at).toFixed(1)}`;
+    });
+    d += `M${points.join('L')}z`;
   }
   return d;
 }

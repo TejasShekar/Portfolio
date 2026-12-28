@@ -1,7 +1,9 @@
 ---
 // The home page: one long letter, written under a tree. Light and dark follow the system setting:
-// a morning in blossom, or the same tree by moonlight (`World.astro`).
+// a clear autumn day, or the same tree by moonlight (`World.astro`).
 import { letter, stack, education, profile } from '../../data/content';
+import { rings } from '../../lib/tree';
+import Guide from './Guide.astro';
 import World from './World.astro';
 import Hello from './Hello.astro';
 import Job from './Job.astro';
@@ -9,9 +11,16 @@ import Sheet from './Sheet.astro';
 import Signature from './Signature.astro';
 
 const { start, jobs, skills, end } = letter;
+const stops = [
+  { id: 'top', label: 'Start' }, { id: 'start', label: start.title },
+  ...jobs.map((j) => ({ id: j.id, label: j.company })),
+  { id: 'skills', label: skills.title }, { id: 'contact', label: letter.hello.talk },
+];
 ---
 
 <World>
+  {/* the end of a cut log: years, one ring after another. The work cards use it. */}
+  <svg class="defs" aria-hidden="true"><symbol id="rings" viewBox="0 0 200 200"><path d={rings(4)} /></symbol></svg>
   <main data-page="letter">
     <Hello />
 
@@ -32,18 +41,49 @@ const { start, jobs, skills, end } = letter;
     <section class="part end" id="contact" aria-label="Contact">
       <h2>{end.title}</h2>
       <p>{end.text}</p>
-      <Signature id="sign" />
-      <p class="ways">
+      <p class="ways" data-ways>
         <a class="main" href={profile.linkedin}>Message me on LinkedIn</a>
-        <a href={profile.github}>GitHub</a>
+        <a class="hub" href={profile.github}>GitHub</a>
         <a href="/resume">Résumé</a>
       </p>
+      <div class="sign"><Signature /></div>
     </section>
   </main>
+  <Guide stops={stops} />
   <Sheet />
 </World>
 
+<script>
+  // Below the first screen, each part appears when the reader gets to it. It is all in the page from the start,
+  // for search engines, "find in page" and the scroll position that drives the sky: it is only not visible yet.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reach = new IntersectionObserver((all) => all.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.remove('later');
+      reach.unobserve(target);
+    }), { rootMargin: '0px 0px -10%' });
+    document.querySelectorAll('.part > *, .job > *').forEach((part) => {
+      if (part.getBoundingClientRect().top < innerHeight) return; // already on screen, after a reload further down
+      part.classList.add('later');
+      reach.observe(part);
+    });
+  }
+
+  // "Say hello" goes to the end of the letter, and the two ways to write light up once when they are on screen.
+  document.querySelector('[data-talk]')!.addEventListener('click', () => {
+    const ways = document.querySelector('[data-ways]')!;
+    const there = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      there.disconnect();
+      ways.classList.add('glow');
+      ways.addEventListener('animationend', () => ways.classList.remove('glow'), { once: true });
+    }, { threshold: 1 });
+    there.observe(ways);
+  });
+</script>
+
 <style>
+  .defs { position: absolute; width: 0; height: 0; }
   main { position: relative; z-index: 1; }
   .part { max-width: calc(var(--col) + var(--pad)); padding: 15svh 0 5svh var(--pad); }
   h2 { font-size: clamp(34px, 3.7vw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
@@ -57,7 +97,16 @@ const { start, jobs, skills, end } = letter;
   main :global(.ways a) { padding: 12px 20px 10px; font-size: 1em; font-weight: 600; text-decoration: none; background: var(--card); transition: background .15s, color .15s; }
   main :global(.ways .main), main :global(.ways a:hover) { background: var(--ink); color: var(--card); } main :global(.ways .main:hover) { background: var(--accent); }
 
+  .glow :is(.main, .hub) { animation: lt-glow 2.4s .35s ease-in-out; }
+  @keyframes lt-glow { 40%, 55% { box-shadow: 0 0 0 4px var(--b4), 0 0 38px 10px var(--b2); } }
+  .sign { margin-top: 5svh; }
+
+  .part > *, main :global(.job > *) { transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1); }
+  main :global(.later) { opacity: 0; transform: translateY(28px); }
+  @media print { main :global(.later) { opacity: 1; transform: none; } }
+
   @media (max-width: 900px) {
+    .sign { margin-top: 1svh; } .sign :global(svg) { height: 84px; }
     .end { justify-content: flex-end; min-height: max(100svh, 700px); }
     .part { max-width: 44rem; padding-right: var(--pad); }
     dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }

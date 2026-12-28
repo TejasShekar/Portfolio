@@ -24,327 +24,98 @@ export const profile = {
 
 export type Project = {
   id: string;
-  index: string;
+  /** The company it was built for. */
+  org: string;
   /** The result, in a few words. */
   title: string;
-  /** What was done to get it. */
+  /** What was done and what it changed, in one or two short sentences. How it was done is for the interview. */
   subtitle: string;
-  kicker: string;
-  summary: string;
-  detail: string;
-  org: string;
-  domain: string;
-  period: string;
-  stack: string[];
-  locked: boolean;
-  metrics: { label: string; value: string }[];
 };
 
 export const projects: Project[] = [
   {
     id: "mfe",
-    index: "01",
-    title: "Two eras of React, one platform",
-    subtitle: "Micro-frontends across legacy CRA and Next.js SSR",
-    kicker: "Architecture",
-    summary:
-      "Legacy CRA apps and modern Next.js SSR apps, unified under Module Federation so teams could deploy independently without breaking shared runtime compatibility.",
-    detail: `The estate had drifted into two eras of React that could not ship independently.
-      I architected a heterogeneous micro-frontend platform on Module Federation that let both
-      coexist: legacy Create React App hosts and Next.js SSR remotes sharing a runtime without
-      version lock-step. Autopay and Checkout were then extracted into standalone deployable
-      systems, so the highest-traffic flows stopped riding on someone else's release train. I also
-      brought the Next.js login app into Teamsure, with federation working across Vite and Next.js.`,
     org: "Onsurity",
-    domain: "Insurtech / Platform",
-    period: "2024 – 2026",
-    stack: ["Module Federation", "Next.js", "CRA", "TypeScript"],
-    locked: true,
-    metrics: [
-      { label: "React generations unified", value: "2" },
-      { label: "systems extracted", value: "2" },
-    ],
+    title: "Two eras of React, one platform",
+    subtitle: "Old and new apps run together on micro-frontends, and each team can ship on its own.",
   },
   {
     id: "admin",
-    index: "02",
-    title: "Page loads from 7s to 2s",
-    subtitle: "The admin dashboard, rebuilt around clear modules",
-    kicker: "Performance",
-    summary:
-      "I started and led this rewrite in my first months there. Page load went from about 7s to 2s, and build time from about 8 minutes to under 2.",
-    detail: `It began with an audit. The dashboard had accumulated the usual entropy: everything imported everything,
-      so both the bundle and the build got slower every sprint. Rebuilding it around clear module
-      boundaries fixed both ends at once: users got a page that loads in about two seconds, and
-      engineers got a build that finishes before they context-switch away from it. It also needs fewer
-      resources to deploy, and its Web Vitals improved.`,
     org: "Onsurity",
-    domain: "Insurtech / Internal tools",
-    period: "2024",
-    stack: ["React", "TypeScript", "Vite", "Code splitting"],
-    locked: true,
-    metrics: [
-      { label: "load time", value: "7s → 2s" },
-      { label: "build time", value: "8m → <2m" },
-    ],
+    title: "Page loads from 7s to 2s",
+    subtitle: "An audit, then a rewrite of the admin dashboard. Builds also went from 8 minutes to under 2.",
   },
   {
     id: "campaigns",
-    index: "03",
-    title: "Over ₹10 lakh, no engineer needed",
-    subtitle: "Tools that let other teams launch campaigns themselves",
-    kicker: "Product engineering",
-    summary:
-      "Let non-technical teams publish health campaigns themselves, removing engineering from the critical path and turning a bottleneck into revenue.",
-    detail: `Every campaign used to require an engineer, which meant marketing moved at the speed
-      of the sprint board. I built operational tooling that let them compose and publish campaigns
-      directly, with the guardrails that made that safe. Turnaround dropped by four to five days
-      per campaign, and the campaigns it unblocked generated over ₹10 lakh in revenue.`,
     org: "Onsurity",
-    domain: "Insurtech / Growth",
-    period: "2025",
-    stack: ["React", "TypeScript", "Internal tooling"],
-    locked: true,
-    metrics: [
-      { label: "turnaround saved", value: "4–5 days" },
-      { label: "revenue unblocked", value: "₹10L+" },
-    ],
+    title: "Over ₹10 lakh, no engineer needed",
+    subtitle: "Tools that let other teams launch campaigns themselves, 4 to 5 days faster each time.",
   },
   {
     id: "assets",
-    index: "04",
-    title: "Eight codebases, first try",
-    subtitle: "Every asset moved from Cloudinary to S3",
-    kicker: "Migration",
-    summary:
-      "A coordinated asset-platform migration with automated auditing and validation. 100% first-run success across all eight.",
-    detail: `Asset migrations fail quietly: a missed reference doesn't break the build, it breaks
-      a page in production three weeks later. So the work was mostly the auditing: tooling that
-      enumerated every asset reference across eight codebases, validated the migrated targets, and
-      proved coverage before cutover. All eight landed first try. The same tooling later collapsed
-      a week-long rebranding effort into a single day.`,
     org: "Onsurity",
-    domain: "Insurtech / Platform",
-    period: "2025",
-    stack: ["AWS S3", "Node", "Automation", "Codemods"],
-    locked: true,
-    metrics: [
-      { label: "codebases", value: "8" },
-      { label: "first-run success", value: "100%" },
-      { label: "rebrand effort", value: "1 week → 1 day" },
-    ],
+    title: "Eight codebases, first try",
+    subtitle: "Every asset moved from Cloudinary to S3. The same tools later cut a rebrand from a week to a day.",
   },
   {
     id: "infra",
-    index: "05",
-    title: "Off Amplify, onto our own metal",
-    subtitle: "Every frontend app moved, with new CI/CD",
-    kicker: "Infrastructure",
-    summary:
-      "Led the migration of the entire frontend estate from AWS Amplify and CloudFront to on-premise bare-metal servers, containerised, with CI/CD rebuilt on GitHub Actions.",
-    detail: `Completed before I left. Every frontend application was containerised and moved off
-      managed AWS hosting onto self-hosted infrastructure, rebuilding the delivery path as well
-      as the runtime: Docker images per application, GitHub Actions pipelines for build and
-      deploy, and an evaluation of Jenkins for on-premise orchestration.`,
     org: "Onsurity",
-    domain: "Insurtech / Infrastructure",
-    period: "2026",
-    stack: ["Docker", "GitHub Actions", "Jenkins", "AWS"],
-    locked: true,
-    metrics: [
-      { label: "status", value: "completed" },
-      { label: "apps", value: "whole estate" },
-    ],
+    title: "Off Amplify, onto our own metal",
+    subtitle: "Every frontend app moved from AWS hosting to our own servers, with new pipelines to build and deploy.",
   },
   {
     id: "pnpm",
-    index: "06",
-    title: "Eight repos, zero freeze",
-    subtitle: "npm to pnpm, under a live pipeline",
-    kicker: "Tooling migration",
-    summary:
-      "Swapped the package manager under a live CI pipeline with no freeze window. It was pinned per project rather than globally, because a single global version would have punished the slowest consumer.",
-    detail: `The obvious move was one pnpm version for everyone. It was the wrong one: the React
-      Native repo and the dockerised CI runners had incompatible constraints, so a global pin
-      would have forced every project down to whatever the most awkward one could tolerate.
-      Pinning per project cost a little consistency and bought each repo the freedom to move at
-      its own pace. The rest was the unglamorous part: regenerating lockfiles, chasing the
-      transitive imports that only resolved because npm's flat hoisting had been hiding them,
-      and rebuilding CI caching around a different store layout.`,
     org: "Onsurity",
-    domain: "Insurtech / Platform",
-    period: "2026",
-    stack: ["pnpm", "Node", "CI/CD", "Docker"],
-    locked: true,
-    metrics: [
-      { label: "repositories", value: "8" },
-      { label: "freeze window", value: "none" },
-    ],
+    title: "Eight repos, zero freeze",
+    subtitle: "All moved from npm to pnpm, while the teams kept shipping.",
   },
   {
     id: "prod",
-    index: "07",
-    title: "First to get the call",
-    subtitle: "Primary owner of the frontend in production",
-    kicker: "Reliability",
-    summary:
-      "The person on call when it breaks. Incident triage, root-cause analysis, and cross-team debugging across frontend and backend, up to Sev-level outages.",
-    detail: `Owning production changes how you build. I ran incident triage and root-cause analysis
-      across the frontend estate, debugging across the boundary into backend systems when the cause
-      lived there. AWS RUM, Microsoft Clarity and session replay did the forensics (real user data
-      rather than reproduction guesswork), which also fed back into reliability and UX work
-      before things broke.`,
     org: "Onsurity",
-    domain: "Insurtech / Reliability",
-    period: "2024 – 2026",
-    stack: ["AWS RUM", "Microsoft Clarity", "Session replay", "Sentry-style triage"],
-    locked: true,
-    metrics: [{ label: "scope", value: "whole FE estate" }],
+    title: "First to get the call",
+    subtitle: "I owned the frontend in production, and followed each problem to its cause, even into the backend.",
   },
   {
     id: "claims",
-    index: "08",
-    title: "Everything for a claim in one place",
-    subtitle: "Notifications, tickets and audit trails in ClaimX",
-    kicker: "Product engineering",
-    summary:
-      "I built the notification and ticket system for the claims team, added audit trails, and made all documents of a claim download as one ZIP file.",
-    detail: `ClaimX is where the claims team works all day. Notifications and tickets keep a claim moving
-      and cut mistakes. Audit trails show what was done, so the team can follow the right steps.
-      Documents used to be downloaded one by one, and now they come together. I also fixed duplicated
-      tabs, which always opened the same claim, so people can now work on several claims at once.`,
     org: "Onsurity",
-    domain: "Insurtech / Claims",
-    period: "2024 – 2025",
-    stack: ["React", "TypeScript"],
-    locked: true,
-    metrics: [
-      { label: "claim documents", value: "one ZIP" },
-    ],
+    title: "Everything for a claim in one place",
+    subtitle: "Notifications, tickets, audit trails and bulk downloads for the team that handles claims.",
   },
   {
     id: "admin-tools",
-    index: "09",
-    title: "Less manual work, team by team",
-    subtitle: "Admin tools for finance, account managers and communications",
-    kicker: "Product engineering",
-    summary:
-      "Payment mapping for finance, VIP tagging for account managers, and one place to manage app announcements and messages to employers.",
-    detail: `Each of these replaced a slow or manual process. Finance now maps payments in one place, with
-      fewer errors and clear tracking. Account managers mark VIP members, who then get priority on
-      their claims. Announcements in the mobile app go out faster. And an event log shows everything
-      the communication service has sent out.`,
     org: "Onsurity",
-    domain: "Insurtech / Internal tools",
-    period: "2024 – 2025",
-    stack: ["React", "TypeScript"],
-    locked: true,
-    metrics: [
-      { label: "teams helped", value: "finance, accounts, communications" },
-    ],
+    title: "Less manual work, team by team",
+    subtitle: "Admin tools that replaced slow, manual steps for finance, account managers and communications.",
   },
   {
     id: "bff-ts",
-    index: "10",
-    title: "1,000+ files, ten days early",
-    subtitle: "JavaScript to TypeScript, with no change in behaviour",
-    kicker: "Migration",
-    summary:
-      "I led the migration of a large Next.js dashboard and its backend-for-frontend to TypeScript. A script checked every batch, to prove that the running code stayed the same.",
-    detail: `Three quarters of the code was untyped, and few tests covered it. So I kept the migration to
-      types only and planned it in 14 waves, ordered by dependencies. I led it: I wrote the plan and the
-      tooling, and shared agent skills and workflows with everyone who joined. Half of the pull requests were
-      mine, and my teammates did the other half. On the way we found and logged about 250 bugs that were already there.`,
     org: "Hyperface",
-    domain: "Fintech / Platform",
-    period: "2026",
-    stack: ["TypeScript", "Next.js", "React", "AI agents"],
-    locked: true,
-    metrics: [
-      { label: "files converted", value: "1,016" },
-      { label: "deadline", value: "10 days early" },
-      { label: "existing bugs logged", value: "about 250" },
-    ],
+    title: "1,000+ files, ten days early",
+    subtitle: "I led a move from JavaScript to TypeScript. Nothing changed for users, and we found about 250 old bugs.",
   },
   {
     id: "agents",
-    index: "11",
-    title: "One rulebook for every AI agent",
-    subtitle: "Repo rules, backed by checks in CI",
-    kicker: "AI workflows",
-    summary:
-      "I made the codebase ready for AI coding agents, so any developer's agent writes code that is consistent and easy to review.",
-    detail: `The rules live in the repo, in AGENTS.md and REVIEW.md, and cover how to write code and how deep
-      to review it: a feature gets a deep review, a fix gets a focused one. Rules on paper are easy to
-      skip, so CI enforces what it can: no new JavaScript files, and lint and format checks on changed files.`,
     org: "Hyperface",
-    domain: "Engineering quality",
-    period: "2026",
-    stack: ["AI agents", "GitHub Actions", "ESLint"],
-    locked: true,
-    metrics: [
-      { label: "enforced by", value: "CI" },
-    ],
+    title: "One rulebook for every AI agent",
+    subtitle: "Repo rules, checked in CI, so code from any AI agent stays consistent and easy to review.",
   },
   {
     id: "security",
-    index: "12",
-    title: "Security fixes for every live version",
-    subtitle: "Updates carried back to each release line that customers run",
-    kicker: "Security",
-    summary:
-      "I updated the framework and its dependencies on the main branch and on every live release line. Open security alerts fell by more than 60%.",
-    detail: `Different customers run different versions, and some accept only versions they have approved. So
-      upgrading everyone was not an option. I carried the fixes back to each version separately, and
-      adapted them where the older code was different.`,
     org: "Hyperface",
-    domain: "Fintech / Security",
-    period: "2026",
-    stack: ["Next.js", "Dependabot", "Release branches"],
-    locked: true,
-    metrics: [
-      { label: "open alerts", value: "down by over 60%" },
-    ],
+    title: "Security fixes for every live version",
+    subtitle: "Updates carried back to each release line that customers run. Open alerts fell by over 60%.",
   },
   {
     id: "errors",
-    index: "13",
-    title: "The alarm that had gone quiet",
-    subtitle: "Browser error tracking, repaired after a framework upgrade",
-    kicker: "Reliability",
-    summary:
-      "Browser errors had stopped reaching our error tracker. I found out why, fixed it, and tested it from end to end.",
-    detail: `Nothing looked broken, and that was the problem. After an upgrade, the new bundler no longer
-      loaded the tracker's browser setup. I moved the setup to the place where the framework now expects
-      it. My lesson: after every big upgrade, check the monitoring too.`,
     org: "Hyperface",
-    domain: "Reliability",
-    period: "2026",
-    stack: ["Sentry", "Next.js"],
-    locked: true,
-    metrics: [
-      { label: "tested", value: "end to end" },
-    ],
+    title: "The alarm that had gone quiet",
+    subtitle: "Browser errors no longer reached our error tracker. I found out why, and repaired it.",
   },
   {
     id: "process",
-    index: "14",
-    title: "Numbers before opinions",
-    subtitle: "What really slows down code review, and lets bugs through",
-    kicker: "Engineering process",
-    summary:
-      "I measured where review time goes and why bugs escape. Most of the wait was idle time, and large pull requests let through far more bugs than small ones.",
-    detail: `The question was how to deliver faster. I answered it with data from the repo's own history, and
-      then proposed moving to agent-led review in stages, with a trial period first. I also sorted a
-      backlog of more than 500 open issues by priority and area, so the team could start with what matters.`,
     org: "Hyperface",
-    domain: "Engineering process",
-    period: "2026",
-    stack: ["GitHub", "Data analysis"],
-    locked: true,
-    metrics: [
-      { label: "issues sorted", value: "500+" },
-    ],
+    title: "Numbers before opinions",
+    subtitle: "What slows down code review, and what lets bugs through, measured from the repo's own history.",
   },
 ];
 
@@ -448,26 +219,23 @@ export const stack = {
 };
 
 // Copy for the home page, top to bottom: one letter, written under a tree.
-/** `title` is the result, `subtitle` what was done, in that order, on the card and when it is opened. */
-export type Card = { id: string; title: string; subtitle: string; text: string; detail?: string };
+export type Card = { id: string; title: string; subtitle: string };
 export const projectCard = (id: string): Card => {
-  const { title, subtitle, summary: text, detail } = projects.find((p) => p.id === id)!;
-  return { id, title, subtitle, text, detail };
+  const { title, subtitle } = projects.find((p) => p.id === id)!;
+  return { id, title, subtitle };
 };
 
 export const letter = {
+  // the first screen, in the order it appears
   hello: {
-    title: "I build for the person on the other side of the screen.",
-    text: [
-      "I'm Tejas, a software engineer in Bangalore. I started in the frontend, because I like making things that people can see and feel.",
-      "Over five years, that has taken me behind the screen too: to architecture, servers and delivery pipelines. My favourite work is to take something slow, messy or manual, and leave it simple for the next person.",
-    ],
+    hi: "Hi,",
+    name: `I'm ${profile.name} ${profile.surname}`,
+    text: "A software engineer in Bangalore who builds for the person on the other side of the screen. I started with what people see. Over five years, I've grown into what keeps it running: architecture, servers and delivery pipelines.",
     talk: "Say hello",
     resume: "Résumé",
     scroll: "Scroll down for the story so far",
   },
   close: "Close",
-  more: "How it was done",
   start: {
     title: "It started with a smile",
     text: [
@@ -484,11 +252,11 @@ export const letter = {
         "Within months I had a 95% performance rating. That was my first big win.",
       ],
       cards: [
-        { id: "trips", title: "Trips that know their expenses", subtitle: "Trips linked to expense reports, plus a chauffeur service", text: "I linked trips with expense reports, and built a chauffeur service for flights that runs on config." },
-        { id: "emails", title: "Emails that fit every inbox", subtitle: "All the templates, rebuilt on my own", text: "I rebuilt and optimised the email templates on my own, so they are responsive everywhere." },
-        { id: "search", title: "Fewer calls to the API", subtitle: "Search fields that check before they ask", text: "Search fields now validate and scroll to the mistake, instead of asking the API to find it." },
-        { id: "drawers", title: "Cards you can swipe", subtitle: "A mobile UI without the clumsy static cards", text: "I replaced clumsy static cards with drawers you can swipe." },
-        { id: "widgets", title: "Built once, used by many", subtitle: "Happay Widgets, the in-house UI library", text: "I improved and extended components that other teams use too, and helped move the codebase to a newer React." },
+        { id: "trips", title: "Trips that know their expenses", subtitle: "Trips and expense reports, linked together. Plus a chauffeur service for flights that runs on config." },
+        { id: "emails", title: "Emails that fit every inbox", subtitle: "I rebuilt every template on my own, so they read well on any device and in any browser." },
+        { id: "search", title: "Fewer calls to the API", subtitle: "Search fields now check the input first and scroll to the mistake, instead of asking the API to find it." },
+        { id: "drawers", title: "Cards you can swipe", subtitle: "Swipeable drawers in place of clumsy static cards, for a better mobile UI." },
+        { id: "widgets", title: "Built once, used by many", subtitle: "Components I improved and extended in Happay Widgets, the in-house library that other teams use too." },
       ] as Card[],
       after: "Then came a restructuring, and it was time to pack my desk.",
     },

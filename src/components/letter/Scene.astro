@@ -2,33 +2,47 @@
 // The world behind the letter: one big tree, the sky, and the sun or the moon. It stays in place while
 // the page scrolls, and the scroll position moves the time of day. CSS scroll timelines do it. Browsers
 // without them, and people who ask for less motion, get three still pictures: top, middle and end.
-import { blossomTree, fallen, grass } from '../../lib/tree';
+import { bigTree, fallen, grass } from '../../lib/tree';
 
 const { still } = Astro.props as { still: boolean };
-const tree = blossomTree(3);
-const petals = Array.from({ length: 16 }, (_, i) => ({
+const tree = bigTree(3);
+const leaves = Array.from({ length: 16 }, (_, i) => ({
   x: 40 + ((i * 37) % 60), delay: -((i * 5.3) % 19), time: 13 + ((i * 7) % 9), size: 7 + ((i * 3) % 5),
 }));
-const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h0M610 80h0M700 380h0M790 170h0M880 60h0M940 290h0M220 520h0M480 470h0M30 270h0M380 220h0M840 460h0';
+// A clear night: many faint stars and a few bright ones, some warm and some blue, thinner towards the ground.
+// They sit in layers that flicker on their own clocks, so the sky never repeats itself in a way you can see.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const spot = () => [Math.round(random() * 1600), Math.round(random() ** 1.5 * 1000)];
+const dust = [[260, 1.3, .55, 0], [110, 1.9, .75, 6.7], [100, 1.9, .75, 4.9], [46, 2.6, .95, 3.7], [42, 2.6, .95, 2.6]].map(([count, size, light, time], i) => ({
+  d: Array.from({ length: count }, () => `M${spot().join(' ')}h0`).join(''), size, light, time, delay: -i * 1.7,
+}));
+const bright = Array.from({ length: 20 }, (_, i) => {
+  const [x, y] = spot();
+  return { x: x / 16, y: y / 10, size: 2.8 + random() * 1.8, color: ['#fff', '#cfdcff', '#ffe9cf', '#dfe6ff'][i % 4], time: 1.9 + random() * 3.4, delay: -random() * 5 };
+});
 ---
 
 <div class:list={["scene", { still }]} aria-hidden="true">
   <div class="sky"></div><div class="sky mid"></div><div class="sky late"></div>
-  <svg class="stars" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMin slice"><path d={stars} /></svg>
+  <div class="stars"><div class="turn">
+    {dust.map((l) => <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice" style={`--light:${l.light};stroke-width:${l.size};animation-duration:${l.time}s;animation-delay:${l.delay}s`}><path d={l.d} /></svg>)}
+    {bright.map((b) => <i style={`left:${b.x.toFixed(1)}%;top:${b.y.toFixed(1)}%;width:${b.size.toFixed(1)}px;color:${b.color};animation-duration:${b.time.toFixed(2)}s;animation-delay:${b.delay.toFixed(2)}s`} />)}
+  </div><b class="meteor"></b></div>
   <div class="orbit"><div class="orb"></div></div>
   <div class="land">
-    <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none"><path class="far" d="M0 90Q150 30 330 70T640 50T1000 80V200H0Z" /><path class="near" d="M0 150Q260 96 540 118T1000 96V200H0Z" /></svg>
+    <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none"><path class="far" d="M0 104L58 78L96 88L176 34L214 60L246 52L318 96L392 66L436 82L520 40L556 62L640 12L700 54L732 46L812 88L880 58L926 74L1000 42V200H0Z" /><path class="face" d="M176 34L214 60L246 52L318 96L268 104L232 78L206 82ZM520 40L556 62L590 92L548 84ZM640 12L700 54L732 46L812 88L752 98L712 72L686 78Z" /><path class="near" d="M0 150Q260 96 540 118T1000 96V200H0Z" /></svg>
   </div>
   <svg class="tree" viewBox="0 0 1000 1000">
-    {[0, 1].map((t) => tree.blossom[t].map((d, broad) => <path class:list={[`b b${t}`, { broad }]} d={d} />))}
+    {[0, 1].map((t) => tree.leaves[t].map((d, broad) => <path class:list={[`b b${t}`, { broad }]} d={d} />))}
     <path class="bark" d={tree.bark} /><path class="lit" d={tree.lit} />
-    {[2, 3, 4, 5].map((t) => tree.blossom[t].map((d, broad) => <path class:list={[`b b${t}`, { broad }]} d={d} />))}
+    {[2, 3, 4, 5].map((t) => tree.leaves[t].map((d, broad) => <path class:list={[`b b${t}`, { broad }]} d={d} />))}
   </svg>
   <div class="land front">
     <svg class="blades"><defs><pattern id="lt-grass" width="320" height="42" patternUnits="userSpaceOnUse"><path d={grass(3, 320)} /></pattern></defs><rect width="100%" height="42" fill="url(#lt-grass)" /></svg>
     <div class="soil"><svg class="fallen" viewBox="0 0 1000 60" preserveAspectRatio="xMaxYMin slice"><path d={fallen(8, 190)} /></svg></div>
   </div>
-  <div class="air">{petals.map((p) => <i style={`left:${p.x}%;width:${p.size}px;animation-delay:${p.delay}s;animation-duration:${p.time}s`} />)}</div>
+  <div class="air">{leaves.map((p) => <i style={`left:${p.x}%;width:${p.size}px;animation-delay:${p.delay}s;animation-duration:${p.time}s`} />)}</div>
 </div>
 
 <script>
@@ -48,7 +62,17 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
 <style>
   .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; }
   .sky { position: absolute; inset: 0; background: var(--sky-1); } .mid { background: var(--sky-2); opacity: 0; } .late { background: var(--sky-3); opacity: 0; }
-  .stars { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: var(--stars); } .stars path { stroke: #e8e6ff; stroke-width: 2.4; stroke-linecap: round; }
+  .stars { display: var(--stars); position: absolute; inset: 0; mask: linear-gradient(#000 45%, #0000 88%); }
+  .turn { position: absolute; inset: -12%; transform-origin: 70% 120%; } .turn svg { position: absolute; width: 100%; height: 100%; max-width: none; opacity: var(--light); stroke: #e3e6ff; stroke-linecap: round; }
+  .turn i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px 1px currentColor; opacity: .9; }
+  .meteor { position: absolute; left: 30%; top: 12%; width: 130px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #fff); opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .turn svg:nth-child(n + 2) { animation: lt-flicker ease-in-out infinite; } .turn i { animation: lt-twinkle ease-in-out infinite; }
+    .meteor { animation: lt-meteor 27s 9s linear infinite; }
+  }
+  @keyframes lt-flicker { 50% { opacity: calc(var(--light) * .35); } }
+  @keyframes lt-twinkle { 0%, 100% { opacity: .95; } 22% { opacity: .5; } 38% { opacity: .85; } 61% { opacity: .3; } 80% { opacity: .75; } }
+  @keyframes lt-meteor { 0% { transform: rotate(24deg) translateX(0); opacity: 0; } .5% { opacity: .9; } 2.6%, 100% { transform: rotate(24deg) translateX(46vw); opacity: 0; } }
 
   .orbit { position: absolute; left: 58vw; top: 27vh; }
   .orb { position: absolute; width: var(--orb-size); height: var(--orb-size); margin: calc(var(--orb-size) / -2); border-radius: 50%; background: var(--orb); }
@@ -60,7 +84,7 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
   .b { fill: none; stroke-width: 5; stroke-linecap: round; } .broad { stroke-width: 9; }
   .b0 { stroke: var(--b0); } .b1 { stroke: var(--b1); } .b2 { stroke: var(--b2); } .b3 { stroke: var(--b3); } .b4 { stroke: var(--b4); } .b5 { stroke: var(--b5); }
 
-  .land { position: absolute; inset: auto 0 0; height: 24vh; } .hills { position: absolute; bottom: 0; width: 100%; height: 100%; max-width: none; } .far { fill: var(--hill-far); } .near { fill: var(--hill); }
+  .land { position: absolute; inset: auto 0 0; height: 24vh; } .hills { position: absolute; bottom: 0; width: 100%; height: 100%; max-width: none; } .far { fill: var(--hill-far); } .face { fill: var(--hill-lit); } .near { fill: var(--hill); }
   .front { height: 8vh; } .soil { position: absolute; inset: 0; background: linear-gradient(var(--grass), var(--grass-low)); } .blades { position: absolute; bottom: calc(100% - 3px); width: 100%; height: 42px; max-width: none; fill: var(--grass); }
   .fallen { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; } .fallen path { stroke: var(--b3); stroke-width: 2.6; stroke-linecap: round; }
 
@@ -71,7 +95,7 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
     to { transform: translate(-9vw, 101vh) rotate(560deg); opacity: 0; }
   }
 
-  .scene.still { position: fixed; } .scene.still :is(.sky, .orbit, .land, .tree) { animation: none; }
+  .scene.still { position: fixed; } .scene.still :is(.sky, .orbit, .land, .tree, .turn) { animation: none; }
   @media print { .scene { display: none; } }
 
   /* the three still pictures */
@@ -89,11 +113,14 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
       .mid, .late, .orbit, .land, .tree { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
       .mid { animation-name: lt-in; animation-range: 5% 45%; } .late { animation-name: lt-in; animation-range: 58% 96%; }
       .orbit { animation-name: lt-orbit; }
+      /* the sky turns as the night goes on */
+      .turn { animation-name: lt-turn; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
       /* looking up: the ground sinks as the letter goes on, and comes back at the end */
       .land, .tree { animation-fill-mode: both, forwards; animation-range: 0 90vh, calc(100% - 80vh) 100%; }
       .land { animation-name: lt-sink, lt-rise; } .tree { animation-name: lt-look, lt-back; }
     }
   }
+  @keyframes lt-turn { to { transform: rotate(-9deg); } }
   @keyframes lt-in { to { opacity: 1; } }
   @keyframes lt-orbit { 45% { transform: translate(17vw, -14vh); } to { transform: translate(35vw, 26vh); } }
   @keyframes lt-sink { from { transform: none; } to { transform: translateY(28vh); } }
@@ -106,6 +133,7 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
   @media (max-width: 900px) {
     .tree { right: auto; left: calc(102vw - var(--tree) * .625); bottom: auto; top: calc(var(--tree) * -.15); }
     .orbit { left: calc(102vw - var(--tree) * .45); top: calc(var(--tree) * .115 + 20px); }
+    .hills { height: 62%; } /* squeezed sideways, the ridges would turn into spikes */
     .land { display: none; } .air i:nth-child(2n) { display: none; }
     [data-at='end'] .land { display: block; } [data-at='end'] .orbit { transform: none; }
     [data-at='middle'] :is(.tree, .orbit) { transform: translateY(-90vh); }
