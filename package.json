@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal portfolio: a career told as a cross-section of a Bangalore street. Astro, static, no framework runtime.",
+  "description": "Personal portfolio: a career told as a walk under one big tree. Astro, static, no framework runtime.",
   "author": "Tejas Shekar <68545229+TejasShekar@users.noreply.github.com>",
   "license": "MIT",
   "packageManager": "bun@1.5.0",
@@ -27,6 +27,8 @@
     "astro": "^7.5.3"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
     "vitest": "^4.1.12"
   }
 }

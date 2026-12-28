@@ -5,7 +5,7 @@ import Shell from '../layouts/Shell.astro';
 import UnderSurface from '../components/under/UnderSurface.astro';
 
 export function getStaticPaths() {
-  const street = import.meta.env.STREET_PATH ?? process.env.STREET_PATH;
+  const street = import.meta.env.STREET_PATH;
   return street ? [{ params: { street } }] : [];
 }
 ---
