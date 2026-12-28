@@ -8,12 +8,18 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Extra font files to preload, for the page that uses them. */
+  fonts?: string[];
+  /** The page follows the system's light or dark setting. */
+  themed?: boolean;
 }
 
 const {
   title = `${profile.name}'s Portfolio`,
   description = `${profile.role} in ${profile.location}. Micro-frontends, build systems and production ownership. ${profile.years}+ years.`,
   noindex = false,
+  fonts = [],
+  themed = false,
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://tejasshekar.vercel.app');
@@ -48,6 +54,10 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
       partition than the real request and the file is downloaded twice.
     */}
     <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    {themed && <><meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#b5d8ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1030" media="(prefers-color-scheme: dark)" /></>}
 
   </head>
   <body>

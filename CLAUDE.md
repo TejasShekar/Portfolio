@@ -6,12 +6,12 @@ and the mistakes that are easy to repeat.
 
 ## Where this stands
 
-Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One design:
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). This branch tries one design:
 
-- `/`: the career told as a cross-section of a Bangalore street. Each job goes deeper underground.
-  `src/components/UnderSurface.astro` is the page, `src/components/under/` its sections.
-  Down = time: how it started, one section per job, skills, contact. Sideways = the rooms of one
-  job (`Company.astro`, driven by `underSurface.jobs`), with its recommendations last.
+- `/`: a letter under one big blossom tree. `src/components/letter/Letter.astro` is the page, copy is
+  `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
+  Light and dark follow the system setting only. In the dark the moon is the only light: no lamps.
+  Phrases in the opening letter show a project tag on hover, focus or tap.
 - `/text` (`noindex`) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
   `experience` in `content.ts`. `/text` should print on one A4 page.
 
@@ -51,15 +51,15 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   cannot exist at build time — if you need per-URL variation, use a path segment.
 - **No UI framework runtime.** Sections are Astro components with small scripts. A React island would
   add about 180 KB for nothing.
-- **Placeholders never ship.** `publishable()` in `src/lib/rooms.ts` drops recommendations marked
+- **Placeholders never ship.** `publishable()` in `src/lib/notes.ts` drops recommendations marked
   `placeholder` from production builds. A made-up quote must never go live.
 - **One command registry.** `src/lib/shell.ts` is the single source of truth for terminal
   commands. `Terminal.astro` and `consoleEgg.ts` are both *renderers* over it. Never add a
   command to one without the other — the shared registry exists to make that impossible.
 
-- **One scale for the pipe, one drawing for the street.** `--pipe-w` comes from `--room-w`, because
-  the pipes inside the drawings scale with the room. Never give a pipe a fixed width. The house and
-  trees are one SVG (`Estate.astro`) sized by `--estate`: change the size, never the parts, per screen.
+- **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three
+  skies, in both themes. The tree must not pass behind text: it moves aside after the first screen.
+- **The signature is a font outline, on purpose.** Never make it look like Tejas's real one.
 - **Recommendations are quoted, not edited.** `quote` must be whole sentences from `full`; a test checks.
   Never add the writers' names, photos or current employers: Tejas keeps them private.
 
@@ -81,11 +81,11 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 ## Tests
 
 `bun run test` covers the pure modules where a regression would otherwise be silent:
-`shellData.ts` (the payload escaping), `shell.ts` (the command registry, plus a guard that no
-email address can reappear in its output), `rooms.ts` (every project is shown exactly once, no
-placeholder is published, projects sit under the right company, quotes are verbatim) and `pager.ts` (one gesture, one screen). Deliberately
-no DOM or component tests — everything visual in this repo has been verified by driving a real
-browser, and a jsdom approximation would give false confidence about layout and cascade order,
+`shellData.ts` (the payload escaping), `shell.ts` (the command registry, plus a guard that no email
+address can reappear in its output) and `letter.test.ts` (every project is shown exactly once and under
+the right company, no placeholder is published, quotes are verbatim, tags point to real projects).
+Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
+real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
 
 The suite is mutation-checked: dropping
@@ -105,8 +105,11 @@ Each of these cost real time and is still a live hazard in this codebase.
   template element and use `:global()` — see `Terminal.astro`.
 - **`filter` applies to the whole element**, `box-shadow` included. `grayscale()` on an `<img>`
   desaturates its accent-coloured shadow. Decoration on a wrapper, filter on the content.
-- **CSS mandatory snapping pulls back a single mouse-wheel notch.** `lib/pager.ts` handles the wheel
-  on desktop and only then turns snapping on (`us-paged`). It ignores open dialogs.
+- **The CSS minifier breaks scroll-driven animations written with the `animation` shorthand.** It folds the
+  timeline into it (browsers reject that) or adds a 0s duration (finished before the first scroll). Use
+  separate properties with a real duration, and check the built page, not the dev server.
+- **Scroll timelines are not everywhere.** `Scene.astro` has a second path (`data-at`) for browsers without
+  them and for reduced motion. Change both together.
 - **No scroll area inside a page section.** Nobody can tell which one the wheel will move. Long text
   opens in a dialog through `lib/modal.ts`, which holds the page still.
 - **Test short windows too.** A 1366x768 laptop leaves about 600 to 650px for the page. The landing screen

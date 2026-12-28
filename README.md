@@ -1,12 +1,11 @@
 # Portfolio — Tejas B Chandrashekar
 
-Personal portfolio. A cross-section of a Bangalore street: the house is what people see, and
-scrolling down goes underground through the career, one job at a time. Inside a job, its rooms scroll
-sideways.
+Personal portfolio. One long letter, written under a big blossom tree. The sky changes while you
+scroll. Light and dark follow the system: morning, or the same tree by moonlight.
 
 | Route | What it is |
 |---|---|
-| `/` | The illustrated story |
+| `/` | The letter |
 | `/text` | The résumé, one printable page (`noindex`) |
 | `/llms.txt` | The same résumé for language models |
 
@@ -35,9 +34,8 @@ src/
     content.ts          all copy, projects, experience — the only file to edit for content
     contributions.json  GitHub contribution snapshot (see below)
   lib/
-    rooms.ts            the short looping story each room plays, and the placeholder guard
-    pager.ts            desktop wheel paging: one gesture, one screen
-    tabebuia.ts         build-time geometry: trees, skyline, grass, stones
+    tree.ts             build-time drawing of the tree, the grass and the fallen petals
+    notes.ts            the placeholder guard for recommendations
     contrib.ts          contribution figures for the terminal
     modal.ts            opens a dialog and holds the page behind it still
     shell.ts            terminal command registry, tokeniser, completion
@@ -45,8 +43,7 @@ src/
     trie.ts             prefix tree powering Tab completion
     consoleEgg.ts       devtools banner + window.tejas (a front-end over shell.ts)
   components/
-    UnderSurface.astro  the home page: street, ground, pipe, order of sections
-    under/              Company (one job, its rooms side by side), the rooms, Estate (house and trees), Skills, Water
+    letter/             Letter (the page), Scene (tree, sky, ground), Hello, Job, Notes, Signature
     Terminal.astro      the REPL, and the console helper's starting point
   pages/                index, text (résumé), llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
@@ -55,9 +52,8 @@ src/
 ### Content
 
 Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
-update copy or contact details. A new project also needs a place on the page: a room, or an entry in
-`underSurface.finds.ids` with a drawing in `Find.astro`. A new room also goes in `underSurface.jobs`
-(under its company) and needs a tab name in `underSurface.tabs`. Tests fail until all of this is done.
+update copy or contact details. A new project also needs a figure in `results` and a place in
+`letter.jobs`, under its company. Tests fail until that is done.
 The résumé bullets are separate, in `resume`: a new job needs an entry there too.
 
 #### Change copy

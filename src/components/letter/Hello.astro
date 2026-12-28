@@ -1,0 +1,108 @@
+---
+// The opening letter. Some phrases carry a project tag: hover, focus or tap one and the tag drops
+// from the tree. Without JS they are plain links to the project.
+import { profile, letter, projectCard } from '../../data/content';
+import Signature from './Signature.astro';
+
+const tags = letter.body.flat().flatMap((p) => (typeof p === 'string' ? [] : [projectCard(p[1])]));
+---
+
+<section class="hello" id="top" aria-label="Introduction">
+  <div class="col">
+    <nav aria-label="Links"><a href="/text">Résumé</a><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a></nav>
+    <h1>{letter.hello}</h1>
+    {letter.body.map((parts) => <p>{parts.map((p) => (typeof p === 'string' ? p : <a class="phrase" href={`#${p[1]}`} data-tag={p[1]}>{p[0]}</a>))}</p>)}
+    <Signature />
+  </div>
+  <div class="tags" data-tags>
+    {tags.map((t) => (
+      <aside class="tag" id={`tag-${t.id}`} hidden>
+        <div class="paper">
+          <p class="figure">{t.figure}</p><p class="label">{t.label}</p>
+          <p class="title">{t.title}</p><p>{t.text}</p>
+          <p class="ways"><a href={`#${t.id}`}>{letter.toWork}</a><button type="button" data-close>{letter.close}</button></p>
+        </div>
+      </aside>
+    ))}
+  </div>
+</section>
+
+<script>
+  const phrases = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')];
+  let open: { phrase: HTMLElement; tag: HTMLElement } | undefined;
+  let timer = 0;
+
+  const hide = () => {
+    clearTimeout(timer);
+    if (!open) return;
+    open.tag.hidden = true;
+    open.phrase.removeAttribute('data-open');
+    open = undefined;
+  };
+  const show = (phrase: HTMLElement) => {
+    clearTimeout(timer);
+    if (open?.phrase === phrase) return;
+    hide();
+    const tag = document.getElementById(`tag-${phrase.dataset.tag}`)!;
+    tag.hidden = false;
+    phrase.dataset.open = '';
+    open = { phrase, tag };
+  };
+  // long enough to move the pointer from the phrase to its tag
+  const hideSoon = () => { clearTimeout(timer); timer = window.setTimeout(hide, 350); };
+
+  phrases.forEach((phrase) => {
+    let touch = false;
+    phrase.setAttribute('aria-describedby', `tag-${phrase.dataset.tag}`);
+    phrase.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+    phrase.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(phrase); });
+    phrase.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideSoon(); });
+    phrase.addEventListener('focus', () => { if (phrase.matches(':focus-visible')) show(phrase); });
+    phrase.addEventListener('blur', hideSoon);
+    phrase.addEventListener('click', (e) => {
+      if (!touch) return hide();
+      e.preventDefault(); // a tap opens the tag; its link goes on to the work
+      touch = false;
+      if (open?.phrase === phrase) hide(); else show(phrase);
+    });
+  });
+  const tags = document.querySelector<HTMLElement>('[data-tags]')!;
+  tags.addEventListener('pointerover', () => clearTimeout(timer));
+  tags.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideSoon(); });
+  tags.addEventListener('focusin', () => clearTimeout(timer));
+  tags.addEventListener('click', (e) => { if ((e.target as Element).closest('a, [data-close]')) hide(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  document.addEventListener('pointerdown', (e) => { if (open && !(e.target as Element).closest('.tag, [data-tag]')) hide(); });
+</script>
+
+<style>
+  .hello { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 3svh var(--pad) 12svh; }
+  .col { max-width: var(--col); }
+  nav { display: flex; gap: 1.5em; margin-bottom: clamp(10px, 6svh, 64px); font-family: var(--sans); font-weight: 560; }
+  nav a { padding: 8px 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color .15s; } nav a:hover { text-decoration-color: currentColor; }
+  h1 { font-size: clamp(38px, min(4.6vw, 9svh), 116px); line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .45em; text-wrap: balance; }
+  .col > p { font-size: clamp(18px, min(1.45vw, 2.9svh), 34px); line-height: 1.5; margin-bottom: .75em; text-wrap: pretty; }
+  .phrase { color: var(--accent); font-weight: 560; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); transition: text-decoration-color .15s; }
+  .phrase:hover, .phrase[data-open] { text-decoration-color: currentColor; }
+
+  .tags { position: absolute; z-index: 3; left: calc(var(--pad) + var(--col) + 5vw); top: 0; }
+  .tag { width: min(17.5em, 40vw); padding-top: 40svh; transform-origin: 50% 0; animation: lt-swing 1.5s cubic-bezier(.3, .6, .3, 1); }
+  .tag[hidden] { display: none; }
+  .tag::before { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: calc(40svh + 14px); background: var(--string); }
+  @keyframes lt-swing { from { transform: translateY(-50svh) rotate(-3deg); } 32% { transform: rotate(2.6deg); } 58% { transform: rotate(-1.4deg); } 80% { transform: rotate(.6deg); } to { transform: none; } }
+  /* a luggage label: cut corners and a hole for the string */
+  .paper { position: relative; padding: 42px 26px 16px; background: radial-gradient(circle at 50% 20px, transparent 6px, var(--card) 6.8px); clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px); font-family: var(--sans); color: var(--ink); }
+  .paper p { margin-bottom: .5em; line-height: 1.45; font-size: .9em; } .paper .figure { font: 640 44px/1 'Eczar', serif; color: var(--accent); margin-bottom: 0; } .paper .label { color: var(--soft); } .paper .title { font-size: 1.02em; line-height: 1.25; font-weight: 660; }
+  .ways { display: flex; gap: 22px; } .ways :is(a, button) { padding: 8px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  @media (hover: hover) and (min-width: 901px) { .ways button { display: none; } }
+
+  @media (max-width: 900px) {
+    .hello { align-items: start; padding-top: calc(var(--tree) * .4); padding-bottom: 6svh; }
+    nav { margin-bottom: 18px; }
+    /* no room beside the text, so the tag comes up from the bottom of the screen */
+    .tags { position: fixed; z-index: 10; inset: auto 12px 12px; } .tag { width: auto; padding-top: 0; animation: lt-up .3s cubic-bezier(.2, .8, .2, 1); } .tag::before { display: none; }
+    .paper { padding: 22px 22px 8px; clip-path: none; background: var(--card); box-shadow: 0 6px 40px #0006; }
+  }
+  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45vw; } }
+  @keyframes lt-up { from { transform: translateY(110%); } }
+</style>
