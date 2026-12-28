@@ -75,7 +75,7 @@ export const street = {
   // `slides` are chapter, room or list ids, and each needs a short tab name in `tabs`.
   jobs: [
     { id: "happay", company: "Happay", sky: "day", slides: ["happay", "expenses"] },
-    { id: "freelance", company: "Independent", sky: "gold", slides: ["freelance"] },
+    { id: "freelance", company: "Self-employed", sky: "gold", slides: ["freelance"] },
     { id: "onsurity", company: "Onsurity", sky: "dusk", slides: ["onsurity", "machines", "valve", "store", "finds", "alarm", "lunch"] },
     { id: "hyperface", company: "Hyperface", sky: "night", slides: ["workshop", "foundation"] },
   ],

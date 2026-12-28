@@ -24,9 +24,9 @@ export type Project = {
   id: string;
   /** The company it was built for. */
   org: string;
-  /** The result, in a few words. */
+  /** What it is, in words that make sense without the subtitle. No riddles and no slogans: readers were lost. */
   title: string;
-  /** What was done and what it changed, in one or two short sentences. How it was done is for the interview. */
+  /** What was done and what it changed, in one or two short sentences. Say what a number counts. How it was done is for the interview. */
   subtitle: string;
 };
 
@@ -34,74 +34,74 @@ export const projects: Project[] = [
   {
     id: "mfe",
     org: "Onsurity",
-    title: "Two eras of React, one platform",
-    subtitle: "Old and new apps run together on micro-frontends, and each team can ship on its own.",
+    title: "A platform for old and new React apps",
+    subtitle: "Older React apps and newer Next.js apps run as one product. Checkout and Autopay deploy on their own.",
   },
   {
     id: "admin",
     org: "Onsurity",
-    title: "Page loads from 7s to 2s",
-    subtitle: "An audit, then a rewrite of the admin dashboard. Builds also went from 8 minutes to under 2.",
+    title: "Admin dashboard: from 7s to 2s to load",
+    subtitle: "I started and led the rebuild of a slow internal dashboard. Build time also fell, from 8 minutes to under 2.",
   },
   {
     id: "campaigns",
     org: "Onsurity",
-    title: "Over ₹10 lakh, no engineer needed",
-    subtitle: "Self-service tools that let non-technical teams launch campaigns. They saved 4–5 days per campaign.",
+    title: "Campaign tools for non-technical teams",
+    subtitle: "Teams launch campaigns without an engineer and save 4–5 days each time. Revenue from them: over ₹10 lakh.",
   },
   {
     id: "assets",
     org: "Onsurity",
-    title: "Every asset moved, nothing broken",
-    subtitle: "Eight codebases went from Cloudinary to S3. The same tools later cut a rebrand from a week to a day.",
+    title: "Images and files moved to Amazon S3",
+    subtitle: "I moved eight codebases off Cloudinary. The same tools later cut the work for a rebrand from a week to a day.",
   },
   {
     id: "infra",
     org: "Onsurity",
-    title: "Off Amplify, onto our own metal",
-    subtitle: "Every frontend app moved from AWS hosting to our own servers, with new pipelines to build and deploy.",
+    title: "All frontend apps moved to our own servers",
+    subtitle: "I led the move away from AWS Amplify and CloudFront, with new pipelines to build and deploy every app.",
   },
   {
     id: "prod",
     org: "Onsurity",
-    title: "First to get the call",
-    subtitle: "I owned the frontend in production, and followed each problem to its cause, even into the backend.",
+    title: "Owner of the frontend in production",
+    subtitle: "I was the first to look when one of our four main apps broke, and traced the cause, even into the backend.",
   },
   {
     id: "claims",
     org: "Onsurity",
-    title: "Everything for a claim in one place",
-    subtitle: "Notifications, tickets, audit trails and bulk downloads for the team that handles claims.",
+    title: "Tools for the insurance claims team",
+    subtitle: "Notifications, tickets, a history of every change and bulk document downloads, all in one app.",
   },
   {
     id: "admin-tools",
     org: "Onsurity",
-    title: "Less manual work, team by team",
-    subtitle: "Admin tools that replaced slow, manual steps for finance, account managers and communications.",
+    title: "Admin tools that replaced manual work",
+    subtitle: "Payment mapping for finance, VIP tagging, app announcements and messages to employers.",
   },
   {
     id: "bff-ts",
     org: "Hyperface",
-    title: "1,000+ files, ten days early",
-    subtitle: "I led a move from JavaScript to TypeScript. Nothing changed for users, and we found about 250 old bugs.",
+    title: "1,000+ files from JavaScript to TypeScript",
+    subtitle: "I led the migration and finished ten days early. Nothing changed for users, and we found about 250 old bugs.",
   },
   {
     id: "agents",
     org: "Hyperface",
-    title: "One rulebook for every AI agent",
-    subtitle: "Repo rules, checked in CI, so code from any AI agent stays consistent and easy to review.",
+    title: "Coding rules for AI agents",
+    subtitle: "Written in the repo and checked in CI, so code from any AI agent stays consistent and easy to review.",
   },
   {
     id: "security",
     org: "Hyperface",
-    title: "Security fixes for every live version",
-    subtitle: "Updates carried back to each release line that customers run. Open alerts fell by over 60%.",
+    title: "Security updates for every live version",
+    subtitle: "I brought framework and dependency fixes to each release that customers run. Open alerts fell by over 60%.",
   },
   {
     id: "errors",
     org: "Hyperface",
-    title: "The alarm that had gone quiet",
-    subtitle: "Browser errors stopped reaching us. Debugged it, fixed it, shipped it. Error logging started flowing again.",
+    title: "Browser error tracking, working again",
+    subtitle: "After a framework upgrade, errors silently stopped reaching Sentry. I found out why and fixed it.",
   },
 ];
 
@@ -129,7 +129,7 @@ export const experience: Role[] = [
     note: "Owned the frontend surface across Teamsure, ClaimX, Checkout and Claim Forms: architecture, delivery and production support, including incident triage and root-cause analysis. Contributed to the development of the design system and UI library used across frontend applications. Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition. Mentored and onboarded a contract engineer.",
   },
   {
-    company: "Independent",
+    company: "Self-employed",
     title: "Freelance Frontend Engineer",
     period: "Aug 2023 – Apr 2024",
     note: "Built informational sites for local businesses rebuilding after COVID lockdowns, most of it pro bono.",
@@ -162,7 +162,7 @@ export const resume: { summary: string; points: Record<string, string[]> } = {
       "Analysed review time and escaped bugs from repo data, and proposed a staged move to agent-led code review. Triaged 500+ open issues by priority and area.",
     ],
     Onsurity: [
-      "Built self-service campaign tooling for non-technical teams. It saved 4–5 days per campaign, and those campaigns brought in over ₹10 lakh.",
+      "Built self-service campaign tooling for non-technical teams. It saved 4–5 days per campaign, and those campaigns brought in over ₹10 lakh in revenue.",
       "Architected a micro-frontend platform on Module Federation that runs legacy CRA and Next.js SSR apps together. Extracted Autopay and Checkout into systems that deploy on their own.",
       "Led the move of all frontend apps from AWS Amplify and CloudFront to on-premise bare-metal servers, with Docker images and new GitHub Actions pipelines.",
       "Initiated and led the rearchitecture of the admin dashboard: page load from about 7s to 2s, build time from about 8 minutes to under 2.",
@@ -174,7 +174,7 @@ export const resume: { summary: string; points: Record<string, string[]> } = {
       "Worked with backend engineers on REST API design, observability and endpoint decomposition.",
       "Contributed to the development of the shared design system and UI library. Mentored and onboarded a contract engineer.",
     ],
-    Independent: ["Built informational sites for local businesses rebuilding after the COVID lockdowns, most of them pro bono."],
+    "Self-employed": ["Built informational sites for local businesses rebuilding after the COVID lockdowns, most of them pro bono."],
     Happay: [
       "Developed two key features: linking trips with expense reports, and a config-based chauffeur service for flights.",
       "Rebuilt the email templates on my own to be responsive across devices and browsers.",
@@ -238,16 +238,16 @@ export const letter = {
         "Within months I had a 95% performance rating. That was my first big win.",
       ],
       cards: [
-        { id: "trips", title: "Trips that know their expenses", subtitle: "Trips and expense reports, linked together. Plus a chauffeur service for flights that runs on config." },
-        { id: "emails", title: "Emails that fit every inbox", subtitle: "I rebuilt every template on my own, so they read well on any device and in any browser." },
-        { id: "search", title: "Fewer calls to the API", subtitle: "Search fields now check the input first and scroll to the mistake, instead of asking the API to find it." },
-        { id: "drawers", title: "Cards you can swipe", subtitle: "Swipeable drawers in place of clumsy static cards, for a better mobile UI." },
-        { id: "widgets", title: "Built once, used by many", subtitle: "Components I improved and extended in Happay Widgets, the in-house library that other teams use too." },
+        { id: "trips", title: "Trips linked to expense reports", subtitle: "I connected business trips with their expense reports, and built a configurable chauffeur service for flights." },
+        { id: "emails", title: "Email templates that work everywhere", subtitle: "I rebuilt all the templates on my own, so they read well on any device and in any browser." },
+        { id: "search", title: "Search that checks the input first", subtitle: "It points to the mistake before it calls the API, so the server gets fewer requests it does not need." },
+        { id: "drawers", title: "Swipeable drawers for mobile", subtitle: "They replaced static cards that were clumsy to use on a phone." },
+        { id: "widgets", title: "Shared UI components", subtitle: "I improved and extended Happay Widgets, the in-house component library that other teams use too." },
       ] as Card[],
       after: "Then came a restructuring, and it was time to pack my desk.",
     },
     {
-      id: "freelance", company: "Independent",
+      id: "freelance", company: "Self-employed",
       story: [
         "I went back to freelancing, to see how much better I had become. I built websites for local businesses getting back up after the lockdowns, most of them pro bono.",
         "Then came the next calling in my career journey.",
