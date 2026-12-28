@@ -12,7 +12,7 @@ const { title, more } = letter.notes;
     {notes.map((n) => (
       <figure class:list={{ placeholder: n.placeholder }}>
         <blockquote>{n.quote}</blockquote>
-        <figcaption data-from>{n.from}</figcaption>
+        <figcaption data-from>{n.role}, {n.company}</figcaption>
         {/* folds open in place without JS; the script swaps it for a button that opens the letter */}
         <details><summary>{more}</summary><div data-full>{n.full.map((p) => <p>{p}</p>)}</div></details>
         <button type="button" class="more" aria-haspopup="dialog" hidden>{more}</button>

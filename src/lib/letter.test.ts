@@ -6,7 +6,7 @@ import { day, night } from './themes';
 const { letter, projects, experience, resume } = content;
 
 describe('publishable', () => {
-  const real = { company: 'c', quote: 'q', full: ['q'], from: 'f' };
+  const real = { company: 'c', quote: 'q', full: ['q'], role: 'r' };
   const dummy = { ...real, placeholder: true };
   it('keeps placeholder recommendations out of a production build', () => {
     expect(publishable([real, dummy], false)).toEqual([real]);

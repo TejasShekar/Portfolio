@@ -35,8 +35,13 @@ const stops = [
     <section class="part" id="skills" aria-label={skills.title}>
       <h2>{skills.title}</h2>
       <dl>{Object.entries(stack).map(([group, items]) => <div><dt>{group}</dt><dd>{items.join(', ')}</dd></div>)}</dl>
-      <h3>{skills.education}</h3>
-      <p>{education.degree}, {education.year}<br />{education.school}</p>
+    </section>
+
+    <section class="part school" aria-label={skills.education}>
+      <h2>{skills.education}</h2>
+      <h3>{education.degree}</h3>
+      <p class="place">{education.school}</p>
+      <p class="when">{education.location}, {education.year}</p>
     </section>
 
     <section class="part end" id="contact" aria-label="Contact">
@@ -88,8 +93,10 @@ const stops = [
   main { position: relative; z-index: 1; }
   .part { max-width: calc(var(--col) + var(--pad)); padding: 15svh 0 5svh var(--pad); }
   h2 { font-size: clamp(34px, 3.7dvw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
-  h3 { font-size: 1.4em; font-weight: 640; margin: 1.3em 0 .3em; }
   .part > p { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
+  /* from loud to quiet: what, where, when */
+  .school h3 { font-size: 1.6em; line-height: 1.15; font-weight: 640; letter-spacing: -.01em; margin-bottom: .35em; text-wrap: balance; }
+  .school p { font-family: var(--sans); } .school .place { font-weight: 600; margin-bottom: .15em; } .school .when { font-size: 1em; color: var(--soft); }
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
   .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }

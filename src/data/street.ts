@@ -43,7 +43,7 @@ export const street = {
       text: [
         "I went back to freelancing, to see how much better I had become.",
         "I built websites for local businesses getting back up after the lockdowns, most of them pro bono.",
-        "Then Onsurity came looking for me.",
+        "Then came the next calling in my career journey.",
       ],
       where: "Freelance, 2023 – 2024",
       alt: "A street of three small shops that look like browser windows. One shutter is still half closed.",
@@ -62,8 +62,7 @@ export const street = {
       title: "A table for one",
       text: [
         "Then things changed, and people started to leave. Our lunch group went from nearly twenty to just me.",
-        "That was the sad part. The good part is that we're all still in touch.",
-        "When the next opportunity came, Onsurity and I parted on good terms.",
+        "Eventually, I had to move on when I found another interesting opportunity.",
       ],
       where: "Onsurity, 2026",
       alt: "The same canteen, now empty except for Tejas eating alone.",
@@ -146,8 +145,8 @@ export const street = {
   },
   // the projects without a drawing of their own, by slide
   finds: {
-    finds: { title: "Also dug up on the way", ids: ["admin", "campaigns", "claims", "admin-tools", "pnpm"] },
-    foundation: { title: "The foundation for everyone else", ids: ["agents", "security", "errors", "process"] },
+    finds: { title: "Also dug up on the way", ids: ["admin", "campaigns", "claims", "admin-tools"] },
+    foundation: { title: "The foundation for everyone else", ids: ["agents", "security", "errors"] },
   },
   skills: { title: "What I work with", record: "Where I've worked", education: "Education" },
   water: { title: letter.end.title, note: letter.end.text },

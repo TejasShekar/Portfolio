@@ -47,25 +47,19 @@ export const projects: Project[] = [
     id: "campaigns",
     org: "Onsurity",
     title: "Over ₹10 lakh, no engineer needed",
-    subtitle: "Tools that let other teams launch campaigns themselves, 4 to 5 days faster each time.",
+    subtitle: "Self-service tools that let non-technical teams launch campaigns. They saved 4–5 days per campaign.",
   },
   {
     id: "assets",
     org: "Onsurity",
-    title: "Eight codebases, first try",
-    subtitle: "Every asset moved from Cloudinary to S3. The same tools later cut a rebrand from a week to a day.",
+    title: "Every asset moved, nothing broken",
+    subtitle: "Eight codebases went from Cloudinary to S3. The same tools later cut a rebrand from a week to a day.",
   },
   {
     id: "infra",
     org: "Onsurity",
     title: "Off Amplify, onto our own metal",
     subtitle: "Every frontend app moved from AWS hosting to our own servers, with new pipelines to build and deploy.",
-  },
-  {
-    id: "pnpm",
-    org: "Onsurity",
-    title: "Eight repos, zero freeze",
-    subtitle: "All moved from npm to pnpm, while the teams kept shipping.",
   },
   {
     id: "prod",
@@ -107,13 +101,7 @@ export const projects: Project[] = [
     id: "errors",
     org: "Hyperface",
     title: "The alarm that had gone quiet",
-    subtitle: "Browser errors no longer reached our error tracker. I found out why, and repaired it.",
-  },
-  {
-    id: "process",
-    org: "Hyperface",
-    title: "Numbers before opinions",
-    subtitle: "What slows down code review, and what lets bugs through, measured from the repo's own history.",
+    subtitle: "Browser errors stopped reaching us. Debugged it, fixed it, shipped it. Error logging started flowing again.",
   },
 ];
 
@@ -199,7 +187,7 @@ export const resume: { summary: string; points: Record<string, string[]> } = {
 
 export const education = {
   school: "Dr. Ambedkar Institute of Technology",
-  degree: "B.E. (Bachelor's in Engineering)",
+  degree: "Bachelor of Engineering (B.E.)",
   detail: "7.71 CGPA",
   year: "2020",
   location: "Bengaluru, India",
@@ -262,7 +250,7 @@ export const letter = {
       id: "freelance", company: "Independent",
       story: [
         "I went back to freelancing, to see how much better I had become. I built websites for local businesses getting back up after the lockdowns, most of them pro bono.",
-        "Then Onsurity came looking for me.",
+        "Then came the next calling in my career journey.",
       ],
       cards: [] as Card[],
       after: undefined,
@@ -273,13 +261,13 @@ export const letter = {
         "My best career choice so far. A great place with lovely people. Nearly twenty of us had lunch together, across two or three tables.",
         "I built some of the best things in my career here, and got to explore backend and devops too.",
       ],
-      cards: ["campaigns", "mfe", "infra", "admin", "assets", "claims", "admin-tools", "prod", "pnpm"].map(projectCard),
-      after: "Then things changed, and people started to leave. Our lunch group went from nearly twenty to just me. We're all still in touch, and when the next opportunity came, Onsurity and I parted on good terms.",
+      cards: ["campaigns", "mfe", "infra", "admin", "assets", "claims", "admin-tools", "prod"].map(projectCard),
+      after: "Then things changed, and people started to leave. Our lunch group went from nearly twenty to just me. Eventually, I had to move on when I found another interesting opportunity.",
     },
     {
       id: "hyperface", company: "Hyperface",
       story: ["Hyperface was a short stay at a fast pace. I worked on the foundation: the code, the checks and the process that everyone else builds on."],
-      cards: ["bff-ts", "agents", "security", "errors", "process"].map(projectCard),
+      cards: ["bff-ts", "agents", "security", "errors"].map(projectCard),
       after: undefined,
     },
   ],
@@ -292,7 +280,7 @@ export const letter = {
     items: [
       {
         company: "Happay",
-        from: "My manager at Happay",
+        role: "My manager",
         quote: "Explores all the edge cases and tries to write bug free code. If you give any unexplored thing he will make sure to learn and complete the tasks on time.",
         full: [
           "Tejas is very proactive, quick learner and have a great listening skills. Explores all the edge cases and tries to write bug free code. If you give any unexplored thing he will make sure to learn and complete the tasks on time. I am sure wherever he is, he will be great add on for the team.",
@@ -300,7 +288,7 @@ export const letter = {
       },
       {
         company: "Onsurity",
-        from: "Backend engineering manager at Onsurity",
+        role: "Backend Engineering Manager",
         quote: "From day one, Tejas demonstrated a deep understanding of our internal platforms and brought a level of clarity that helped the entire team move faster and smarter.",
         full: [
           "I had the pleasure of working with Tejas on the Multi-channel Communications Service project, and his impact was immediate and lasting. From day one, Tejas demonstrated a deep understanding of our internal platforms and brought a level of clarity that helped the entire team move faster and smarter.",
@@ -311,7 +299,7 @@ export const letter = {
       },
       {
         company: "Onsurity",
-        from: "Product manager at Onsurity",
+        role: "Product Manager",
         quote: "He does not stay confined to the given PRDs but goes above and beyond with his drive to make the feature UX friendly. … He’s incredibly thorough in considering edge cases and always ensures that solutions are robust and scalable.",
         full: [
           "I’ve had the pleasure of collaborating with Tejas, and he is truly one of the most talented and enthusiastic front-end engineers I’ve worked with. Despite being super quick and efficient in his work, Tejas has a remarkable attention to detail and consistent high-quality work. He does not stay confined to the given PRDs but goes above and beyond with his drive to make the feature UX friendly.",
@@ -321,7 +309,7 @@ export const letter = {
       },
       {
         company: "Onsurity",
-        from: "Product manager at Onsurity",
+        role: "Product Manager",
         quote: "I never had to follow up with him on tasks, a testament to his impeccable organization and dedication to being thorough and proper, especially with documentation.",
         full: [
           "It was great working with Tejas during our time at Onsurity. He is a brilliant and hardworking professional with a remarkable eye for detail.",
@@ -332,7 +320,7 @@ export const letter = {
   },
   skills: { title: "What I work with", education: "Education" },
   end: {
-    title: "Now, something's cooking.",
-    text: "It's too early to say more. But I'd love to talk, so write to me.",
+    title: "That's my story so far.",
+    text: "The next chapter has already begun, and I'll tell it when it's ready. Until then, I'd love to hear yours.",
   },
 };
