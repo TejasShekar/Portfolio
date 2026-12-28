@@ -46,6 +46,10 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   @keyframes lt-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
 
   @media (max-width: 900px) { .hello { padding-top: calc(var(--tree) * .4); padding-bottom: 2svh; } h1 { font-size: min(11.6dvw, 72px); } }
-  @media (max-width: 600px) { .on { max-width: calc(100% - 124px + var(--pad)); margin-top: .5em; line-height: 1.35; text-wrap: balance; } } /* the round buttons are next to it */
+  /* a phone: the words stand higher, next to the crown, so that the last line stays above the round buttons */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .hello { padding-top: calc(var(--tree) * .29); padding-bottom: 70px; } h1 { font-size: min(11.6dvw, 7.2svh); margin-bottom: .45em; }
+    .text { font-size: clamp(16.5px, 2.75svh, 20px); line-height: 1.45; } .col :global(.ways) { margin-top: .7em; } .on { margin-top: .3em; white-space: nowrap; }
+  }
   @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45dvw; } h1 { font-size: 5.4dvw; } }
 </style>
