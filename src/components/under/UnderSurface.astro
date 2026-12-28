@@ -2,7 +2,7 @@
 // A street in cross-section, served at a private address: the house is the interface, the ground
 // below it is the infrastructure. The scene is build-time SVG, so it is complete without JS;
 // each room's script only adds its controls.
-import { profile } from '../../data/content';
+import { called, profile } from '../../data/content';
 import { street as copy } from '../../data/street';
 import { tree, skyline, grass, stones } from '../../lib/tabebuia';
 import Estate from './Estate.astro';
@@ -20,7 +20,7 @@ const blades = grass(3, 240);
 // time of day upstairs, so going down is one long night.
 const levels = [
   { id: 'start', sky: 'day', label: copy.chapters.start.title, job: undefined },
-  ...copy.jobs.map((job) => ({ id: job.id, sky: job.sky, label: job.company, job })),
+  ...copy.jobs.map((job) => ({ id: job.id, sky: job.sky, label: called(job.company), job })),
 ];
 const after = [
   { id: 'skills', label: copy.skills.title },

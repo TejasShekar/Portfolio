@@ -1,7 +1,7 @@
 ---
 // One job: the story in the letter's column, then the results as a row of cards that scrolls sideways,
 // then what people there said.
-import { experience, letter } from '../../data/content';
+import { called, experience, letter } from '../../data/content';
 import { publishable } from '../../lib/notes';
 import Notes from './Notes.astro';
 
@@ -10,9 +10,9 @@ const role = experience.find((e) => e.company === job.company)!;
 const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) => n.company === job.company);
 ---
 
-<section class="job" id={job.id} aria-label={job.company}>
+<section class="job" id={job.id} aria-label={called(job.company)}>
   <div class="col">
-    <h2>{job.company}</h2>
+    <h2>{called(job.company)}</h2>
     <p class="role">{role.title}, {role.period}{role.owner && <><br />{role.owner[0].toUpperCase() + role.owner.slice(1)}</>}</p>
     {job.story.map((p) => <p>{p}</p>)}
   </div>

@@ -1,6 +1,6 @@
 ---
 // What I work with, and the career as a short list. Pale on purpose: the story is over, this is the record.
-import { experience, education, stack } from '../../data/content';
+import { called, experience, education, stack } from '../../data/content';
 import { street } from '../../data/street';
 
 const copy = street.skills;
@@ -14,7 +14,7 @@ const section = (company: string) => street.jobs.find((j) => j.company === compa
   </div>
   <aside>
     <h3>{copy.record}</h3>
-    <ol>{experience.map((job) => <li><a href={`#${section(job.company)}`}>{job.company}</a><p>{job.title}<br />{job.period}</p></li>)}</ol>
+    <ol>{experience.map((job) => <li><a href={`#${section(job.company)}`}>{called(job.company)}</a><p>{job.title}<br />{job.period}</p></li>)}</ol>
     <h3>{copy.education}</h3>
     <p>{education.degree}, {education.year}<br />{education.school}</p>
   </aside>
