@@ -6,6 +6,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/text",
+      "destination": "/resume",
+      "permanent": true
+    },
+    {
       "source": "/poster",
       "destination": "/",
       "permanent": true

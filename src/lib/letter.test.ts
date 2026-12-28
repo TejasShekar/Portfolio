@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { letter, projects, experience, resume } from '../data/content';
+import * as content from '../data/content';
 import { publishable } from './notes';
+
+const { letter, projects, experience, resume } = content;
 
 describe('publishable', () => {
   const real = { company: 'c', quote: 'q', full: ['q'], from: 'f' };
@@ -16,6 +18,14 @@ describe('recommendations', () => {
     for (const n of letter.notes.items) {
       for (const part of n.quote.split(' … ')) expect(n.full.join(' '), n.quote).toContain(part);
     }
+  });
+});
+
+describe('contact', () => {
+  it('never includes an email address or a phone number', () => {
+    const all = JSON.stringify(content);
+    expect(all).not.toMatch(/[\w.+-]+@[\w-]+\.\w+|mailto:|tel:/i);
+    expect(all).not.toMatch(/\+?\d[\d\s-]{8,}\d/);
   });
 });
 

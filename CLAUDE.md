@@ -11,9 +11,10 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). This b
 - `/`: a letter under one big blossom tree. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
   Light and dark follow the system setting only. In the dark the moon is the only light: no lamps.
-  Phrases in the opening letter show a project tag on hover, focus or tap.
-- `/text` (`noindex`) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
-  `experience` in `content.ts`. `/text` should print on one A4 page.
+  Phrases in the opening letter are plain links to the project's card. The terminal, the devtools helper
+  and the contribution snapshot were removed in December 2026: they pulled people out of the story.
+- `/resume` (`noindex`, `/text` redirects to it) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
+  `experience` in `content.ts`. `/resume` should print on one A4 page.
 
 Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
 git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
@@ -53,10 +54,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   add about 180 KB for nothing.
 - **Placeholders never ship.** `publishable()` in `src/lib/notes.ts` drops recommendations marked
   `placeholder` from production builds. A made-up quote must never go live.
-- **One command registry.** `src/lib/shell.ts` is the single source of truth for terminal
-  commands. `Terminal.astro` and `consoleEgg.ts` are both *renderers* over it. Never add a
-  command to one without the other — the shared registry exists to make that impossible.
-
+- **Reading more never changes the page height.** The sky follows the scroll position, so a taller page moves
+  the sun. Long text opens in the one dialog (`Sheet.astro`), never in a fold inside the page.
 - **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three
   skies, in both themes. The tree must not pass behind text: it moves aside after the first screen.
 - **The signature is a font outline, on purpose.** Never make it look like Tejas's real one.
@@ -70,7 +69,7 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 - **No phone number, no email address, no résumé PDF in the repo.** All three were removed
   deliberately — this may become public and git history is forever. LinkedIn and GitHub are
   the entire contact path, and both are already-public profiles. `profile.email` no longer
-  exists; do not reintroduce it, including in `mailto:` links or the shell's `open` targets.
+  exists; do not reintroduce it, including in `mailto:` links.
 - **Only claim work Tejas shipped himself.** The EKS preprod cutover is *not* his to claim:
   he did the analysis and the runbook, but the delivered work was done by others. This was
   asserted incorrectly once and had to be retracted. For the Onsurity design system, say he
@@ -81,15 +80,14 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 ## Tests
 
 `bun run test` covers the pure modules where a regression would otherwise be silent:
-`shellData.ts` (the payload escaping), `shell.ts` (the command registry, plus a guard that no email
-address can reappear in its output) and `letter.test.ts` (every project is shown exactly once and under
-the right company, no placeholder is published, quotes are verbatim, tags point to real projects).
+`letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
+published, quotes are verbatim, phrases link to real projects, no email or phone number in the content).
 Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
 real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
 
-The suite is mutation-checked: dropping
-the `<` escape from `serialise`, or reintroducing an email each make it fail. If you add a test
+The suite is mutation-checked: editing a quote, dropping a project from its job, or adding an email
+address to the content each make it fail. If you add a test
 here, break the code on purpose once and confirm it goes red — a green test that cannot fail is
 worse than no test, because it reads as coverage.
 
@@ -102,7 +100,8 @@ Each of these cost real time and is still a live hazard in this codebase.
   `minmax(0, 1fr)`; the terminal body refused to scroll until `min-height: 0`.
 - **Astro scopes styles to template elements.** Nodes created in JS never receive the
   `data-astro-cid-*` attribute, so a plain `.ln {}` rule silently doesn't apply. Anchor on a
-  template element and use `:global()` — see `Terminal.astro`.
+  template element and use `:global()`. A node cloned from a template keeps its attribute (`Sheet.astro`
+  relies on that).
 - **`filter` applies to the whole element**, `box-shadow` included. `grayscale()` on an `<img>`
   desaturates its accent-coloured shadow. Decoration on a wrapper, filter on the content.
 - **The CSS minifier breaks scroll-driven animations written with the `animation` shorthand.** It folds the
@@ -153,7 +152,7 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **`obj[userInput]` walks the prototype chain.** `open` indexed an object literal, so `open
   constructor` and `open __proto__` passed a truthiness guard and reached `window.open()`.
   `open toString` failed only because `.toLowerCase()` mangled it — a guard that passes by
-  coincidence reads as working. Use a `Map` (as `registry` does), `Object.create(null)`, or
+  coincidence reads as working. Use a `Map`, `Object.create(null)`, or
   `Object.hasOwn`.
 - **Don't build console output by concatenating into the format string.** `console.log('%c' +
   text, style)` let `cat %cFAKE` inject live specifiers. `console.log('%c%s', style, text)`
@@ -173,8 +172,8 @@ are the checks that actually caught things — worth the minutes:
 2. **Break it on purpose.** After adding a test or a guard, mutate the code and confirm it
    goes red. `expect(x).toBeDefined()` passes forever. The suite here is mutation-checked and
    new tests should be too.
-3. **Execute, don't infer.** For anything logic-shaped, run it. The shell registry was
-   verified by calling `createShell` against real content, not by reading it.
+3. **Execute, don't infer.** For anything logic-shaped, run it. The removed shell registry was
+   verified by calling it against real content, not by reading it.
 4. **Never run `bun run build` while a dev server is up** — see Running, above.
 5. **Ask before starting or stopping servers.** Tejas runs `bun run dev` himself and expects to
    keep control of it. Use `bun run preview` on a spare port (4399) for verification and stop it

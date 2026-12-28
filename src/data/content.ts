@@ -8,8 +8,6 @@ export const profile = {
   surname: "Chandrashekar",
   fullName: "Tejas B Chandrashekar",
   // Personal account. NOT tejas-1206 — that's the work account, retired 2026-08-07.
-  // The contribution snapshot in data/contributions.json is FROM tejas-1206; that's the
-  // whole reason it was captured rather than fetched live.
   handle: "TejasShekar",
   role: "Frontend Engineer",
   years: 4,
@@ -283,7 +281,7 @@ export const experience: Role[] = [
   },
 ];
 
-// The résumé behind /text and /llms.txt. `points` is keyed by the company in `experience`.
+// The résumé behind /resume and /llms.txt. `points` is keyed by the company in `experience`.
 export const resume: { summary: string; points: Record<string, string[]> } = {
   summary:
     "Frontend engineer with four years of experience in insurtech, fintech and freelance work. Strongest under the interface: micro-frontend architecture, build and deploy pipelines, performance, large migrations and production support.",
@@ -363,14 +361,13 @@ export const projectCard = (id: string): Card => {
 
 export const letter = {
   hello: "Hello, I'm Tejas.",
-  // [text, project id] is a phrase with a tag: hover or tap it to see the project
+  // [text, project id] is a phrase that links to that project's card
   body: [
     ["I'm a frontend engineer in Bangalore. For four years I've worked on the parts of the web that people only notice when they break."],
     ["I took a dashboard ", ["from seven seconds to two", "admin"], ". I moved ", ["the files of eight codebases", "assets"], " to new storage, and all eight worked the first time. I helped two eras of React ", ["live on one platform", "mfe"], ". And when production broke, ", ["I got the call", "prod"], "."],
     ["It started with a small website and a client who smiled when they saw it. The rest of this letter is what came after."],
   ] as (string | [text: string, project: string])[][],
   close: "Close",
-  toWork: "See how",
   more: "How it was done",
   start: {
     title: "It started with a smile",
@@ -385,7 +382,7 @@ export const letter = {
       id: "happay", company: "Happay",
       story: [
         "The manager at Happay liked the portfolio I had back then. That's how I joined. Great team, great people, interesting product.",
-        "Within months I had a 95% performance rating. That was my first big win. Then came a restructuring, and it was time to pack my desk.",
+        "Within months I had a 95% performance rating. That was my first big win.",
       ],
       cards: [
         { id: "trips", figure: "2 features", label: "built for travel and expenses", title: "Trips that know their expenses", text: "I linked trips with expense reports, and built a chauffeur service for flights that runs on config." },
@@ -394,7 +391,7 @@ export const letter = {
         { id: "drawers", figure: "Swipe", label: "instead of static cards", title: "A better mobile UI", text: "I replaced clumsy static cards with drawers you can swipe." },
         { id: "widgets", figure: "Shared", label: "in-house UI library", title: "Happay Widgets", text: "I improved and extended components that other teams use too, and helped move the codebase to a newer React." },
       ] as Card[],
-      after: undefined,
+      after: "Then came a restructuring, and it was time to pack my desk.",
     },
     {
       id: "freelance", company: "Independent",
@@ -427,7 +424,6 @@ export const letter = {
   notes: {
     title: "What they said about me",
     more: "Read all of it",
-    close: "Close",
     items: [
       {
         company: "Happay",

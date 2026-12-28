@@ -4,6 +4,7 @@
 // without them, and people who ask for less motion, get three still pictures: top, middle and end.
 import { blossomTree, fallen, grass } from '../../lib/tree';
 
+const { still } = Astro.props as { still: boolean };
 const tree = blossomTree(3);
 const petals = Array.from({ length: 16 }, (_, i) => ({
   x: 40 + ((i * 37) % 60), delay: -((i * 5.3) % 19), time: 13 + ((i * 7) % 9), size: 7 + ((i * 3) % 5),
@@ -11,7 +12,7 @@ const petals = Array.from({ length: 16 }, (_, i) => ({
 const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h0M610 80h0M700 380h0M790 170h0M880 60h0M940 290h0M220 520h0M480 470h0M30 270h0M380 220h0M840 460h0';
 ---
 
-<div class="scene" aria-hidden="true">
+<div class:list={["scene", { still }]} aria-hidden="true">
   <div class="sky"></div><div class="sky mid"></div><div class="sky late"></div>
   <svg class="stars" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMin slice"><path d={stars} /></svg>
   <div class="orbit"><div class="orb"></div></div>
@@ -32,7 +33,7 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
 
 <script>
   // must match the @supports and prefers-reduced-motion conditions in the styles
-  if (!CSS.supports('animation-timeline', 'scroll()') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.querySelector('.scene.still') && (!CSS.supports('animation-timeline', 'scroll()') || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     const scene = document.querySelector<HTMLElement>('.scene')!;
     const place = () => {
       const left = document.documentElement.scrollHeight - innerHeight - scrollY;
@@ -69,6 +70,9 @@ const stars = 'M60 90h0M170 210h0M260 60h0M330 330h0M420 130h0M90 420h0M520 250h
     35% { transform: translate(1vw, 48vh) rotate(200deg); } 65% { transform: translate(-1vw, 74vh) rotate(300deg); } 92% { opacity: 1; }
     to { transform: translate(-9vw, 101vh) rotate(560deg); opacity: 0; }
   }
+
+  .scene.still { position: fixed; } .scene.still :is(.sky, .orbit, .land, .tree) { animation: none; }
+  @media print { .scene { display: none; } }
 
   /* the three still pictures */
   .scene[data-at] { position: fixed; }

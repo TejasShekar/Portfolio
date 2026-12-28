@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { profile, experience, education, stack, resume } from '../data/content';
 
-// The résumé at /text, for language models.
+// The résumé at /resume, for language models.
 export const GET: APIRoute = ({ site }) => {
   const lines = [
     `# ${profile.fullName}`,

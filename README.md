@@ -6,7 +6,7 @@ scroll. Light and dark follow the system: morning, or the same tree by moonlight
 | Route | What it is |
 |---|---|
 | `/` | The letter |
-| `/text` | The résumé, one printable page (`noindex`) |
+| `/resume` | The résumé, one printable page (`noindex`) |
 | `/llms.txt` | The same résumé for language models |
 
 Fully static, with **no JavaScript framework runtime** and no third-party requests.
@@ -32,20 +32,14 @@ Node 22 is required (see `.nvmrc`) — Astro 7's floor.
 src/
   data/
     content.ts          all copy, projects, experience — the only file to edit for content
-    contributions.json  GitHub contribution snapshot (see below)
   lib/
     tree.ts             build-time drawing of the tree, the grass and the fallen petals
     notes.ts            the placeholder guard for recommendations
-    contrib.ts          contribution figures for the terminal
     modal.ts            opens a dialog and holds the page behind it still
-    shell.ts            terminal command registry, tokeniser, completion
-    shellData.ts        carries build-time figures to the browser as JSON
-    trie.ts             prefix tree powering Tab completion
-    consoleEgg.ts       devtools banner + window.tejas (a front-end over shell.ts)
   components/
-    letter/             Letter (the page), Scene (tree, sky, ground), Hello, Job, Notes, Signature
-    Terminal.astro      the REPL, and the console helper's starting point
-  pages/                index, text (résumé), llms.txt
+    letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
+                        ground), Hello, Job, Notes, Sheet (the dialog cards grow into), Signature
+  pages/                index, resume, llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
 ```
 
@@ -62,41 +56,6 @@ The résumé bullets are separate, in `resume`: a new job needs an entry there t
    start a pull request**.
 2. Wait for CI, then check the Vercel preview link on the pull request.
 3. Merge. Vercel deploys `main` by itself; there is no manual deploy step.
-
-### The contribution graph
-
-`src/data/contributions.json` is a **snapshot**, taken 2026-08-06 from the public,
-unauthenticated endpoint `github.com/users/tejas-1206/contributions`.
-
-`tejas-1206` was the **work** account, retired 2026-08-07. The site links to the personal
-account (`TejasShekar`); the graph is the work account's full history, captured on its last
-day. That's the entire reason it is a file and not a fetch: the account it came from no
-longer exists, and even while it did, contributions to private organisation repositories
-only render while the account retains access to those repos — once membership ends GitHub
-stops counting them and the live graph goes retroactively sparse.
-
-To re-capture:
-
-```bash
-curl -s "https://github.com/users/<login>/contributions?from=YYYY-01-01&to=YYYY-12-31"
-```
-
-then parse the `<td data-date data-level>` cells and their linked `<tool-tip>` counts.
-
----
-
-## The terminal
-
-`>_` in the header, or <kbd>Cmd/Ctrl</kbd>+<kbd>K</kbd>.
-
-A real REPL: quote-aware tokeniser, history on <kbd>↑</kbd>/<kbd>↓</kbd>,
-<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>L</kbd>, and <kbd>Tab</kbd> completion for both commands
-and arguments, backed by a trie — walk to the prefix node, then take the longest common
-prefix of everything below it, which is exactly what a shell does.
-
-`window.tejas` in devtools is the **same registry**, rendered differently. Add a command to
-`src/lib/shell.ts` and it appears in both surfaces automatically; there is no second list to
-keep in sync. `tejas.run('cat mfe')` accepts the same string you would type into the page.
 
 ---
 

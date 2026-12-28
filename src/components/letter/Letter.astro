@@ -1,18 +1,17 @@
 ---
 // The home page: one long letter, written under a tree. Light and dark follow the system setting:
-// a morning in blossom, or the same tree by moonlight.
+// a morning in blossom, or the same tree by moonlight (`World.astro`).
 import { letter, stack, education, profile } from '../../data/content';
-import Terminal from '../Terminal.astro';
-import Scene from './Scene.astro';
+import World from './World.astro';
 import Hello from './Hello.astro';
 import Job from './Job.astro';
+import Sheet from './Sheet.astro';
 import Signature from './Signature.astro';
 
 const { start, jobs, skills, end } = letter;
 ---
 
-<div class="lt">
-  <Scene />
+<World>
   <main>
     <Hello />
 
@@ -33,41 +32,18 @@ const { start, jobs, skills, end } = letter;
     <section class="part end" id="contact" aria-label="Contact">
       <h2>{end.title}</h2>
       <p>{end.text}</p>
-      <Signature />
+      <Signature id="sign-end" />
       <p class="ways">
         <a class="main" href={profile.linkedin}>Message me on LinkedIn</a>
         <a href={profile.github}>GitHub</a>
-        <a href="/text">Résumé</a>
-        <button type="button" data-term>Terminal</button>
+        <a href="/resume">Résumé</a>
       </p>
     </section>
   </main>
-  <Terminal />
-</div>
+  <Sheet />
+</World>
 
 <style>
-  .lt {
-    --ink: #2a1a2e; --soft: #5b3f58; --accent: #a0245c; --card: #fffaf5; --string: #6b4a55;
-    --sky-1: linear-gradient(#b5d8ec, #dfebee 55%, #fbe6da); --sky-2: linear-gradient(#9fd0ef, #d3e8f3 60%, #eef2ea); --sky-3: linear-gradient(#c3bfe6, #f3cbcf 55%, #ffdba8);
-    --stars: 0; --orb: #fffbe6; --orb-size: 13vh; --orb-glow: radial-gradient(closest-side, #fffbe6d0 8%, #fff6d490 20%, #fff3cf40 42%, #fff3cf00);
-    --bark: #4a3140; --bark-lit: #87616f; --b0: #8f2f63; --b1: #c14f87; --b2: #dd77a5; --b3: #ee9cbf; --b4: #f8c0d6; --b5: #ffe6ee;
-    --hill-far: #a9c6b4; --hill: #8db48b; --grass: #5f8f54; --grass-low: #4d7a48;
-    --tm-bg: #241019; --tm-bar: #32182270; --tm-fg: #f8ead9; --tm-dim: #b99a92; --tm-accent: #f8c0d6; --tm-link: #6cc7bd; --tm-ok: #6cc7bd; --tm-border: #55303a;
-
-    --pad: clamp(22px, 6vw, 190px); --col: min(43vw, 980px); --tree: min(max(118vh, 66vw), 80vw);
-    --sans: 'Anek Latin', system-ui, sans-serif;
-    position: relative; font-family: 'Eczar', Georgia, serif; font-size: clamp(17px, .4vw + 13px, 26px); line-height: 1.5; color: var(--ink);
-    background: var(--sky-1); overflow-x: clip;
-  }
-  @media (prefers-color-scheme: dark) {
-    .lt {
-      --ink: #eeebfa; --soft: #d0cde8; --accent: #f5aecb; --card: #2b3167; --string: #8a86b4;
-      --sky-1: linear-gradient(#0a1030, #1a2450 60%, #333a70); --sky-2: linear-gradient(#060a20, #121a42 60%, #242b5c); --sky-3: linear-gradient(#141a45, #3a3468 60%, #6d4a78);
-      --stars: .7; --orb: #f6f3ff; --orb-glow: radial-gradient(closest-side, #e6e6ffc0 9%, #b4baff58 16%, #98a0f530 34%, #8a93f014 62%, #8a93f000);
-      --bark: #120f2a; --bark-lit: #7c7cb4; --b0: #2b1d4d; --b1: #4b2f6d; --b2: #7a5596; --b3: #a785bb; --b4: #d3badd; --b5: #f8eefb;
-      --hill-far: #232c5a; --hill: #18204a; --grass: #101838; --grass-low: #0a0f28;
-    }
-  }
   main { position: relative; z-index: 1; }
   .part { max-width: calc(var(--col) + var(--pad)); padding: 15svh 0 5svh var(--pad); }
   h2 { font-size: clamp(34px, 3.7vw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
@@ -77,15 +53,14 @@ const { start, jobs, skills, end } = letter;
 
   .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   .ways { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.4em; font-family: var(--sans); }
-  .ways :is(a, button) { padding: 12px 20px 10px; font-size: 1em; font-weight: 600; text-decoration: none; background: var(--card); transition: background .15s, color .15s; }
-  .ways .main, .ways :is(a, button):hover { background: var(--ink); color: var(--card); } .ways .main:hover { background: var(--accent); }
+  .ways a { padding: 12px 20px 10px; font-size: 1em; font-weight: 600; text-decoration: none; background: var(--card); transition: background .15s, color .15s; }
+  .ways .main, .ways a:hover { background: var(--ink); color: var(--card); } .ways .main:hover { background: var(--accent); }
 
   @media (max-width: 900px) {
-    .lt { --col: 100%; --tree: min(160vw, 75svh); --orb-size: 64px; }
     .end { justify-content: flex-end; min-height: max(100svh, 700px); }
     .part { max-width: 44rem; padding-right: var(--pad); }
     dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }
   /* a phone on its side: the crown takes the right half, the first screen's text the left */
-  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 90vw; } .end { min-height: 100svh; } .end > * { max-width: 45vw; } }
+  @media (max-width: 900px) and (orientation: landscape) { .end { min-height: 100svh; } .end > * { max-width: 45vw; } }
 </style>

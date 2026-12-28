@@ -3,87 +3,23 @@
 import { letter } from '../../data/content';
 import type { Note } from '../../lib/notes';
 const { notes } = Astro.props as { notes: Note[] };
-const { title, more, close } = letter.notes;
+const { title, more } = letter.notes;
 ---
 
-<div class="wall" data-notes>
+<div class="wall">
   <h3>{title}</h3>
   <div class="sheets" data-count={notes.length}>
     {notes.map((n) => (
-      <figure class:list={{ placeholder: n.placeholder }}>
+      <figure data-paper class:list={{ placeholder: n.placeholder }}>
         <blockquote>{n.quote}</blockquote>
-        <figcaption data-from>{n.from}</figcaption>
+        <figcaption data-title>{n.from}</figcaption>
         {/* folds open in place without JS; the script swaps it for a button that opens the letter */}
         <details><summary>{more}</summary><div data-full>{n.full.map((p) => <p>{p}</p>)}</div></details>
         <button type="button" class="more" aria-haspopup="dialog" hidden>{more}</button>
       </figure>
     ))}
   </div>
-  <dialog class="letter" aria-label={title}>
-    <header><p data-who></p><button type="button" data-close>{close}</button></header>
-    <div data-body></div>
-  </dialog>
 </div>
-
-<script>
-  import { openModal } from '../../lib/modal';
-
-  document.querySelectorAll<HTMLElement>('[data-notes]').forEach((wall) => {
-    const sheet = wall.querySelector('dialog')!;
-    let opened: HTMLElement | undefined;
-
-    // The note and the letter share a name, so the browser grows one into the other.
-    const morph = async (from: HTMLElement, to: HTMLElement, change: () => void) => {
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
-      from.style.viewTransitionName = 'lt-letter';
-      const run = document.startViewTransition(() => {
-        from.style.viewTransitionName = '';
-        change();
-        to.style.viewTransitionName = 'lt-letter';
-      });
-      run.ready.catch(() => {}); // skipped, because the next one started
-      await run.finished.catch(() => {});
-      to.style.viewTransitionName = '';
-    };
-    const close = () => {
-      const note = opened;
-      if (!note || !sheet.open) return;
-      opened = undefined;
-      // do not wait for the `close` event in here: the browser holds it back until the update is done
-      morph(sheet, note, () => {
-        note.style.visibility = ''; // before closing, so focus can return to its button
-        sheet.close();
-      });
-    };
-    wall.querySelectorAll('figure').forEach((note) => {
-      const button = note.querySelector<HTMLButtonElement>('.more')!;
-      note.querySelector('details')!.hidden = true;
-      button.hidden = false;
-      button.addEventListener('click', () => {
-        sheet.querySelector('[data-who]')!.textContent = note.querySelector('[data-from]')!.textContent;
-        sheet.querySelector('[data-body]')!.replaceChildren(note.querySelector('[data-full]')!.cloneNode(true));
-        opened = note;
-        morph(note, sheet, () => {
-          note.style.visibility = 'hidden'; // it became the letter
-          openModal(sheet);
-          sheet.scrollTop = 0;
-        });
-      });
-    });
-    sheet.addEventListener('click', (e) => {
-      if (e.target === sheet || (e.target as Element).closest('[data-close]')) close(); // the backdrop, or the button
-    });
-    sheet.addEventListener('cancel', (e) => { // Esc
-      e.preventDefault();
-      close();
-    });
-    // the browser may close it by itself, without the steps above
-    sheet.addEventListener('close', () => {
-      if (opened) opened.style.visibility = '';
-      opened = undefined;
-    });
-  });
-</script>
 
 <style>
   .wall { padding-inline: var(--pad); margin-top: 9svh; }
@@ -98,16 +34,4 @@ const { title, more, close } = letter.notes;
   summary, .more { cursor: pointer; width: fit-content; padding: 8px 0; font-family: var(--sans); font-weight: 600; color: var(--accent); }
   .more { text-decoration: underline; text-underline-offset: 4px; }
   details[hidden], .more[hidden] { display: none; }
-
-  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0 clamp(20px, 4vw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--card); color: var(--ink); }
-  .letter::backdrop { background: rgba(16, 10, 28, .6); }
-  .letter header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 12px; background: inherit; font-family: var(--sans); }
-  .letter header p { font-weight: 660; line-height: 1.25; } .letter header button { flex: none; padding: 9px 16px 7px; font-weight: 600; background: var(--ink); color: var(--card); }
-  .letter [data-body] :global(p) { margin-bottom: .8em; text-wrap: pretty; }
-
-  :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: light-dark(#fffaf5, #2b3167); }
-  /* fill the growing paper instead of stretching the words */
-  :global(::view-transition-old(lt-letter)), :global(::view-transition-new(lt-letter)) { width: 100%; height: 100%; object-fit: cover; object-position: top left; overflow: clip; mix-blend-mode: normal; }
-  /* one text leaves before the other arrives */
-  :global(::view-transition-old(lt-letter)) { animation-duration: .1s; } :global(::view-transition-new(lt-letter)) { animation-duration: .2s; animation-delay: .1s; }
 </style>
