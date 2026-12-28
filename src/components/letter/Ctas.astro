@@ -1,0 +1,21 @@
+---
+// The one look for every call to action: bold words in the accent colour, no box, no line. They turn to ink under the pointer.
+// An item with `href` is a link, one without is a button. Its other keys become attributes.
+interface Props {
+  items: ({ text: string; href?: string } & Record<string, unknown>)[];
+  as?: 'p' | 'nav';
+  [attribute: string]: unknown;
+}
+const { items, as: Row = 'p', ...rest } = Astro.props;
+---
+
+<Row class="ways" {...rest}>
+  {items.map(({ text, ...attributes }) => (attributes.href ? <a {...attributes}>{text}</a> : <button type="button" {...attributes}>{text}</button>))}
+</Row>
+
+<style>
+  .ways { display: flex; flex-wrap: wrap; gap: 4px 1.7em; font-family: var(--sans); font-size: 1.2em; }
+  .ways > * { padding: 9px 0; font-weight: 700; line-height: inherit; text-decoration: none; color: var(--accent); transition: color .2s; }
+  .ways > :hover { color: var(--ink); } .ways > [hidden] { display: none; }
+  @media (max-width: 900px) { .ways { column-gap: 1.1em; font-size: 1.08em; } }
+</style>

@@ -1,36 +1,38 @@
 ---
-// Document shell shared by the real routes and the prototype comparison route.
-// Each variant declares its own font stack so a visitor only downloads what that page uses.
+// Document shell shared by every page: SEO, fonts, reset.
 import '../styles/global.css';
 import '../styles/fonts.css';
 import { profile } from '../data/content';
-import { PRELOAD_FONTS, type VariantKey } from '../data/variants';
+import { day, night } from '../lib/themes';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Remote stylesheet URL, or null when the variant's faces are self-hosted. */
-  fonts: string | null;
-  variant: string;
   noindex?: boolean;
+  /** Extra font files to preload, for the page that uses them. */
+  fonts?: string[];
+  /** The page has a light and a dark theme. */
+  themed?: boolean;
 }
 
 const {
   title = `${profile.name}'s Portfolio`,
-  description = `${profile.role} in ${profile.location}. Micro-frontends, build systems and production ownership — ${profile.years}+ years.`,
-  fonts,
-  variant,
+  description = `${profile.role} in ${profile.location}. Frontend, platform architecture, infrastructure and AI workflows. ${profile.years}+ years.`,
   noindex = false,
+  fonts = [],
+  themed = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL('https://tejasshekar.vercel.app');
+const site = Astro.site!; // set in astro.config.mjs
 const canonical = new URL(Astro.url.pathname, site).toString();
+
+// the browser's own bar gets the colour of the top of the first sky
+const top = (theme: typeof day) => theme['--sky-1'].match(/#[0-9a-f]{6}/)![0];
+const sky: Record<string, string> = { light: top(day), dark: top(night) };
 
 // Open Graph requires absolute URLs. A relative path here silently breaks every link
 // preview — WhatsApp, Slack and LinkedIn all drop the image rather than resolving it.
 const ogImage = new URL('/avatar.jpeg', site).toString();
-
-const preloadFonts = PRELOAD_FONTS[variant as VariantKey] ?? [];
 ---
 
 <!doctype html>
@@ -49,39 +51,63 @@ const preloadFonts = PRELOAD_FONTS[variant as VariantKey] ?? [];
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary" />
 
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     {/*
       `crossorigin` is mandatory on a font preload even for same-origin files. Fonts are
       always fetched in CORS mode, so a preload without it lands in a different cache
       partition than the real request and the file is downloaded twice.
     */}
-    {preloadFonts.map((href) => (
-      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
-    ))}
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    {themed && <><meta name="color-scheme" content="light dark" />
+    {['light', 'dark'].map((own) => <meta name="theme-color" content={sky[own]} media={`(prefers-color-scheme: ${own})`} data-own={own} data-light={sky.light} data-dark={sky.dark} />)}
+    {/* the reader's own choice of theme, before the first paint. `lib/theme.ts` sends the event. */}
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        const paint = (choice) => {
+          if (choice) root.dataset.theme = choice;
+          else delete root.dataset.theme;
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = m.dataset[choice || m.dataset.own]; });
+        };
+        const saved = () => {
+          try { return ['light', 'dark'].find((t) => t === localStorage.getItem('theme')); } catch { return undefined; }
+        };
+        paint(saved());
+        addEventListener('theme', (e) => paint(e.detail));
+        addEventListener('pageshow', (e) => { if (e.persisted) paint(saved()); });
+      }
+    </script></>}
 
-    {/* Only the prototype-only variants still reach for Google Fonts. */}
-    {fonts && (
-      <>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="stylesheet" href={fonts} />
-      </>
-    )}
+    {/* fetch the other page when a link to it is hovered, so the transition starts at once */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: ['/', '/resume'] }, eagerness: 'moderate' }] })} />
   </head>
-  <body data-variant={variant}>
+  <body>
     <slot />
   </body>
 </html>
 
 <style is:global>
   html { scroll-behavior: smooth; }
-  body { margin: 0; }
-  /* Every variant has a fixed/sticky header, so anchor jumps would tuck the heading under it. */
-  section[id], footer[id] { scroll-margin-top: 96px; }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
+  /*
+   * Moving between pages: the tree stays, the paper changes. The names exist only during a page change
+   * (type `page`), so the note that grows into a letter inside a page is not affected.
+   * Browsers without this just load the next page.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; types: page; }
   }
+  html:active-view-transition-type(page) {
+    & .scene { view-transition-name: scene; }
+    & [data-page='letter'] { view-transition-name: page-letter; }
+    & [data-page='paper'] { view-transition-name: page-paper; }
+  }
+  ::view-transition-group(scene) { animation-duration: .5s; }
+  ::view-transition-old(page-letter), ::view-transition-old(page-paper) { animation: page-out .22s ease-in both; }
+  ::view-transition-new(page-letter), ::view-transition-new(page-paper) { animation: page-in .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes page-out { to { opacity: 0; transform: translateY(3vh); } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(7vh); } }
 </style>

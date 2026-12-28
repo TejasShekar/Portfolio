@@ -1,10 +1,8 @@
 ---
-// Shipping route A of the A/B test — "Minimal + Punctuation".
 import Shell from '../layouts/Shell.astro';
-import MinimalPunctuation from '../variants/MinimalPunctuation.astro';
-import { FONTS } from '../data/variants';
+import Letter from '../components/letter/Letter.astro';
 ---
 
-<Shell fonts={FONTS.e} variant="e">
-  <MinimalPunctuation />
+<Shell fonts={['eczar']} themed>
+  <Letter />
 </Shell>

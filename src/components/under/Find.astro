@@ -1,0 +1,36 @@
+---
+// One of the smaller projects.
+import { projects } from '../../data/content';
+
+const { id } = Astro.props as { id: string };
+const project = projects.find((p) => p.id === id)!;
+---
+
+<article class="find">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    {id === 'admin' && <g><path class="metal" d="M52 6h16v16h-16zM88 20l10 10l-9 9l-10-10z" /><circle class="gold" cx="60" cy="68" r="46" /><circle class="face" cx="60" cy="68" r="35" /><path class="slice" d="M60 68V33A35 35 0 0 1 94 60Z" /><path class="hand" d="M60 68V42M60 68l18-6" /></g>}
+    {id === 'campaigns' && <g><path class="wood" d="M12 58h96v48h-96z" /><path class="lid" d="M12 52q0-32 30-32h36q30 0 30 32z" /><path class="gold" d="M8 50h104v10H8zM52 48h16v24h-16z" /><path class="hand" d="M60 58v6" /><circle class="gold" cx="24" cy="106" r="9" /><circle class="gold" cx="41" cy="109" r="7" /></g>}
+    {id === 'claims' && <g><path class="wood" d="M8 24h38l10 12h56v72H8z" /><path class="face" d="M22 14h72v66H22z" /><path class="write" d="M36 32h44M36 48h26" /><path class="lid" d="M4 56h112l-8 52H12z" /><path class="pale" d="M46 82l10 10l20-22" /></g>}
+    {id === 'admin-tools' && <g><path class="lid" d="M42 20h36v14h-10v-4H52v4H42z" /><path class="wood" d="M8 34h104v70H8z" /><path class="gold" d="M8 58h104v12H8z" /><path class="face" d="M50 52h20v24H50z" /><path class="hand" d="M60 60v8" /></g>}
+    {id === 'agents' && <g><path class="good" d="M20 8h80v104H28q-8 0-8-8z" /><path class="face" d="M28 98h72v14H28q-6 0-6-7t6-7z" /><path class="pale" d="M38 36l6 6l11-13M66 36h20M38 66l6 6l11-13M66 66h20" /></g>}
+    {id === 'security' && <g><path class="metal" d="M60 6l46 16v34q0 40-46 58q-46-18-46-58V22z" /><path class="good" d="M60 20l33 11v26q0 28-33 42q-33-14-33-42V31z" /><path class="pale" d="M43 58l12 13l23-26" /></g>}
+    {id === 'errors' && <g><path class="gold" d="M60 10q32 0 32 40v24l12 16H16l12-16V50q0-40 32-40z" /><path class="lid" d="M46 96h28q-2 14-14 14t-14-14z" /><path class="write" d="M52 38q-8 4-8 18" /></g>}
+  </svg>
+  <div>
+    <h4>{project.title}</h4>
+    <p>{project.subtitle}</p>
+  </div>
+</article>
+
+<style>
+  .find { position: relative; z-index: 1; }
+  svg { width: clamp(90px, 17svh, 200px); transform: rotate(-9deg); margin-bottom: 4vh; }
+  h4 { font-size: clamp(23px, 1.8vw, 32px); line-height: 1.1; font-weight: 670; font-stretch: 88%; margin-bottom: .45em; text-wrap: balance; }
+  p { text-wrap: pretty; margin-bottom: .6em; }
+  .gold { fill: #e0a43c; } .metal { fill: #c3b4a6; } .face { fill: #f8ead9; } .slice { fill: #e58fb0; }
+  .hand { stroke: #2b1420; stroke-width: 6; stroke-linecap: round; } .wood { fill: #c9764a; } .lid { fill: #a8553a; } .good { fill: #3f9c93; } .write { fill: none; stroke: #2b1420; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .pale { fill: none; stroke: #f8ead9; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 1040px) {
+    .find { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 16px; padding: 16px 16px 8px; background: #2a1219; border-radius: 12px; }
+    svg { width: 100%; margin: 0; } h4 { font-size: 21px; } p { font-size: 16px; line-height: 1.4; }
+  }
+</style>

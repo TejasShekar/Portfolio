@@ -1,0 +1,74 @@
+---
+// Words from people I worked with there, on paper notes taped to the wall.
+import { letter } from '../../data/content';
+import type { Note } from '../../lib/notes';
+const { notes } = Astro.props as { notes: Note[] };
+const { title, more } = letter.notes;
+---
+
+<div class="wall" data-notes>
+  <h3>{title}</h3>
+  <div class="sheets" data-count={notes.length}>
+    {notes.map((n) => (
+      <figure class:list={{ placeholder: n.placeholder }}>
+        <blockquote>{n.quote}</blockquote>
+        <figcaption data-from>{n.role}, {n.company}</figcaption>
+        {/* folds open in place without JS; the script swaps it for a button that opens the letter */}
+        <details><summary>{more}</summary><div data-full>{n.full.map((p) => <p>{p}</p>)}</div></details>
+        <button type="button" class="more" aria-haspopup="dialog" hidden>{more}</button>
+      </figure>
+    ))}
+  </div>
+  <dialog class="letter" aria-label={title}>
+    <header><p data-who></p><button type="button" data-close aria-label={letter.close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg></button></header>
+    <div data-body></div>
+  </dialog>
+</div>
+
+<script>
+  import { growNotes } from '../../lib/modal';
+
+  document.querySelectorAll<HTMLElement>('[data-notes]').forEach((wall) => {
+    const letter = wall.querySelector('dialog')!;
+    growNotes(letter, wall.querySelectorAll('figure'), 'us-letter', (note) => {
+      letter.querySelector('[data-who]')!.textContent = note.querySelector('[data-from]')!.textContent;
+      letter.querySelector('[data-body]')!.replaceChildren(note.querySelector('[data-full]')!.cloneNode(true));
+    });
+  });
+</script>
+
+<style>
+  .wall { padding-inline: var(--pad) calc(var(--pad) + 24px); }
+  h3 { font-size: clamp(27px, 2.2vw, 40px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin: .3em 0 5svh; }
+  .sheets { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4svh 2.6vw; } .sheets[data-count='1'] { grid-template-columns: minmax(0, 46vw); }
+  figure { position: relative; isolation: isolate; margin: 0; padding: 1.8em 1.5em 1em; color: var(--ink); }
+  /* only the paper is tilted: browsers draw rotated text blurry */
+  figure::after { content: ''; position: absolute; inset: 0; z-index: -1; background: #f8ead9; transform: rotate(-.8deg); } figure:nth-child(even)::after { transform: rotate(.9deg); }
+  figure::before { content: ''; position: absolute; top: -13px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: #e8b04ad9; }
+  .placeholder::after { background: repeating-linear-gradient(-45deg, #f8ead9 0 18px, #f1dcc2 18px 36px); }
+  blockquote { margin: 0 0 1em; font-size: 1.12em; line-height: 1.4; font-weight: 540; text-wrap: pretty; } figcaption { line-height: 1.4; font-weight: 700; }
+  details { margin-top: .5em; } details p { margin-bottom: .6em; }
+  summary, .more { cursor: pointer; width: fit-content; padding: 8px 0; font-weight: 600; color: #7a3324; }
+  .more { margin-top: .3em; text-decoration: underline; text-underline-offset: 4px; } summary:hover, .more:hover { color: var(--ink); }
+  details[hidden], .more[hidden] { display: none; }
+
+  .letter { box-sizing: border-box; width: min(740px, 100% - 32px); max-width: none; max-height: 80dvh; margin: auto; padding: 0 clamp(20px, 4vw, 40px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: #f8ead9; color: var(--ink); }
+  .letter::backdrop { background: rgba(20, 8, 12, .74); }
+  .letter header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 12px; background: inherit; }
+  .letter header p { font-weight: 700; line-height: 1.25; } .letter header button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; } .letter header svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .letter [data-body] :global(p) { margin-bottom: .8em; text-wrap: pretty; }
+
+  :global(::view-transition-group(us-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: #f8ead9; }
+  /* fill the growing paper instead of stretching the words */
+  :global(::view-transition-old(us-letter)), :global(::view-transition-new(us-letter)) { width: 100%; height: 100%; object-fit: cover; object-position: top left; overflow: clip; mix-blend-mode: normal; }
+  /* one text leaves before the other arrives */
+  :global(::view-transition-old(us-letter)) { animation-duration: .1s; } :global(::view-transition-new(us-letter)) { animation-duration: .2s; animation-delay: .1s; }
+
+  @media (min-width: 1041px) { [data-count='1'] blockquote { font-size: 1.5em; line-height: 1.32; } }
+  @media (max-width: 1040px) {
+    .wall { width: var(--room-w); margin-inline: auto; padding: 14px 6px 0; } .sheets, .sheets[data-count='1'] { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    h3 { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; } /* the tab already says it */
+    figure { padding: 1.5em 1.2em .7em; } blockquote { font-size: 1.05em; }
+  }
+  @media (min-width: 560px) and (max-width: 1040px) and (orientation: landscape) { .wall { width: auto; margin-inline: var(--pad); } }
+</style>

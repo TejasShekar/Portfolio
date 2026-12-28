@@ -6,39 +6,37 @@ and the mistakes that are easy to repeat.
 
 ## Where this stands
 
-Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). Two designs ship:
-variant E (`src/variants/MinimalPunctuation.astro`) at `/`, variant F
-(`src/variants/PosterPrecision.astro`) at `/poster`. `a`–`d` are earlier explorations kept
-only for comparison at `/prototype/*`.
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One public design, and an older one at a private address:
 
-These are measured, not aspirational — treat them as the regression baseline and re-check
-after any change to fonts, CSS delivery, or the client bundle:
+- `/`: the career as a story under one big tree: amber autumn in light, pink blossom by moonlight in dark. Tejas chose that pair. `src/components/letter/Letter.astro` is the page, copy is
+  `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
+  Light and dark follow the system setting. A tap on the sun or the moon switches them (easter egg, `World.astro`): the choice is
+  saved, and forgotten again when it equals the system setting. In the dark the moon is the only light: no lamps.
+  The first screen starts with the landscape alone, then the words come one by one (CSS only, any input ends it,
+  and it is skipped when coming back). No numbers, no signature (that is at the end), no header. The terminal, the devtools helper
+  and the contribution snapshot were removed in December 2026: they pulled people out of the story.
+- `/resume` (`noindex`, `/text` redirects to it) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
+  `experience` in `content.ts`. `/resume` should print on one A4 page.
 
-| | `/` and `/poster` |
-|---|---|
-| Accessibility / Best Practices / SEO | 100 / 100 / 100, **0 failed audits** |
-| LCP | 152 ms (TTFB 43 ms + render delay 109 ms) |
-| CLS | 0.00 |
-| Render-blocking savings still available | **0 ms** |
-| Third-party origins | **0** — fonts are self-hosted in `public/fonts/` |
-| JS transferred | 16.3 KB |
-| JS in `dist/_astro` excluding the React chunk | 55,144 bytes |
+- The street in cross-section (the `feat/portfolio-v2` design, `src/components/under/`) lives on at a private address, read from
+  `STREET_PATH` by `src/pages/[street].astro`. **Never write the address in the repo**, a commit, robots.txt or a link: the repo is
+  public. It shares projects, recommendations and the signature with the home page; the rest of its copy is in `street.ts`.
 
-If a change makes third-party origins non-zero, or puts anything render-blocking on the
-critical path that isn't the site's own CSS, it has regressed the thing this site was tuned
-for. `/prototype/*` is deliberately exempt: it scores lower because of its `noindex` and the
-React runtime, and both die with the switcher.
+Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
+git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
+
+Keep **0 third-party origins** and nothing render-blocking except the site's own CSS.
+The old Lighthouse baseline was for the removed designs. The new page has not been measured on
+the deployment yet: do that after it ships and record the numbers here.
 
 ## Outstanding
 
-- **Delete prototypes `a`–`d`.** The single biggest remaining win: it removes
-  `client.CS_NhApi.js` (184 KB), `PrototypeSwitcher.tsx`, `src/pages/prototype/` and the
-  `@astrojs/react` integration — i.e. all React. It also stops the four dead variants taxing
-  every cross-cutting edit; the email removal had to touch all seven files. Waiting only on
-  Tejas confirming the A/B is settled.
+- **Measure the new `/` on the deployment** and write the baseline above.
+- **Test on Safari, Firefox and a real iPhone.** Everything so far was checked in Brave (Chromium) only.
+- **Set `STREET_PATH` in Vercel**, or the street page is not built there.
 - **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
   in `package.json` already wins, so every build logs a warning that the dashboard value is
-  being ignored. Fix it in the dashboard — do NOT delete `engines`, which would hand runtime
+  being ignored. Fix it in the dashboard. Do NOT delete `engines`, which would hand runtime
   control to a setting invisible from the code.
 
 ## Running
@@ -47,14 +45,11 @@ React runtime, and both die with the switcher.
 bun run dev -- --background # manage with: bun run astro dev stop | status | logs
 bun run build             # must stay adapter-free and fully static
 bun run test              # vitest, pure logic only — no DOM, no browser
+bun run check             # type check
 ```
 
-**Never run `bun run build` while a dev server is up.** Both share `node_modules/.vite`, but
-build sets `NODE_ENV=production`, so it rewrites the dev server's prebundled dependencies in
-production mode. React notices: its `jsx-dev-runtime` entry is a `NODE_ENV` conditional whose
-production half sets `exports.jsxDEV = void 0`, so hydration throws and React wipes the island
-— the prototype switcher renders server-side, flashes, and vanishes. Recover with
-`rm -rf node_modules/.vite` and restart.
+Avoid `bun run build` while a dev server is up: both share `node_modules/.vite`. If the dev page
+breaks afterwards, `rm -rf node_modules/.vite` and restart it.
 
 Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 
@@ -64,39 +59,77 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   query-param version of the prototype route did exactly that and made the site
   undeployable; it was replaced with `getStaticPaths` over a path param. Query strings
   cannot exist at build time — if you need per-URL variation, use a path segment.
-- **No React on `/` or `/poster`.** The only React island is `PrototypeSwitcher.tsx`, confined
-  to `/prototype/*`. Adding a React component to a shipping route pulls a ~180 KB runtime and
-  defeats the reason Astro was chosen.
-- **One command registry.** `src/lib/shell.ts` is the single source of truth for terminal
-  commands. `Terminal.astro` and `consoleEgg.ts` are both *renderers* over it. Never add a
-  command to one without the other — the shared registry exists to make that impossible.
+- **No UI framework runtime.** Sections are Astro components with small scripts. A React island would
+  add about 180 KB for nothing.
+- **Placeholders never ship.** `publishable()` in `src/lib/notes.ts` drops recommendations marked
+  `placeholder` from production builds. A made-up quote must never go live.
+- **Reading more never changes the page height.** The sky follows the scroll position, so a taller page moves
+  the sun. Long text opens in the one dialog (`Sheet.astro`), never in a fold inside the page.
+- **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three
+  skies, in both themes; a test checks it. The tree must not pass behind text: it moves aside after the first screen.
+- **Tejas is a "Software Engineer" here, not a "Frontend Engineer".** Past job titles stay as they were. Do not
+  write "full-stack" or "AI engineer" until there is shipped work to show for it.
+- **Years of experience include freelancing** and equal the sum of the dates in `experience`. The résumé says how
+  many were full-time and how many freelance. Keep both honest.
+- **Work cards and recommendations must look different.** Work is straight, plain paper (`--card`); a
+  recommendation is tinted post with a stamp (`--note`). A work card shows only a title and a subtitle that say
+  what the work was and what it changed (a test limits the length). It does not open: how the work was done is for the interview. The dialog is only for recommendations.
+- **Pink only at night.** In light it read as girly, so light is amber and navy. Both keep the sharp ridges, the wood
+  rings and the heavy trunk.
+- **Links to act on have no box behind them.** They are bold words in the accent colour, no underline, and turn to ink on hover: no glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
+- **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
+  choice. Add a variable to both themes instead (a test compares them).
+- **Sound is on by default.** The page tries to play at once; where the browser refuses, it starts at the first tap, click or key.
+  The switch shows what is really heard, never the setting. Turning it off is remembered.
+  Whenever it plays, its switch must be reachable. It is generated in `ambience.ts`: no audio files. There is no wind on
+  purpose: three generated versions sounded like waves or a growling animal.
+- **Units.** Nothing in the flow of a page that scrolls may use `dvh`, not even the first screen: a phone hides its bar when the first scroll
+  ends, `dvh` grows, and everything below jumps down (this shipped once). Use `svh` there. `dvh` is for the dialog and the 404 page, `lvh` for
+  the scenery, `dvw` for widths. For the same reason, no `max-height` media query that changes the layout of an upright phone.
+- **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
+- **The icon is one drawing in three files:** `favicon.svg` (follows the system theme), `favicon.ico` and `apple-touch-icon.png`
+  (day colours, made from the SVG). Change them together, and look at 16px.
+- **Everything is in the HTML from the start.** Parts below the first screen are only hidden by a script (`.later`)
+  until the reader reaches them. Do not load them later or use `content-visibility`: both change the page height.
+- **Page transitions live in `Shell.astro`**, under the type `page`, so they never touch the in-page one
+  (`lt-letter`). `/`, `/resume` and the 404 page share `World.astro`, so the tree stays while the paper changes.
+- **The signature's font (Fabulouscity) is free for personal use only.** Tejas knows and is fine with that. Change
+  the font before this site is used for anything commercial.
+- **The signature is a font outline, on purpose.** Never make it look like Tejas's real one.
+- **Recommendations are quoted, not edited.** `quote` must be whole sentences from `full`; a test checks.
+  Never add the writers' names, photos or current employers: Tejas keeps them private.
 
 ## Content and claims
 
 All copy lives in `src/data/content.ts`. Two standing rules:
 
 - **No phone number, no email address, no résumé PDF in the repo.** All three were removed
-  deliberately — this may become public and git history is forever. LinkedIn and GitHub are
+  deliberately: the repo is public and git history is forever. LinkedIn and GitHub are
   the entire contact path, and both are already-public profiles. `profile.email` no longer
-  exists; do not reintroduce it, including in `mailto:` links or the shell's `open` targets.
+  exists; do not reintroduce it, including in `mailto:` links.
 - **Only claim work Tejas shipped himself.** The EKS preprod cutover is *not* his to claim:
   he did the analysis and the runbook, but the delivered work was done by others. This was
   asserted incorrectly once and had to be retracted. For the Onsurity design system, say he
   *contributed to its development* (the résumé wording); never claim sole ownership, or that
-  he shipped the released version, which others reworked. Project 05 (Amplify/CloudFront →
+  he shipped the released version, which others reworked. For the
+  Hyperface TypeScript migration, say it was types only: the types came from the frontend code, not from schemas or
+  the APIs. He led it and wrote half of the pull requests. Use only facts that are safe to share: no customer, bank
+  or teammate names, no internal system names, no open security problems. Project 05 (Amplify/CloudFront →
   bare metal, completed before he left) and the npm→pnpm migration are confirmed his.
 
 ## Tests
 
-`bun run test` covers the three pure modules where a regression would otherwise be silent:
-`tones.ts` (the card colouring), `shellData.ts` (the payload escaping), `shell.ts` (the
-command registry, plus a guard that no email address can reappear in its output). Deliberately
-no DOM or component tests — everything visual in this repo has been verified by driving a real
-browser, and a jsdom approximation would give false confidence about layout and cascade order,
+`bun run test` covers the pure modules where a regression would otherwise be silent:
+`letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
+published, quotes are verbatim, years match the dates, text is readable on every sky, no email or phone number in the content),
+`street.test.ts` (the same for the street page), `pager.test.ts` (one gesture, one screen) and
+`ambience.test.ts` (the generated sound).
+Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
+real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
 
-The suite is mutation-checked: removing the adjacency constraint from `scatterTones`, dropping
-the `<` escape from `serialise`, or reintroducing an email each make it fail. If you add a test
+The suite is mutation-checked: editing a quote, dropping a project from its job, or adding an email
+address to the content each make it fail. If you add a test
 here, break the code on purpose once and confirm it goes red — a green test that cannot fail is
 worse than no test, because it reads as coverage.
 
@@ -104,17 +137,30 @@ worse than no test, because it reads as coverage.
 
 Each of these cost real time and is still a live hazard in this codebase.
 
+- **`100vh` is taller than a phone's screen** while the browser's bars are visible. `min-height: 100vh` on `body` made the 404 page scroll with
+  nothing below it.
 - **`1fr` / `flex: 1` won't shrink below content.** Grid tracks and flex items default their
-  minimum to `auto` (= min-content). The 53-column heatmap blew the layout out sideways until
-  `minmax(0, 1fr)`; the terminal body refused to scroll until `min-height: 0`.
+  minimum to `auto` (= min-content). Use `minmax(0, 1fr)`, and `min-height: 0` or `min-width: 0` on flex items.
 - **Astro scopes styles to template elements.** Nodes created in JS never receive the
   `data-astro-cid-*` attribute, so a plain `.ln {}` rule silently doesn't apply. Anchor on a
-  template element and use `:global()` — see `Terminal.astro`.
+  template element and use `:global()`. A node cloned from a template keeps its attribute (`Sheet.astro`
+  relies on that).
 - **`filter` applies to the whole element**, `box-shadow` included. `grayscale()` on an `<img>`
   desaturates its accent-coloured shadow. Decoration on a wrapper, filter on the content.
-- **Lenis owns the wheel.** `overflow: hidden` on `<html>` does not stop it, because it isn't
-  using native scrolling. Overlays must call `window.__lenis.stop()` and mark their scrollable
-  region `data-lenis-prevent`.
+- **The CSS minifier breaks scroll-driven animations written with the `animation` shorthand.** It folds the
+  timeline into it (browsers reject that) or adds a 0s duration (finished before the first scroll). Use
+  separate properties with a real duration, and check the built page, not the dev server.
+- **Scroll timelines are not everywhere.** `Scene.astro` has a second path (`data-at`) for browsers without
+  them and for reduced motion. Change both together.
+- **No scroll area inside a page section.** Nobody can tell which one the wheel will move. Long text
+  opens in a dialog through `lib/modal.ts`, which holds the page still.
+- **Test short windows too.** A 1366x768 laptop leaves about 600 to 650px for the page. The landing screen
+  was checked only at full screen heights and lost its grass there.
+- **Never wait for a dialog's `close` event inside `startViewTransition`.** The browser holds the event
+  back until the update is done, so the transition times out.
+- **Rotated text looks blurry.** Tilt the paper behind it (a pseudo-element), never the text.
+- **Build the finished state first.** Room markup must read correctly without JS and with reduced
+  motion; scripts only rewind and replay it. "A table for one" once showed a full table there.
 - **`overflow-x: hidden` hides bugs rather than fixing them.** It masked the hero name being
   clipped instead of scrolled. Audit overflow with it temporarily off.
 - **Measure font metrics, don't guess.** Variable-font advance widths change with the `wdth`
@@ -122,12 +168,6 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **Scroll-driven effects must not change layout.** The printer's feed height was derived from
   scroll progress *and* fed back into it — a loop. Animate `clip-path` or `transform`, never a
   property that resizes the element the measurement depends on.
-- **`auto-fit` makes column count unknowable at build time.** The poster's card colours are
-  solved as a graph colouring (`src/lib/tones.ts`), and vertical adjacency is `i + columns` —
-  so the grid had to be pinned to explicit column counts. `CARD_COLUMNS` in
-  `PosterPrecision.astro` must mirror the `.cards` breakpoints; the solver throws at build
-  time if a new breakpoint makes the constraint unsatisfiable. Four tones support at most
-  three distinct column counts.
 - **Same-specificity conflicts are decided by source order, and the source hides that.** Two
   bugs shipped this way and neither was visible while reading the file. `.sheet { transform:
   none }` sat harmlessly in a media query until `transform` became the printer's hiding
@@ -136,38 +176,17 @@ Each of these cost real time and is still a live hazard in this codebase.
   specificity** — it gates, it does not weigh. Overrides belong adjacent to what they
   override. After changing *how* something works, dump every built rule touching that property
   and read it in cascade order: `grep -o "\.sel\[[^]]*\]{[^}]*}" dist/_astro/*.css`.
-- **A bundler moving code looks exactly like a bundler removing it.** Cutting the `contrib`
-  import from both variants made `contrib.DoyEDjRX.js` disappear and saved 41 bytes — the data
-  had relocated into the Terminal chunk, which went 2,741 → 43,625. Chunk boundaries are an
-  implementation detail that shifts whenever the import graph does. **Only the total means
-  anything**: `find dist/_astro -name '*.js' -exec stat -f %z {} \; | paste -sd+ - | bc`.
-- **Client-side imports hide in shared components.** The importer above was `Terminal.astro`,
-  pulled in *by* the variants. When tracing what's in a bundle the unit is the module graph,
-  not the file you're editing.
+- **A bundler moving code looks exactly like a bundler removing it.** A file can disappear while its content moves
+  into another chunk. **Only the total means anything**: `cat dist/_astro/*.js | wc -c`. Shared components import
+  client code too, so follow the module graph, not the file you are editing.
 - **`bun run build` is not a typecheck.** Astro strips types without checking them, so a stale
-  `profile.email` compiles clean and ships `mailto:undefined`. `astro check` needs a dep that
-  isn't installed. For logic, execute the module — `node --experimental-strip-types` over a
-  copy with relative imports given extensions, or a vitest file.
+  `profile.email` once compiled clean and shipped `mailto:undefined`. Run `bun run check` (CI does too).
+  It needs TypeScript 6: `astro check` does not work with 7 yet.
 - **Astro does not scope `@keyframes` names.** Selectors get `data-astro-cid-*`; animation
-  names stay global. Two `slide` and two `up` already exist across variants, harmless only
-  because each page loads one variant's CSS. A shared component defining a common name would
+  names stay global. Prefix them (`lt-`, `us-`). A shared component defining a common name would
   be silently hijacked.
-- **`obj[userInput]` walks the prototype chain.** `open` indexed an object literal, so `open
-  constructor` and `open __proto__` passed a truthiness guard and reached `window.open()`.
-  `open toString` failed only because `.toLowerCase()` mangled it — a guard that passes by
-  coincidence reads as working. Use a `Map` (as `registry` does), `Object.create(null)`, or
-  `Object.hasOwn`.
-- **Don't build console output by concatenating into the format string.** `console.log('%c' +
-  text, style)` let `cat %cFAKE` inject live specifiers. `console.log('%c%s', style, text)`
-  substitutes literally and never re-scans.
-- **`astro:assets` requires `sharp`, and without it the build FAILS rather than degrading.**
-  Tried and reverted: 30 MB of platform binaries on every install and every Vercel build to
-  resize one image. `public/avatar-216.jpeg` is pre-generated instead — `bun run img:avatar`.
-  Revisit only if this repo grows a real image set.
-- **Derived UI state belongs in one slot, not in scrollback.** Tab-completion candidates were
-  appended as output and needed ever-cleverer de-duplication; the fix was a single
-  `.term-hint` element rewritten in place. If you're writing de-dup logic, check whether the
-  thing should have had one instance all along.
+- **`obj[key]` walks the prototype chain.** With a key from outside, `constructor` or `__proto__` passes a truthiness
+  check. Use a `Map` or `Object.hasOwn`, as `fill` in `rooms.ts` does.
 
 ## Verifying a change
 
@@ -175,12 +194,12 @@ Three separate defects in this repo survived "I loaded the page and it looked ri
 are the checks that actually caught things — worth the minutes:
 
 1. **Read the built output, not the source.** Cascade order and chunk totals are both only
-   visible in `dist/`. See the two traps above.
+   visible in `dist/`. See the traps above.
 2. **Break it on purpose.** After adding a test or a guard, mutate the code and confirm it
    goes red. `expect(x).toBeDefined()` passes forever. The suite here is mutation-checked and
    new tests should be too.
-3. **Execute, don't infer.** For anything logic-shaped, run it. The shell registry was
-   verified by calling `createShell` against real content, not by reading it.
+3. **Execute, don't infer.** For anything logic-shaped, run it. The removed shell registry was
+   verified by calling it against real content, not by reading it.
 4. **Never run `bun run build` while a dev server is up** — see Running, above.
 5. **Ask before starting or stopping servers.** Tejas runs `bun run dev` himself and expects to
    keep control of it. Use `bun run preview` on a spare port (4399) for verification and stop it
@@ -190,11 +209,3 @@ are the checks that actually caught things — worth the minutes:
    locally. Use `performance_start_trace` on the live URL; the Lighthouse MCP tool excludes
    Performance. Close unrelated tabs first: a background Vercel dashboard once polluted a
    trace with a phantom 4,712 ms critical path.
-
-## Prototype variants
-
-`src/variants/` holds six designs. `e` (Minimal + Punctuation) and `f` (Poster + Precision)
-ship at `/` and `/poster`; `a`–`d` are earlier explorations kept for comparison during the
-A/B test. When the test concludes, delete the four losers, `PrototypeSwitcher.tsx`,
-`src/pages/prototype/` and the `@astrojs/react` integration — that removes all React from the
-project.

@@ -1,0 +1,71 @@
+---
+// The switch for the sound of the place. The page tries to play it at once. Most browsers refuse that until the
+// visitor taps, clicks or presses a key, so then it starts there. The switch shows what is heard, not what is
+// wanted: silent means crossed out. Once turned off, it stays off on the next visits too.
+---
+
+<button type="button" class="sound" role="switch" aria-checked="false" aria-label="Ambient sound" title="Sound" data-sound>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M4 9.500H7.500L12 5.500V18.500L7.500 14.500H4Z" /><path class="waves" d="M15 9.200Q17 12 15 14.800M17.600 6.800Q21.200 12 17.600 17.200" /><path class="cross" d="M15.500 9.800L20 14.200M20 9.800L15.500 14.200" /></svg>
+</button>
+
+<script>
+  import { isDark, onTheme } from '../../lib/theme';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-sound]')!;
+  let ctx: AudioContext | undefined;
+  let player: Promise<(dark: boolean | undefined) => void> | undefined;
+  let ready = false;
+  let wanted = true;
+  try { wanted = localStorage.getItem('sound') !== 'off'; } catch {}
+
+  const heard = () => wanted && ready && ctx?.state === 'running';
+  const show = () => button.setAttribute('aria-checked', String(heard()));
+
+  const update = async () => {
+    show();
+    if (ctx?.state !== 'running') return; // not allowed yet: nothing to load
+    starts.forEach((type) => removeEventListener(type, start));
+    // the promise is kept, not its result, so the file is asked for and started only once
+    player ??= import('../../lib/ambience').then((m) => m.ambience(ctx!));
+    const play = await player;
+    play(wanted ? isDark() : undefined);
+    ready = true;
+    show();
+  };
+  // no await in here: Safari only lets sound start inside the tap itself
+  const wake = () => {
+    if (!ctx) {
+      ctx = new AudioContext();
+      ctx.addEventListener('statechange', update);
+    }
+    ctx.resume();
+    update();
+  };
+
+  const starts = ['pointerdown', 'pointerup', 'keydown'];
+  const start = (e: Event) => {
+    // a finger that scrolls is not a tap, and the switch speaks for itself
+    if (!wanted || button.contains(e.target as Node) || navigator.userActivation?.isActive === false) return;
+    wake();
+  };
+  starts.forEach((type) => addEventListener(type, start));
+
+  button.addEventListener('click', () => {
+    wanted = !heard(); // a press on a silent switch always plays
+    try { wanted ? localStorage.removeItem('sound') : localStorage.setItem('sound', 'off'); } catch {}
+    wanted ? wake() : update();
+  });
+  onTheme(update);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ctx?.suspend();
+    else if (wanted) wake();
+  });
+  if (wanted && !document.hidden) wake();
+</script>
+
+<style>
+  .sound { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 1px var(--edge); color: #fffaf5; }
+  svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .8; transition: opacity .2s; } .sound:hover svg { opacity: 1; }
+  .box { fill: currentColor; }
+  [aria-checked='false'] .waves, [aria-checked='true'] .cross { display: none; } [aria-checked='true'] svg { color: var(--b4); opacity: 1; }
+</style>

@@ -1,0 +1,97 @@
+---
+import { street } from '../../data/street';
+import Room from './Room.astro';
+
+const copy = street.rooms.machines;
+// x is the machine's centre on the shaft; `module` machines can be pulled out.
+const machines = [
+  { id: 'cra', x: 118, w: 176, name: 'Legacy', sub: 'React, CRA', module: false },
+  { id: 'autopay', x: 314, w: 148, name: 'Autopay', sub: 'v1', module: true },
+  { id: 'checkout', x: 506, w: 148, name: 'Checkout', sub: 'v1', module: true },
+  { id: 'next', x: 702, w: 176, name: 'Modern', sub: 'Next.js, SSR', module: false },
+];
+---
+
+<Room id="machines" copy={copy} status={copy.start} label="Four machines hang from one shared shaft: a legacy React app, Autopay, Checkout and a modern Next.js app.">
+  <clipPath id="us-shaft"><rect x="24" y="150" width="772" height="30" rx="4" /></clipPath>
+  <path class="feed" d="M410 0V150" /><path class="feed-hi" d="M403 0V150" /><path class="joint" d="M384 128h52v26h-52z" />
+          <g clip-path="url(#us-shaft)">
+            <rect class="shaft" x="24" y="150" width="772" height="30" />
+            <g class="threads">{Array.from({ length: 30 }, (_, i) => <path d={`M${-20 + i * 30} 184l18-38`} />)}</g>
+            <rect class="shaft-hi" x="24" y="154" width="772" height="5" />
+          </g>
+          <text class="shaft-label" x="410" y="118" text-anchor="middle" dx="150">shared runtime</text>
+
+          {machines.map((m) => (
+            <g class:list={['machine', { module: m.module }]} data-machine={m.id}>
+              <g class="body">
+                <path class="hanger" d={`M${m.x - 15} 144h30v64h-30z`} />
+                <rect class="case" x={m.x - m.w / 2} y="204" width={m.w} height="236" rx={m.id === 'cra' ? 4 : 16} />
+                <rect class="case-shade" x={m.x + m.w / 2 - 20} y="204" width="20" height="236" rx={m.id === 'cra' ? 4 : 16} />
+                {m.id === 'cra' && [0, 1, 2, 3, 4, 5].map((i) => <circle class="rivet" cx={m.x - 76 + i * 30.4} cy="216" r="3.4" />)}
+                <circle class="well" cx={m.x} cy="282" r={m.module ? 46 : 54} />
+                <g class="wheel" style={`transform-origin:${m.x}px 282px`}>
+                  <circle class="rim" cx={m.x} cy="282" r={m.module ? 36 : 43} />
+                  {[0, 60, 120].map((a) => <path class="spoke" d={`M${m.x - (m.module ? 36 : 43)} 282h${m.module ? 72 : 86}`} transform={`rotate(${a} ${m.x} 282)`} />)}
+                  <circle class="hub" cx={m.x} cy="282" r="9" />
+                </g>
+                <circle class="lamp" cx={m.x + m.w / 2 - 34} cy="224" r="7" />
+                <text class="name" x={m.x} y="378" text-anchor="middle">{m.name}</text>
+                <text class="sub" x={m.x} y="410" text-anchor="middle" data-version>{m.sub}</text>
+              </g>
+            </g>
+          ))}
+
+</Room>
+
+<script>
+  import { playRoom, fill, type Step } from '../../lib/rooms';
+
+  playRoom('machines', ({ room, copy, say }) => {
+    const modules = [...room.querySelectorAll('.module')];
+
+    const redeploy = (machine: Element): Step[] => {
+      const name = machine.querySelector('.name')?.textContent ?? '';
+      const label = machine.querySelector('[data-version]')!;
+      return [
+        [() => {
+          machine.classList.add('out');
+          say(fill(copy.out, { name }));
+        }, 2100],
+        [() => {
+          const version = `v${Number(label.textContent?.slice(1)) + 1}`;
+          label.textContent = version;
+          machine.classList.remove('out');
+          say(fill(copy.live, { name, version }));
+        }, 2300],
+      ];
+    };
+    const start: Step = [() => {
+      modules.forEach((m) => m.classList.remove('out'));
+      say(copy.start);
+    }, 1500];
+    return [start, ...modules.flatMap(redeploy)];
+  });
+</script>
+
+<style>
+  .shaft { fill: #c3b4a6; } .shaft-hi { fill: #ffffff80; }
+  .threads path { stroke: #806c65; stroke-width: 6; } .threads { animation: us-turn .9s linear infinite; }
+  @keyframes us-turn { to { transform: translateX(30px); } }
+  .shaft-label { fill: #f8ead9; font-size: 23px; font-weight: 500; }
+  .hanger { fill: #8b7a73; } .rivet { fill: #00000040; }
+  .case-shade { fill: #00000022; } .well { fill: #1b0b11; }
+  [data-machine='cra'] .case { fill: #7f8a86; }
+  [data-machine='next'] .case { fill: #f1e6d8; }
+  .module .case { fill: var(--pipe); }
+  .rim { fill: none; stroke: #e8d8c6; stroke-width: 9; } .spoke { stroke: #e8d8c6; stroke-width: 6; } .hub { fill: var(--lamp); }
+  .wheel { animation: us-wheel 3.2s linear infinite; }
+  [data-machine='cra'] .wheel { animation-duration: 6s; }
+  @keyframes us-wheel { to { transform: rotate(360deg); } }
+  .module .name, .module .sub { fill: #fff; }
+  .body { transition: transform .55s cubic-bezier(.3, 1.25, .5, 1); }
+  .out .body { transform: translateY(66px); transition-timing-function: cubic-bezier(.5, 0, .8, .4); }
+  .out .wheel { animation-play-state: paused; } .out .lamp { fill: #ff7a4d; }
+  @media (max-width: 1040px) { .shaft-label { font-size: 30px; } }
+  @media (prefers-reduced-motion: reduce) { .threads, .wheel { animation: none; } }
+</style>

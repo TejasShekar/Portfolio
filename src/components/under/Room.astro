@@ -1,0 +1,101 @@
+---
+// One room under the street: a project's text, or a chapter of the story, beside a drawn chamber.
+// With a `status` it plays by itself.
+// Slot: SVG drawn in an 820x540 box. The markup is the finished state, so it reads without JS.
+import { experience, projects, type Card } from '../../data/content';
+import { street } from '../../data/street';
+
+interface Props {
+  id: string;
+  label: string;
+  status?: string;
+  /** Small pieces of work, told in the room's text. */
+  cards?: Card[];
+  copy: { title: string; projectId?: string; story?: string; text?: string[]; where?: string };
+}
+const { id, label, status, copy, cards } = Astro.props;
+const { play, pause } = street.controls;
+// inside a company's section the company is the h2
+const Title = id === 'start' ? 'h2' : 'h3';
+
+const project = projects.find((p) => p.id === copy.projectId);
+const plain = cards || copy.text; // a drawn memory, without the bricks of a room underground
+const shown: { title: string; subtitle: string }[] = cards ?? (project ? [project] : []);
+const where = copy.where ?? `${project!.org}, ${experience.find((e) => e.company === project!.org)!.period}`;
+---
+
+<article class="room" data-room={id} data-copy={JSON.stringify(copy)}>
+  <div class="notes">
+    <Title class="title">{copy.title}</Title>
+    {copy.story && <p>{copy.story}</p>}
+    {copy.text && <div class="tale">{copy.text.map((p) => <p>{p}</p>)}</div>}
+    {shown.map((p) => <><h4>{p.title}</h4><p>{p.subtitle}</p></>)}
+    <p class="where">{where}</p>
+  </div>
+
+  <div class="chamber">
+    <svg viewBox="0 0 820 540" role="img" aria-label={label}>
+      <rect class="back" width="820" height="540" rx="18" />
+      <rect width="820" height="540" rx="18" fill="url(#us-glow)" />
+      {!plain && <path class="bricks" d="M0 60H820M0 100H820M70 60v40M210 60v40M350 60v40M490 60v40M630 60v40M770 60v40M140 20v40M280 20v40M560 20v40M700 20v40" />}
+      {!plain && <path class="floor" d="M0 478H820V522Q820 540 802 540H18Q0 540 0 522Z" />}
+      <slot />
+      <path class="joint" d="M388 0h44v14h-44z" />
+      <path class="joint outlet" d="M388 530h44v14h-44z" />
+    </svg>
+    {status && <div class="panel">
+      <p class="status" data-status>{status}</p>
+      <button type="button" hidden data-toggle data-play={play} data-pause={pause}>{pause}</button>
+    </div>}
+  </div>
+</article>
+
+<style>
+  .room {
+    display: grid; align-items: start; gap: 3vw; padding-left: var(--pad);
+    grid-template-columns: calc(var(--pipe-x) - var(--room-w) / 2 - var(--pad) - 3vw) var(--room-w);
+  }
+  .title { font-size: clamp(27px, 2.2vw, 40px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  h4 { font-size: 1.08em; line-height: 1.25; font-weight: 660; margin-bottom: .35em; text-wrap: balance; }
+  .notes p { margin-bottom: .55em; text-wrap: pretty; }
+  .tale { font-size: 1.12em; } .tale p { margin-bottom: .8em; }
+  .notes .where { margin-top: 1em; color: #e2bfa9; }
+
+  .chamber svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .back { fill: #2a1219; stroke: #d08a63; stroke-width: 7; }
+  .bricks { stroke: #ffffff12; stroke-width: 2; fill: none; }
+  .floor { fill: #43202a; }
+  /* slotted SVG carries its own component's scope, hence :global */
+  .chamber :global(.feed) { fill: none; stroke: var(--pipe); stroke-width: 26; stroke-linejoin: round; }
+  .chamber :global(.feed-hi) { fill: none; stroke: var(--pipe-hi); stroke-width: 5; stroke-linejoin: round; }
+  .chamber :global(.joint) { fill: var(--pipe-lo); }
+  .chamber :global(.lamp) { fill: #9dffb0; transition: fill .2s; }
+  .chamber :global(.name) { font-size: 28px; font-weight: 680; fill: var(--ink); }
+  .chamber :global(.sub) { font-size: 21px; fill: var(--ink); }
+  .paused .chamber :global(*) { animation-play-state: paused; }
+
+  /* two fixed lines, so a longer caption never moves anything */
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; height: 3.9em; align-items: center; }
+  .status { max-width: calc(50vw - 0px); width: calc(var(--room-w) / 2 - 28px); line-height: 1.35; font-weight: 560; text-wrap: balance; }
+  button { font-size: 15px; font-weight: 600; padding: 7px 14px 5px; border-radius: 6px; box-shadow: inset 0 0 0 2px #f8ead966; transition: background .15s, color .15s; }
+  button[hidden] { display: none; }
+  button:hover { background: var(--bone); color: var(--ink); }
+
+  /* Narrow and upright: the room becomes one box, so the pipe behind it never crosses the text. */
+  @media (max-width: 559px), (max-width: 1040px) and (orientation: portrait) {
+    .room { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; width: var(--room-w); margin-inline: auto; padding: 0; background: #2a1219; border: 3px solid #d08a63; border-radius: 12px; }
+    .back { stroke: none; } .chamber .outlet { display: none; }
+    .notes { padding: 8px 18px 12px; }
+    .panel { padding: 0 18px; gap: 16px; } .status { width: auto; max-width: none; }
+  }
+  /* A phone or small tablet on its side: text beside the drawing, as on desktop. The caption row
+     covers the pipe, because half of this drawing is too narrow for a caption. */
+  @media (min-width: 560px) and (max-width: 1040px) and (orientation: landscape) {
+    .chamber .outlet { display: none; }
+    .panel { position: relative; padding: 0 14px; gap: 14px; background: #2a1219; border-radius: 0 0 12px 12px; } .status { width: auto; max-width: none; }
+    .title { font-size: 26px; } .tale { font-size: 1.05em; }
+  }
+  /* the longest captions still need to fit the fixed row */
+  @media (max-width: 379px), (min-width: 560px) and (max-width: 719px) and (orientation: landscape) { .status { font-size: 15px; line-height: 1.3; } }
+  @media (max-width: 1040px) { .chamber :global(.name) { font-size: 33px; } .chamber :global(.sub) { font-size: 27px; } }
+</style>

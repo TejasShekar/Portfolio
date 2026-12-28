@@ -1,0 +1,28 @@
+---
+// The smaller projects, together in one room without a drawing of its own.
+import { street } from '../../data/street';
+import Find from './Find.astro';
+
+const { id } = Astro.props as { id: keyof typeof street.finds };
+const finds = street.finds[id];
+---
+
+<div class:list={["finds", { many: finds.ids.length > 3 }]}>
+  <h3>{finds.title}</h3>
+  {finds.ids.map((id) => <Find id={id} />)}
+</div>
+
+<style>
+  /* two columns left of the pipe, one to its right */
+  .finds { display: grid; gap: 0 4vw; padding-left: var(--pad); grid-template-columns: repeat(2, minmax(0, calc((var(--pipe-x) - var(--pad) - 8vw - 20px) / 2))) minmax(0, calc(94vw - var(--pipe-x) - 20px)); }
+  .finds > :global(:nth-child(3n + 4)) { margin-left: 56px; }
+  .many { row-gap: 4svh; } .many :global(svg) { width: clamp(54px, 9.5svh, 110px); margin-bottom: 1.6svh; } .many h3 { margin-bottom: 0; }
+  h3 { grid-column: 1 / -1; font-size: clamp(28px, 2.7vw, 46px); line-height: 1; font-weight: 700; font-stretch: 86%; letter-spacing: -.02em; margin: .2em 0 4svh; }
+  @media (max-width: 1040px) {
+    .finds { grid-template-columns: minmax(0, 1fr); gap: 10px; width: var(--room-w); margin-inline: auto; padding: 0; }
+    .finds > :global(:nth-child(3n + 4)) { margin-left: 0; } .many :global(svg) { width: 100%; margin: 0; }
+    /* the tab already says it; still there for screen readers */
+    h3 { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  }
+  @media (min-width: 560px) and (max-width: 1040px) and (orientation: landscape) { .finds { width: auto; margin-inline: var(--pad); } }
+</style>

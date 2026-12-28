@@ -1,0 +1,38 @@
+---
+// The lunch tables. Everyone is drawn both times; in the later chapter they leave one by one.
+import Person from './Person.astro';
+const row = (n: number, x: number, step: number, y: number, from: number) =>
+  Array.from({ length: n }, (_, i) => ({ x: x + i * step, y, look: from + i * 4 }));
+const tables = [
+  { x: 36, y: 262, w: 350, people: row(6, 71, 56, 200, 0) },
+  { x: 434, y: 262, w: 350, people: row(6, 469, 56, 200, 4) },
+  { x: 130, y: 432, w: 560, people: row(7, 176, 78, 370, 2) },
+];
+const MINE = 3;
+// the finished state, for no JS and reduced motion: everyone has already left
+const { alone = false } = Astro.props as { alone?: boolean };
+---
+
+<path class="wall" d="M18 4H802Q816 4 816 18V330H4V18Q4 4 18 4Z" />
+<path class="ground" d="M4 330H816V522Q816 536 802 536H18Q4 536 4 522Z" />
+<path class="window" d="M70 40h190v84H70zM560 40h190v84H560z" /><path class="bar" d="M165 40v84M655 40v84" />
+<path class="cord" d="M410 14V62" /><path class="shade" d="M376 88q4-28 34-28t34 28z" />
+{tables.map((t, n) => (
+  <g>
+    {t.people.map((p, i) => (n === 2 && i === MINE ? <Person {...p} me /> : <g data-friend class:list={{ gone: alone }}><Person {...p} happy={(i + n) % 2 === 0} /></g>))}
+    <path class="legs" d={`M${t.x + 26} ${t.y + 14}v54M${t.x + t.w - 26} ${t.y + 14}v54`} />
+    <rect class="top" x={t.x} y={t.y} width={t.w} height="18" rx="6" />
+    {t.people.map((p, i) => {
+      const box = <path class={i % 2 ? 'tin' : 'tin b'} d={`M${p.x - 15} ${t.y - 13}h30v13h-30zM${p.x - 10} ${t.y - 18}h20v5h-20z`} />;
+      return n === 2 && i === MINE ? box : <g data-friend class:list={{ gone: alone }}>{box}</g>;
+    })}
+  </g>
+))}
+
+<style>
+  .wall { fill: #f3dcc0; } .ground { fill: #cf9a6c; } .window { fill: #a9cfe3; stroke: #fff4e2; stroke-width: 8; } .bar { stroke: #fff4e2; stroke-width: 6; }
+  .cord { stroke: #2b1420; stroke-width: 4; } .shade { fill: #1f8a86; }
+  .top { fill: #8d5236; } .legs { stroke: #6b3a28; stroke-width: 12; } .tin { fill: #cfd3d4; } .b { fill: #e8b04a; }
+  [data-friend] { transition: opacity .7s; }
+  .gone { opacity: 0; }
+</style>

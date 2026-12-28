@@ -5,7 +5,7 @@
  * the project — every design is hand-written scoped CSS. The framework was only being carried
  * for its preflight reset, so that's all that remains, written out explicitly.
  *
- * These rules are load-bearing: the variants assume border-box sizing, zeroed heading and
+ * These rules are load-bearing: the pages assume border-box sizing, zeroed heading and
  * paragraph margins, and block-level images. Removing any of them shifts layout everywhere.
  */
 
@@ -23,7 +23,8 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
+  /* not vh: on a phone that is the height without the browser's bars, so a page of one screen could still scroll */
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -96,8 +97,8 @@ table {
  * Focus ring — deliberately global, and deliberately two-tone.
  *
  * Lighthouse scores 100 without this: automated tools check contrast and accessible names,
- * not whether focus is PERCEIVABLE. Before it existed, /poster had no focus styling at all
- * and E styled exactly one element (`.work summary`), so keyboard users got the browser
+ * not whether focus is PERCEIVABLE. Before it existed, an earlier design had no focus styling at all
+ * and another styled exactly one element (`.work summary`), so keyboard users got the browser
  * default over black, orange and acid-yellow grounds where it is frequently invisible.
  *
  * A single colour cannot work here: these designs put interactive elements on cream, ink,

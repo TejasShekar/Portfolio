@@ -1,17 +1,17 @@
 # Portfolio — Tejas B Chandrashekar
 
-Personal portfolio. Two designs ship simultaneously and are being A/B tested on real
-readers rather than settled by argument.
+Personal portfolio. A walk through my story, under one big tree: amber autumn in the light theme, blossom by moonlight in the dark one. The sky changes while you
+scroll. Light and dark follow the system, and there is a small secret in the sky that changes them.
 
-| Route | Design | Character |
-|---|---|---|
-| `/` | **Minimal + Punctuation** | Cream, Archivo variable, one orange accent. Calm base with three deliberate loud moments — a full-bleed marquee, hard-shadow stat blocks, and an inverted ink section for the work list. |
-| `/poster` | **Poster + Precision** | Black, Anton condensed skewed 7°, acid/red/blue. Loud throughout, with one deliberately quiet cream section so the loudness has somewhere to land. |
-| `/prototype` | index of all six explorations | `noindex` |
-| `/prototype/[a–f]` | each exploration, with a switcher | `noindex` |
+| Route | What it is |
+|---|---|
+| `/` | The story |
+| `/resume` | The résumé, one printable page (`noindex`) |
+| anything else | `404.astro`, in the same scene |
+| `/llms.txt` | The same résumé for language models |
+| a private address | An earlier design, a street in cross-section. Not linked, `noindex`, and only built when `STREET_PATH` is set |
 
-Both shipping routes render **no JavaScript framework runtime**. The only React on the site
-is the prototype switcher, which goes away when the A/B test concludes.
+Fully static, with **no JavaScript framework runtime** and no third-party requests.
 
 ---
 
@@ -22,7 +22,12 @@ bun install
 bun run dev          # http://localhost:4321
 bun run build        # → dist/, fully static, no adapter needed
 bun run preview
+
+bun run test         # unit tests
+bun run check        # type check; the build does not do this
 ```
+
+CI runs the tests, the type check and the build on every pull request (`.github/workflows/ci.yml`).
 
 Node 22 is required (see `.nvmrc`) — Astro 7's floor.
 
@@ -33,27 +38,36 @@ Node 22 is required (see `.nvmrc`) — Astro 7's floor.
 ```
 src/
   data/
-    content.ts          all copy, projects, experience — the only file to edit for content
-    contributions.json  GitHub contribution snapshot (see below)
-    variants.ts         variant registry + per-variant font URLs
+    content.ts          all copy for the public pages, projects, experience
+    street.ts           copy that only the street page has
   lib/
-    contrib.ts          derives heatmap / yearly / monthly / weekday aggregates
-    contribCanvas.ts    canvas heatmap renderer + blend-mode follower cursor
-    shell.ts            terminal command registry, tokeniser, completion
-    trie.ts             prefix tree powering Tab completion
-    consoleEgg.ts       devtools banner + window.tejas (a front-end over shell.ts)
+    tree.ts             build-time drawing of the tree, the grass, the fallen leaves and the wood rings
+    notes.ts            the placeholder guard for recommendations
+    themes.ts           the colours of both themes
+    theme.ts            switching between them by hand
+    ambience.ts         the ambient sound, generated in the browser; loaded once the browser lets it play
+    rooms.ts, pager.ts, tabebuia.ts   only for the street page
+    modal.ts            the dialog a recommendation grows into; holds the page behind it still
   components/
-    Terminal.astro      the REPL — presentation and input only
-    PhotoPrinter.astro  scroll-triggered prop that "prints" the avatar
-    PrototypeSwitcher.tsx   the one React island; prototype routes only
-  variants/             six full designs; e and f are the shipping pair
-  layouts/Shell.astro   document shell, SEO, per-variant font loading
+    letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
+                        ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
+                        Guide (the corner: sections and sound), Sound (the switch), Ctas (every call to action)
+    under/              the street page
+  pages/                index, resume, 404, llms.txt, [street] (the private page)
+  layouts/Shell.astro   document shell, SEO, font preload
 ```
+
+### The private page
+
+The repo is public, so the address is not in it. Put `STREET_PATH=some-name` in `.env` (ignored by git) and in Vercel
+under Settings, Environment Variables. The page is then at `/some-name`. Without it the page is not built.
 
 ### Content
 
-Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
-update copy, add a project, or change contact details.
+Everything user-facing on the public pages lives in `src/data/content.ts`. Nothing else needs touching to
+update copy or contact details. A new project also needs a `title` (the result), a `subtitle` (what was done and what it changed) and a place in
+`letter.jobs`, under its company, and in `street.ts` (a room or a list). Tests fail until that is done.
+The résumé bullets are separate, in `resume`: a new job needs an entry there too.
 
 #### Change copy
 
@@ -62,41 +76,6 @@ update copy, add a project, or change contact details.
 2. Wait for CI, then check the Vercel preview link on the pull request.
 3. Merge. Vercel deploys `main` by itself; there is no manual deploy step.
 
-### The contribution graph
-
-`src/data/contributions.json` is a **snapshot**, taken 2026-08-06 from the public,
-unauthenticated endpoint `github.com/users/tejas-1206/contributions`.
-
-`tejas-1206` was the **work** account, retired 2026-08-07. The site links to the personal
-account (`TejasShekar`); the graph is the work account's full history, captured on its last
-day. That's the entire reason it is a file and not a fetch: the account it came from no
-longer exists, and even while it did, contributions to private organisation repositories
-only render while the account retains access to those repos — once membership ends GitHub
-stops counting them and the live graph goes retroactively sparse.
-
-To re-capture:
-
-```bash
-curl -s "https://github.com/users/<login>/contributions?from=YYYY-01-01&to=YYYY-12-31"
-```
-
-then parse the `<td data-date data-level>` cells and their linked `<tool-tip>` counts.
-
----
-
-## The terminal
-
-`>_` in the header, or <kbd>Cmd/Ctrl</kbd>+<kbd>K</kbd>.
-
-A real REPL: quote-aware tokeniser, history on <kbd>↑</kbd>/<kbd>↓</kbd>,
-<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>L</kbd>, and <kbd>Tab</kbd> completion for both commands
-and arguments, backed by a trie — walk to the prefix node, then take the longest common
-prefix of everything below it, which is exactly what a shell does.
-
-`window.tejas` in devtools is the **same registry**, rendered differently. Add a command to
-`src/lib/shell.ts` and it appears in both surfaces automatically; there is no second list to
-keep in sync. `tejas.run('cat mfe')` accepts the same string you would type into the page.
-
 ---
 
 ## Deployment
@@ -104,20 +83,18 @@ keep in sync. `tejas.run('cat mfe')` accepts the same string you would type into
 Static output, no adapter, no server — any static host works.
 
 **Vercel** is configured: `vercel.json` sets the framework, build and install commands, the
-output directory, immutable caching for fingerprinted `_astro/` assets, and baseline security
-headers. Import the repo and it should need no dashboard configuration.
+output directory, redirects from old addresses, a year of caching for `_astro/` and `fonts/`, and baseline
+security headers. Font files have no fingerprint in their name: when a font changes, give the file a new name. Import the repo and it should need no dashboard configuration.
 
 The one thing that isn't obvious: **`engines.node` must be `22.x`, not a range**. Astro 7
 requires Node ≥ 22.12, but Vercel resolves `engines.node` against a fixed set of majors and
 rejects ranges like `>=22.12.0` with a confusing "invalid Node.js version" error at build
 time. `.nvmrc` is *not* consulted by Vercel — it only helps locally under nvm.
 
-Before going live, set `site` in `astro.config.mjs` to the real origin so canonical URLs and
-Open Graph tags resolve.
+`site` in `astro.config.mjs` is the public address. Canonical URLs and Open Graph tags need it: change it with the domain.
 
 ---
 
 ## Notes
 
-`NOTES.md` carries the design decision record — what was explored, what was chosen, why, and
-the bugs worth remembering.
+`NOTES.md` says which designs were tried, what was chosen and why.

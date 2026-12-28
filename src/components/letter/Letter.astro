@@ -1,0 +1,122 @@
+---
+// The home page: one long letter, written under a tree. Light and dark follow the system setting:
+// a clear autumn day, or the same tree by moonlight (`World.astro`).
+import { letter, stack, education, profile } from '../../data/content';
+import { rings } from '../../lib/tree';
+import Ctas from './Ctas.astro';
+import Guide from './Guide.astro';
+import World from './World.astro';
+import Hello from './Hello.astro';
+import Job from './Job.astro';
+import Sheet from './Sheet.astro';
+import Signature from './Signature.astro';
+
+const { start, jobs, skills, end } = letter;
+const stops = [
+  { id: 'top', label: 'Start' }, { id: 'start', label: start.title },
+  ...jobs.map((j) => ({ id: j.id, label: j.company })),
+  { id: 'skills', label: skills.title }, { id: 'contact', label: letter.hello.talk },
+];
+---
+
+<World>
+  {/* the end of a cut log: years, one ring after another. The work cards use it. */}
+  <svg class="defs" aria-hidden="true"><symbol id="rings" viewBox="0 0 200 200"><path d={rings(4)} /></symbol></svg>
+  <main data-page="letter">
+    <Hello />
+
+    <section class="part" id="start" aria-label={start.title}>
+      <h2>{start.title}</h2>
+      {start.text.map((p) => <p>{p}</p>)}
+    </section>
+
+    {jobs.map((job) => <Job job={job} />)}
+
+    <section class="part" id="skills" aria-label={skills.title}>
+      <h2>{skills.title}</h2>
+      <dl>{Object.entries(stack).map(([group, items]) => <div><dt>{group}</dt><dd>{items.join(', ')}</dd></div>)}</dl>
+    </section>
+
+    <section class="part school" aria-label={skills.education}>
+      <h2>{skills.education}</h2>
+      <h3>{education.degree}</h3>
+      <p class="place">{education.school}</p>
+      <p class="when">{education.location}, {education.year}</p>
+    </section>
+
+    <section class="part end" id="contact" aria-label="Contact">
+      <h2>{end.title}</h2>
+      <p>{end.text}</p>
+      <div class="sign"><Signature /></div>
+      <Ctas data-ways items={[
+        { text: 'Message me on LinkedIn', href: profile.linkedin, class: 'write' },
+        { text: 'GitHub', href: profile.github, class: 'write' },
+        { text: letter.hello.resume, href: '/resume' },
+      ]} />
+    </section>
+  </main>
+  <Guide stops={stops} />
+  <Sheet />
+</World>
+
+<script>
+  // Below the first screen, each part appears when the reader gets to it. It is all in the page from the start,
+  // for search engines, "find in page" and the scroll position that drives the sky: it is only not visible yet.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reach = new IntersectionObserver((all) => all.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.remove('later');
+      reach.unobserve(target);
+    }), { rootMargin: '0px 0px -10%' });
+    document.querySelectorAll('.part > *, .job > *').forEach((part) => {
+      if (part.getBoundingClientRect().top < innerHeight) return; // already on screen, after a reload further down
+      part.classList.add('later');
+      reach.observe(part);
+    });
+  }
+
+  // "Say hello" goes to the end of the letter, and the two ways to write are pointed out once when they are on screen.
+  document.querySelector('[data-talk]')!.addEventListener('click', () => {
+    const ways = document.querySelector('[data-ways]')!;
+    const there = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      there.disconnect();
+      ways.classList.add('notice');
+      ways.addEventListener('animationend', () => ways.classList.remove('notice'), { once: true });
+    }, { threshold: 1 });
+    there.observe(ways);
+  });
+</script>
+
+<style>
+  .defs { position: absolute; width: 0; height: 0; }
+  main { position: relative; z-index: 1; }
+  .part { max-width: calc(var(--col) + var(--pad)); padding: 15svh 0 5svh var(--pad); }
+  h2 { font-size: clamp(34px, 3.7dvw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  .part > p { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
+  /* from loud to quiet: what, where, when */
+  .school h3 { font-size: 1.6em; line-height: 1.15; font-weight: 640; letter-spacing: -.01em; margin-bottom: .35em; text-wrap: balance; }
+  .school p { font-family: var(--sans); } .school .place { font-weight: 600; margin-bottom: .15em; } .school .when { font-size: 1em; color: var(--soft); }
+  dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
+
+  .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
+  /* one small hop, after "Say hello" */
+  .notice :global(.write) { animation: lt-notice 1s .45s ease-in-out 2; }
+  @keyframes lt-notice { 40% { color: var(--ink); transform: translateY(-4px); } }
+  .sign { margin-block: 2svh 1svh; }
+
+  .part > *, main :global(.job > *) { transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1); }
+  main :global(.later) { opacity: 0; transform: translateY(28px); }
+  @media print { main :global(.later) { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); }
+    .part { max-width: 44rem; padding: 6svh var(--pad) 3svh; }
+    .end { justify-content: flex-end; padding-bottom: 15svh; }
+    dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
+  /* a phone on its side: the crown takes the right half, the first screen's text the left */
+  @media (max-width: 900px) and (orientation: landscape) { .end > * { max-width: 45dvw; } }
+  /* an upright phone: the tree does not come back here, so the words need no room under it */
+  @media (max-width: 600px) and (orientation: portrait) { .end { min-height: 0; } }
+</style>

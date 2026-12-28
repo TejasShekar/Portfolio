@@ -1,0 +1,157 @@
+---
+// The world behind the letter: one big tree, the sky, and the sun or the moon. It stays in place while
+// the page scrolls, and the scroll position moves the time of day. CSS scroll timelines do it. Browsers
+// without them, and people who ask for less motion, get three still pictures: top, middle and end.
+import { bigTree, fallen, grass } from '../../lib/tree';
+
+const { still } = Astro.props as { still: boolean };
+const tree = bigTree(3);
+const leaves = Array.from({ length: 16 }, (_, i) => ({
+  x: 40 + ((i * 37) % 60), delay: -((i * 5.3) % 19), time: 13 + ((i * 7) % 9), size: 7 + ((i * 3) % 5),
+}));
+// A clear night: many faint stars and a few bright ones, some warm and some blue, thinner towards the ground.
+// They sit in layers that flicker on their own clocks, so the sky never repeats itself in a way you can see.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const spot = () => [Math.round(random() * 1600), Math.round(random() ** 1.5 * 1000)];
+const dust = [[260, 1.3, .55, 0], [110, 1.9, .75, 6.7], [100, 1.9, .75, 4.9], [46, 2.6, .95, 3.7], [42, 2.6, .95, 2.6]].map(([count, size, light, time], i) => ({
+  d: Array.from({ length: count }, () => `M${spot().join(' ')}h0`).join(''), size, light, time, delay: -i * 1.7,
+}));
+const bright = Array.from({ length: 20 }, (_, i) => {
+  const [x, y] = spot();
+  return { x: x / 16, y: y / 10, size: 2.8 + random() * 1.8, color: ['#fff', '#cfdcff', '#ffe9cf', '#dfe6ff'][i % 4], time: 1.9 + random() * 3.4, delay: -random() * 5 };
+});
+---
+
+<div class:list={["scene", { still }]} aria-hidden="true">
+  <div class="sky"></div><div class="sky mid"></div><div class="sky late"></div>
+  <div class="stars"><div class="turn">
+    {dust.map((l) => <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice" style={`--light:${l.light};stroke-width:${l.size};animation-duration:${l.time}s;animation-delay:${l.delay}s`}><path d={l.d} /></svg>)}
+    {bright.map((b) => <i style={`left:${b.x.toFixed(1)}%;top:${b.y.toFixed(1)}%;width:${b.size.toFixed(1)}px;color:${b.color};animation-duration:${b.time.toFixed(2)}s;animation-delay:${b.delay.toFixed(2)}s`} />)}
+  </div><b class="meteor"></b></div>
+  <div class="orbit"><div class="orb"></div></div>
+  <div class="land">
+    <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none"><path class="far" d="M0 104L58 78L96 88L176 34L214 60L246 52L318 96L392 66L436 82L520 40L556 62L640 12L700 54L732 46L812 88L880 58L926 74L1000 42V200H0Z" /><path class="face" d="M176 34L214 60L246 52L318 96L268 104L232 78L206 82ZM520 40L556 62L590 92L548 84ZM640 12L700 54L732 46L812 88L752 98L712 72L686 78Z" /><path class="near" d="M0 150Q260 96 540 118T1000 96V200H0Z" /></svg>
+  </div>
+  <svg class="tree" viewBox="0 0 1000 1000">
+    {[0, 1].map((t) => tree.leaves[t].map((d, broad) => <path class:list={[`b b${t}`, { broad }]} d={d} />))}
+    <path class="bark" d={tree.bark} /><path class="lit" d={tree.lit} />
+    {[2, 3, 4, 5].map((t) => tree.leaves[t].map((d, broad) => <path class:list={[`b b${t}`, { broad }]} d={d} />))}
+  </svg>
+  <div class="land front">
+    <svg class="blades"><defs><pattern id="lt-grass" width="320" height="42" patternUnits="userSpaceOnUse"><path d={grass(3, 320)} /></pattern></defs><rect width="100%" height="42" fill="url(#lt-grass)" /></svg>
+    <div class="soil"><svg class="fallen" viewBox="0 0 1000 60" preserveAspectRatio="xMaxYMin slice"><path d={fallen(8, 190)} /></svg></div>
+  </div>
+  <div class="air">{leaves.map((p) => <i style={`left:${p.x}%;width:${p.size}px;animation-delay:${p.delay}s;animation-duration:${p.time}s`} />)}</div>
+</div>
+
+<script>
+  // must match the @supports and prefers-reduced-motion conditions in the styles
+  if (!document.querySelector('.scene.still') && (!CSS.supports('animation-timeline', 'scroll()') || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    const scene = document.querySelector<HTMLElement>('.scene')!;
+    const place = () => {
+      const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      scene.dataset.at = left < innerHeight * 0.4 ? 'end' : scrollY > innerHeight * 0.4 ? 'middle' : 'top';
+    };
+    addEventListener('scroll', place, { passive: true });
+    addEventListener('resize', place);
+    place();
+  }
+</script>
+
+<style>
+  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100dvh); }
+  .sky { position: absolute; inset: 0; background: var(--sky-1); } .mid { background: var(--sky-2); opacity: 0; } .late { background: var(--sky-3); opacity: 0; }
+  .stars { display: var(--stars); position: absolute; inset: 0; mask: linear-gradient(#000 45%, #0000 88%); }
+  .turn { position: absolute; inset: -12%; transform-origin: 70% 120%; } .turn svg { position: absolute; width: 100%; height: 100%; max-width: none; opacity: var(--light); stroke: #e3e6ff; stroke-linecap: round; }
+  .turn i { position: absolute; aspect-ratio: 1; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px 1px currentColor; opacity: .9; }
+  .meteor { position: absolute; left: 30%; top: 12%; width: 130px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #fff); opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .turn svg:nth-child(n + 2) { animation: lt-flicker ease-in-out infinite; } .turn i { animation: lt-twinkle ease-in-out infinite; }
+    .meteor { animation: lt-meteor 27s 9s linear infinite; }
+  }
+  @keyframes lt-flicker { 50% { opacity: calc(var(--light) * .35); } }
+  @keyframes lt-twinkle { 0%, 100% { opacity: .95; } 22% { opacity: .5; } 38% { opacity: .85; } 61% { opacity: .3; } 80% { opacity: .75; } }
+  @keyframes lt-meteor { 0% { transform: rotate(24deg) translateX(0); opacity: 0; } .5% { opacity: .9; } 2.6%, 100% { transform: rotate(24deg) translateX(46dvw); opacity: 0; } }
+
+  .orbit { position: absolute; left: 58dvw; top: 27lvh; }
+  .orb { position: absolute; width: var(--orb-size); height: var(--orb-size); margin: calc(var(--orb-size) / -2); border-radius: 50%; background: var(--orb); }
+  /* a gradient, not a box-shadow: a shadow this wide shows square edges */
+  .orbit::before { content: ''; position: absolute; width: 130lvh; height: 130lvh; margin: -65lvh; background: var(--orb-glow); }
+
+  .tree { position: absolute; max-width: none; width: var(--tree); height: var(--tree); right: calc(var(--tree) * -.16 - max(0px, 1280px - 100dvw) * .35); bottom: calc(7lvh + var(--bar)); overflow: visible; }
+  .bark { fill: var(--bark); } .lit { fill: var(--bark-lit); }
+  .b { fill: none; stroke-width: 5; stroke-linecap: round; } .broad { stroke-width: 9; }
+  .b0 { stroke: var(--b0); } .b1 { stroke: var(--b1); } .b2 { stroke: var(--b2); } .b3 { stroke: var(--b3); } .b4 { stroke: var(--b4); } .b5 { stroke: var(--b5); }
+
+  /* the ground stands on the edge that can be seen: above a phone browser's own bar, while there is one */
+  .land { position: absolute; inset: auto 0 var(--bar); height: 24lvh; } .hills { position: absolute; bottom: 0; width: 100%; height: 100%; max-width: none; } .far { fill: var(--hill-far); } .face { fill: var(--hill-lit); } .near { fill: var(--hill); }
+  .front { height: 8lvh; } .soil { position: absolute; inset: 0; background: linear-gradient(var(--grass), var(--grass-low)); box-shadow: 0 20lvh 0 20lvh var(--grass-low); clip-path: inset(0 0 -20lvh); } .blades { position: absolute; bottom: calc(100% - 3px); width: 100%; height: 42px; max-width: none; fill: var(--grass); }
+  .fallen { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; } .fallen path { stroke: var(--b3); stroke-width: 2.6; stroke-linecap: round; }
+
+  .air i { position: absolute; top: -4lvh; height: 6px; border-radius: 70% 30% 70% 30%; background: var(--b3); animation: lt-fall linear infinite; } .air i:nth-child(3n) { background: var(--b4); }
+  @keyframes lt-fall {
+    from { transform: translate(6dvw, 20lvh) rotate(0); opacity: 0; } 8% { opacity: 1; }
+    35% { transform: translate(1dvw, 48lvh) rotate(200deg); } 65% { transform: translate(-1dvw, 74lvh) rotate(300deg); } 92% { opacity: 1; }
+    to { transform: translate(-9dvw, 101lvh) rotate(560deg); opacity: 0; }
+  }
+
+  .scene.still { position: fixed; } .scene.still :is(.sky, .orbit, .land, .tree, .turn) { animation: none; }
+  @media print { .scene { display: none; } }
+
+  /* the three still pictures */
+  .scene[data-at] { position: fixed; }
+  [data-at='middle'] .mid, [data-at='end'] .late { opacity: 1; }
+  [data-at='middle'] .land { transform: translateY(28lvh); } [data-at='middle'] .tree { transform: translate(11dvw, 14lvh); }
+  [data-at='middle'] .orbit { transform: translate(17dvw, -14lvh); } [data-at='end'] .orbit { transform: translate(35dvw, 26lvh); }
+
+  /* Separate properties, never the `animation` shorthand: the CSS minifier folds the timeline into it,
+     which browsers reject, or adds a 0s duration, which is finished before the first scroll. */
+  @media (prefers-reduced-motion: no-preference) {
+    .scene[data-at] :is(.sky, .land, .tree, .orbit) { transition: opacity 1.2s, transform 1.2s ease-in-out; }
+    @supports (animation-timeline: scroll()) {
+      .scene { position: fixed; }
+      .mid, .late, .orbit, .land, .tree { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      .mid { animation-name: lt-in; animation-range: 5% 45%; } .late { animation-name: lt-in; animation-range: 58% 96%; }
+      .orbit { animation-name: lt-orbit; }
+      /* the sky turns as the night goes on */
+      .turn { animation-name: lt-turn; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      /* looking up: the ground sinks as the letter goes on, and comes back at the end */
+      .land, .tree { animation-fill-mode: both, forwards; animation-range: 0 90lvh, calc(100% - 80lvh) 100%; }
+      .land { animation-name: lt-sink, lt-rise; } .tree { animation-name: lt-look, lt-back; }
+    }
+  }
+  @keyframes lt-turn { to { transform: rotate(-9deg); } }
+  @keyframes lt-in { to { opacity: 1; } }
+  @keyframes lt-orbit { 45% { transform: translate(17dvw, -14lvh); } to { transform: translate(35dvw, 26lvh); } }
+  @keyframes lt-sink { from { transform: none; } to { transform: translateY(28lvh); } }
+  @keyframes lt-rise { from { transform: translateY(28lvh); } to { transform: none; } }
+  @keyframes lt-look { from { transform: none; } to { transform: translate(11dvw, 14lvh); } }
+  @keyframes lt-back { from { transform: translate(11dvw, 14lvh); } to { transform: none; } }
+
+  /* Narrow: the text fills the width, so only the crown hangs in from the corner. It leaves with the
+     first screen and comes back for the last one, together with the ground. */
+  @media (max-width: 900px) {
+    .tree { right: auto; left: calc(102dvw - var(--tree) * .625); bottom: auto; top: calc(var(--tree) * -.15); }
+    .orbit { left: calc(102dvw - var(--tree) * .45); top: calc(var(--tree) * .115 + 20px); }
+    .hills { height: 62%; } /* squeezed sideways, the ridges would turn into spikes */
+    .land { display: none; } .air i:nth-child(2n) { display: none; }
+    [data-at='end'] .land { display: block; } [data-at='end'] .orbit { transform: none; }
+    [data-at='middle'] :is(.tree, .orbit) { transform: translateY(-90lvh); }
+  }
+  @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .tree, .orbit { animation-name: lt-leave, lt-return; animation-fill-mode: both, forwards; animation-range: 0 60lvh, calc(100% - 60lvh) 100%; }
+      .land { display: block; animation-name: lt-rise; animation-fill-mode: both; animation-range: calc(100% - 60lvh) 100%; }
+    }
+  }
+  /* an upright phone has no room for the crown above the last words, so it stays away. Not by height: the
+     height changes while the browser's bar hides, and the tree would jump. */
+  @media (max-width: 600px) and (orientation: portrait) {
+    [data-at='end'] :is(.tree, .orbit) { transform: translateY(-90lvh); }
+    @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .tree, .orbit { animation-name: lt-leave; animation-fill-mode: both; animation-range: 0 60lvh; } } }
+  }
+  @keyframes lt-leave { to { transform: translateY(-90lvh); } }
+  @keyframes lt-return { from { transform: translateY(-90lvh); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .air { display: none; } }
+</style>

@@ -18,79 +18,28 @@
  * Re-fetch with `curl -A "<a modern browser UA>" "https://fonts.googleapis.com/css2?..."`
  * — without a modern User-Agent Google serves legacy TTF instead of woff2.
  *
- * unicode-range keeps these lazy: declaring a face costs nothing until a character in its
- * range is actually rendered. That is why every family is declared here rather than split
- * per variant, and why the latin-ext files are usually never requested at all — on `/` the
- * only character that reaches for one is the ₹ in "₹10L+", which renders in Anton.
+ * Browsers keep these files for a year (vercel.json) and their names carry no fingerprint: after
+ * cutting a font again, give the file a new name, or returning visitors keep the old one.
  */
 
-/* ---- Archivo (variable: wdth 62–125, wght 100–900) — variant E ---- */
+/* ---- Anek Latin (variable: cut down to wdth 84–100, wght 400–760), OFL, Ek Type ---- */
 @font-face {
-  font-family: 'Archivo';
+  font-family: 'Anek Latin';
   font-style: normal;
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-weight: 400 760;
+  font-stretch: 84% 100%;
   font-display: swap;
-  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  src: url('/fonts/anek-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
     U+FEFF, U+FFFD;
 }
 
+/* ---- Eczar (variable: wght 400–800, latin), OFL, Rosetta ---- */
 @font-face {
-  font-family: 'Archivo';
-  font-style: normal;
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-display: swap;
-  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* ---- Anton (single weight) — display face in both E and F ---- */
-@font-face {
-  font-family: 'Anton';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/anton-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Anton';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/anton-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* ---- Syne (variable: wght 400–800) — body face in variant F ---- */
-@font-face {
-  font-family: 'Syne';
+  font-family: 'Eczar';
   font-style: normal;
   font-weight: 400 800;
   font-display: swap;
-  src: url('/fonts/syne-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Syne';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/fonts/syne-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url('/fonts/eczar.woff2') format('woff2');
 }

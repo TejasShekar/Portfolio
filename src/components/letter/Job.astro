@@ -1,0 +1,84 @@
+---
+// One job: the story in the letter's column, then the results as a row of cards that scrolls sideways,
+// then what people there said.
+import { experience, letter } from '../../data/content';
+import { publishable } from '../../lib/notes';
+import Notes from './Notes.astro';
+
+const { job } = Astro.props as { job: (typeof letter.jobs)[number] };
+const role = experience.find((e) => e.company === job.company)!;
+const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) => n.company === job.company);
+---
+
+<section class="job" id={job.id} aria-label={job.company}>
+  <div class="col">
+    <h2>{job.company}</h2>
+    <p class="role">{role.title}, {role.period}{role.owner && <><br />{role.owner[0].toUpperCase() + role.owner.slice(1)}</>}</p>
+    {job.story.map((p) => <p>{p}</p>)}
+  </div>
+
+  {job.cards.length > 0 && (
+    <div class="work">
+      <div class="row" data-row role="region" aria-label={`${job.company}: work, scrolls sideways`} tabindex="0">
+        {job.cards.map((c) => (
+          <article class="card" id={c.id}>
+            <svg class="rings" aria-hidden="true"><use href="#rings" /></svg>
+            <h3>{c.title}</h3>
+            <p>{c.subtitle}</p>
+          </article>
+        ))}
+      </div>
+      <p class="steps" hidden>
+        <button type="button" data-step="-1" aria-label="Previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3l-7 7l7 7" /></svg></button>
+        <button type="button" data-step="1" aria-label="Next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7l-7 7" /></svg></button>
+      </p>
+    </div>
+  )}
+
+  {notes.length > 0 && <Notes notes={notes} />}
+  {job.after && <p class="col after">{job.after}</p>}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+    const steps = row.nextElementSibling as HTMLElement;
+    const [back, next] = steps.querySelectorAll('button');
+    const show = () => {
+      const most = row.scrollWidth - row.clientWidth;
+      steps.hidden = most < 8;
+      back.disabled = row.scrollLeft < 8;
+      next.disabled = row.scrollLeft > most - 8;
+    };
+    const move = (way: number) => {
+      const [a, b] = row.children as unknown as HTMLElement[];
+      row.scrollBy({ left: way * (b.offsetLeft - a.offsetLeft) });
+    };
+    back.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    row.addEventListener('scroll', show, { passive: true });
+    new ResizeObserver(show).observe(row);
+  });
+</script>
+
+<style>
+  .job { position: relative; padding-block: 15svh 5svh; }
+  .col { max-width: calc(var(--col) + var(--pad)); padding-left: var(--pad); }
+  h2 { font-size: clamp(38px, 4.6dvw, 110px); line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .16em; }
+  .role { font-family: var(--sans); color: var(--soft); font-weight: 560; margin-bottom: 1.2em; }
+  .col > p:not(.role), .after { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
+  .after { margin-top: 6svh; }
+
+  .work { margin-top: 4svh; }
+  .row { display: flex; align-items: stretch; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px var(--pad); scroll-padding-inline: var(--pad); scroll-snap-type: x proximity; scrollbar-width: none; }
+  .row:focus-visible { outline-offset: -3px; }
+  .card { position: relative; isolation: isolate; overflow: hidden; flex: 0 0 min(19em, 84dvw); min-height: 14em; border-radius: 14px; scroll-snap-align: start; padding: 28px 26px 30px; background: var(--card); font-family: var(--sans); }
+  .card:target { box-shadow: inset 0 0 0 3px var(--accent); }
+  .rings { position: absolute; z-index: -1; right: -70px; bottom: -86px; width: 180px; height: 180px; fill: none; stroke: color-mix(in srgb, var(--accent) 34%, var(--card)); stroke-width: 1.6; } .card:nth-child(even) .rings { rotate: 140deg; }
+  h3 { font-size: 1.72em; line-height: 1.08; font-family: 'Eczar', serif; font-weight: 640; letter-spacing: -.015em; color: var(--accent); margin-bottom: .45em; text-wrap: balance; }
+  .card p { line-height: 1.42; font-weight: 500; text-wrap: pretty; }
+  .steps { display: flex; gap: 10px; padding: 14px var(--pad) 0; } .steps[hidden] { display: none; }
+  .steps button { width: 46px; height: 46px; display: grid; place-items: center; background: var(--card); border-radius: 50%; transition: opacity .15s; } .steps button:disabled { opacity: .45; cursor: default; }
+  .steps svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 900px) { .job { padding-block: 6svh 3svh; } .col { max-width: 44rem; padding-right: var(--pad); } .card { min-height: 12em; padding: 22px 22px 26px; } .rings { right: -96px; bottom: -106px; } .after { margin-top: 4svh; } }
+  @media (prefers-reduced-motion: no-preference) { .row { scroll-behavior: smooth; } }
+</style>
