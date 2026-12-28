@@ -7,6 +7,7 @@ scroll. Light and dark follow the system: morning, or the same tree by moonlight
 |---|---|
 | `/` | The letter |
 | `/resume` | The résumé, one printable page (`noindex`) |
+| anything else | `404.astro`, in the same scene |
 | `/llms.txt` | The same résumé for language models |
 
 Fully static, with **no JavaScript framework runtime** and no third-party requests.
@@ -39,14 +40,14 @@ src/
   components/
     letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
                         ground), Hello, Job, Notes, Sheet (the dialog cards grow into), Signature
-  pages/                index, resume, llms.txt
+  pages/                index, resume, 404, llms.txt
   layouts/Shell.astro   document shell, SEO, font preload
 ```
 
 ### Content
 
 Everything user-facing lives in `src/data/content.ts`. Nothing else needs touching to
-update copy or contact details. A new project also needs a figure in `results` and a place in
+update copy or contact details. A new project also needs a `title` (the result), a `subtitle` (what was done) and a place in
 `letter.jobs`, under its company. Tests fail until that is done.
 The résumé bullets are separate, in `resume`: a new job needs an entry there too.
 

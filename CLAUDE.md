@@ -58,6 +58,14 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   the sun. Long text opens in the one dialog (`Sheet.astro`), never in a fold inside the page.
 - **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three
   skies, in both themes. The tree must not pass behind text: it moves aside after the first screen.
+- **Tejas is a "Software Engineer" here, not a "Frontend Engineer".** Past job titles stay as they were. Do not
+  write "full-stack" or "AI engineer" until there is shipped work to show for it.
+- **Work cards and recommendations must look different.** Work is straight, plain paper (`--card`); a
+  recommendation is tinted post with a stamp (`--note`). The dialog keeps the look and the order of what opened it.
+- **Page transitions live in `Shell.astro`**, under the type `page`, so they never touch the in-page one
+  (`lt-letter`). `/`, `/resume` and the 404 page share `World.astro`, so the tree stays while the paper changes.
+- **The signature's font (Bellamy Signature) is free for personal use only.** Buy a licence or change the font
+  before this site is used for anything commercial.
 - **The signature is a font outline, on purpose.** Never make it look like Tejas's real one.
 - **Recommendations are quoted, not edited.** `quote` must be whole sentences from `full`; a test checks.
   Never add the writers' names, photos or current employers: Tejas keeps them private.

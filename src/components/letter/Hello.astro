@@ -23,6 +23,11 @@ import Signature from './Signature.astro';
   .phrase { color: var(--accent); font-weight: 560; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); transition: text-decoration-color .15s; }
   .phrase:hover { text-decoration-color: currentColor; }
 
+  /* short laptop windows: the signature has to stay above the grass */
+  @media (min-width: 901px) and (max-height: 780px) {
+    .hello { padding-top: 1svh; } nav { margin-bottom: 2svh; } h1 { margin-bottom: .3em; }
+    .col > p { font-size: clamp(16px, 2.5svh, 18px); line-height: 1.45; margin-bottom: .6em; }
+  }
   @media (max-width: 900px) {
     .hello { align-items: start; padding-top: calc(var(--tree) * .4); padding-bottom: 6svh; }
     nav { margin-bottom: 18px; }

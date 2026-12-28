@@ -9,7 +9,8 @@ export const profile = {
   fullName: "Tejas B Chandrashekar",
   // Personal account. NOT tejas-1206 — that's the work account, retired 2026-08-07.
   handle: "TejasShekar",
-  role: "Frontend Engineer",
+  // Not "Frontend Engineer": the work has grown past it. Past job titles in `experience` stay as they were.
+  role: "Software Engineer",
   years: 4,
   location: "Bangalore, India",
   timezone: "GMT +5:30",
@@ -18,25 +19,15 @@ export const profile = {
   // whole contact path; both are already public profiles, so publishing them costs nothing.
   github: "https://github.com/TejasShekar",
   linkedin: "https://linkedin.com/in/tejasshekar",
-
-  tagline: "I build the parts of the frontend nobody sees until they break.",
-
-  bio: [
-    `Four years in, and most of my work sits under the interface: the
-     module boundaries, the build pipeline, the deploy path, the pager. I've owned the frontend
-     surface across four products at an insurtech, led infrastructure and platform migrations,
-     and been the person who gets called when production is on fire.`,
-    `The problems I like are the ones where the answer is a system rather than a screen:
-     a micro-frontend platform that lets teams deploy independently, an admin dashboard that
-     went from seven seconds to two, a migration across eight codebases that landed
-     first try.`,
-  ],
 };
 
 export type Project = {
   id: string;
   index: string;
+  /** The result, in a few words. */
   title: string;
+  /** What was done to get it. */
+  subtitle: string;
   kicker: string;
   summary: string;
   detail: string;
@@ -52,7 +43,8 @@ export const projects: Project[] = [
   {
     id: "mfe",
     index: "01",
-    title: "A micro-frontend platform across two generations of React",
+    title: "Two eras of React, one platform",
+    subtitle: "Micro-frontends across legacy CRA and Next.js SSR",
     kicker: "Architecture",
     summary:
       "Legacy CRA apps and modern Next.js SSR apps, unified under Module Federation so teams could deploy independently without breaking shared runtime compatibility.",
@@ -74,7 +66,8 @@ export const projects: Project[] = [
   {
     id: "admin",
     index: "02",
-    title: "Admin dashboard, rearchitected",
+    title: "Page loads from 7s to 2s",
+    subtitle: "The admin dashboard, rebuilt around clear modules",
     kicker: "Performance",
     summary:
       "Modular rewrite that cut page load from ~7s to ~2s and build time from ~8 minutes to under 2.",
@@ -95,7 +88,8 @@ export const projects: Project[] = [
   {
     id: "campaigns",
     index: "03",
-    title: "Self-service campaign tooling",
+    title: "Over ₹10 lakh, no engineer needed",
+    subtitle: "Tools that let other teams launch campaigns themselves",
     kicker: "Product engineering",
     summary:
       "Let non-technical teams publish health campaigns themselves, removing engineering from the critical path and turning a bottleneck into revenue.",
@@ -116,7 +110,8 @@ export const projects: Project[] = [
   {
     id: "assets",
     index: "04",
-    title: "Cloudinary → S3 across eight codebases",
+    title: "Eight codebases, first try",
+    subtitle: "Every asset moved from Cloudinary to S3",
     kicker: "Migration",
     summary:
       "A coordinated asset-platform migration with automated auditing and validation. 100% first-run success across all eight.",
@@ -139,7 +134,8 @@ export const projects: Project[] = [
   {
     id: "infra",
     index: "05",
-    title: "Off Amplify, onto bare metal",
+    title: "Off Amplify, onto our own metal",
+    subtitle: "Every frontend app moved, with new CI/CD",
     kicker: "Infrastructure",
     summary:
       "Led the migration of the entire frontend estate from AWS Amplify and CloudFront to on-premise bare-metal servers, containerised, with CI/CD rebuilt on GitHub Actions.",
@@ -160,7 +156,8 @@ export const projects: Project[] = [
   {
     id: "pnpm",
     index: "06",
-    title: "npm → pnpm across eight repositories",
+    title: "Eight repos, zero freeze",
+    subtitle: "npm to pnpm, under a live pipeline",
     kicker: "Tooling migration",
     summary:
       "Swapped the package manager under a live CI pipeline with no freeze window. It was pinned per project rather than globally, because a single global version would have punished the slowest consumer.",
@@ -184,7 +181,8 @@ export const projects: Project[] = [
   {
     id: "prod",
     index: "07",
-    title: "Primary frontend production owner",
+    title: "First to get the call",
+    subtitle: "Primary owner of the frontend in production",
     kicker: "Reliability",
     summary:
       "The person on call when it breaks. Incident triage, root-cause analysis, and cross-team debugging across frontend and backend, up to Sev-level outages.",
@@ -203,7 +201,8 @@ export const projects: Project[] = [
   {
     id: "bff-ts",
     index: "08",
-    title: "A large Next.js BFF migrated from JavaScript to TypeScript",
+    title: "Types that come from the source",
+    subtitle: "A large Next.js BFF, from JavaScript to TypeScript",
     kicker: "Migration",
     summary:
       "Migrated a large Next.js backend-for-frontend codebase from JavaScript to TypeScript using custom AI workflows and schema-derived types.",
@@ -224,7 +223,8 @@ export const projects: Project[] = [
   {
     id: "ai-audits",
     index: "09",
-    title: "AI audit workflows across security, quality and Web Vitals",
+    title: "Five reviews, on repeat",
+    subtitle: "AI workflows that audit code the same way every time",
     kicker: "AI workflows",
     summary:
       "Built AI audit workflows covering security, coding practices, performance, UI/UX consistency and Web Vitals.",
@@ -284,7 +284,7 @@ export const experience: Role[] = [
 // The résumé behind /resume and /llms.txt. `points` is keyed by the company in `experience`.
 export const resume: { summary: string; points: Record<string, string[]> } = {
   summary:
-    "Frontend engineer with four years of experience in insurtech, fintech and freelance work. Strongest under the interface: micro-frontend architecture, build and deploy pipelines, performance, large migrations and production support.",
+    "Software engineer with four years of experience in insurtech, fintech and freelance work. I started in the frontend with React and Next.js, and grew into platform architecture, infrastructure and delivery pipelines, large migrations, production ownership and AI-assisted engineering workflows.",
   points: {
     Hyperface: [
       "Migrated a large Next.js BFF codebase from JavaScript to TypeScript, using custom AI workflows and schema-derived types.",
@@ -339,32 +339,19 @@ export const stack = {
 };
 
 // Copy for the home page, top to bottom: one letter, written under a tree.
-export type Card = { id: string; figure: string; label: string; title: string; text: string; detail?: string };
-
-/** The result to lead with, for each project above. Every figure comes from its `metrics` or text. */
-const results: Record<string, [figure: string, label: string]> = {
-  mfe: ["2 into 1", "two eras of React on one platform"],
-  admin: ["7s → 2s", "page load"],
-  campaigns: ["₹10L+", "revenue from campaigns it unblocked"],
-  assets: ["8 of 8", "codebases moved on the first run"],
-  infra: ["Every app", "off AWS hosting, onto our own servers"],
-  pnpm: ["No freeze", "while eight repositories moved"],
-  prod: ["First call", "when production breaks"],
-  "bff-ts": ["JS → TS", "for a large Next.js codebase"],
-  "ai-audits": ["5 areas", "checked the same way every time"],
-};
+/** `title` is the result, `subtitle` what was done, in that order, on the card and when it is opened. */
+export type Card = { id: string; title: string; subtitle: string; text: string; detail?: string };
 export const projectCard = (id: string): Card => {
-  const p = projects.find((x) => x.id === id)!;
-  const [figure, label] = results[id];
-  return { id, figure, label, title: p.title, text: p.summary, detail: p.detail };
+  const { title, subtitle, summary: text, detail } = projects.find((p) => p.id === id)!;
+  return { id, title, subtitle, text, detail };
 };
 
 export const letter = {
   hello: "Hello, I'm Tejas.",
   // [text, project id] is a phrase that links to that project's card
   body: [
-    ["I'm a frontend engineer in Bangalore. For four years I've worked on the parts of the web that people only notice when they break."],
-    ["I took a dashboard ", ["from seven seconds to two", "admin"], ". I moved ", ["the files of eight codebases", "assets"], " to new storage, and all eight worked the first time. I helped two eras of React ", ["live on one platform", "mfe"], ". And when production broke, ", ["I got the call", "prod"], "."],
+    ["I'm a software engineer in Bangalore. I started in the frontend, and in four years the problems have taken me further: into architecture, servers, delivery pipelines and AI workflows."],
+    ["I gave other teams the tools to launch their own campaigns, and those campaigns ", ["earned over ₹10 lakh", "campaigns"], ". I made ", ["two eras of React run as one platform", "mfe"], ". I led ", ["every frontend app off AWS Amplify", "infra"], " and onto our own servers. And I used AI workflows to ", ["move a large codebase to TypeScript", "bff-ts"], "."],
     ["It started with a small website and a client who smiled when they saw it. The rest of this letter is what came after."],
   ] as (string | [text: string, project: string])[][],
   close: "Close",
@@ -385,11 +372,11 @@ export const letter = {
         "Within months I had a 95% performance rating. That was my first big win.",
       ],
       cards: [
-        { id: "trips", figure: "2 features", label: "built for travel and expenses", title: "Trips that know their expenses", text: "I linked trips with expense reports, and built a chauffeur service for flights that runs on config." },
-        { id: "emails", figure: "Any inbox", label: "device or browser", title: "Email templates, rebuilt", text: "I rebuilt and optimised the email templates on my own, so they are responsive everywhere." },
-        { id: "search", figure: "Fewer calls", label: "to the backend", title: "Search that checks first", text: "Search fields now validate and scroll to the mistake, instead of asking the API to find it." },
-        { id: "drawers", figure: "Swipe", label: "instead of static cards", title: "A better mobile UI", text: "I replaced clumsy static cards with drawers you can swipe." },
-        { id: "widgets", figure: "Shared", label: "in-house UI library", title: "Happay Widgets", text: "I improved and extended components that other teams use too, and helped move the codebase to a newer React." },
+        { id: "trips", title: "Trips that know their expenses", subtitle: "Trips linked to expense reports, plus a chauffeur service", text: "I linked trips with expense reports, and built a chauffeur service for flights that runs on config." },
+        { id: "emails", title: "Emails that fit every inbox", subtitle: "All the templates, rebuilt on my own", text: "I rebuilt and optimised the email templates on my own, so they are responsive everywhere." },
+        { id: "search", title: "Fewer calls to the API", subtitle: "Search fields that check before they ask", text: "Search fields now validate and scroll to the mistake, instead of asking the API to find it." },
+        { id: "drawers", title: "Cards you can swipe", subtitle: "A mobile UI without the clumsy static cards", text: "I replaced clumsy static cards with drawers you can swipe." },
+        { id: "widgets", title: "Built once, used by many", subtitle: "Happay Widgets, the in-house UI library", text: "I improved and extended components that other teams use too, and helped move the codebase to a newer React." },
       ] as Card[],
       after: "Then came a restructuring, and it was time to pack my desk.",
     },

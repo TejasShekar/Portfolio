@@ -16,7 +16,7 @@ interface Props {
 
 const {
   title = `${profile.name}'s Portfolio`,
-  description = `${profile.role} in ${profile.location}. Micro-frontends, build systems and production ownership. ${profile.years}+ years.`,
+  description = `${profile.role} in ${profile.location}. Frontend, platform architecture, infrastructure and AI workflows. ${profile.years}+ years.`,
   noindex = false,
   fonts = [],
   themed = false,
@@ -59,6 +59,8 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
     <meta name="theme-color" content="#b5d8ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a1030" media="(prefers-color-scheme: dark)" /></>}
 
+    {/* fetch the other page when a link to it is hovered, so the transition starts at once */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: ['/', '/resume'] }, eagerness: 'moderate' }] })} />
   </head>
   <body>
     <slot />
@@ -68,6 +70,24 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
 <style is:global>
   html { scroll-behavior: smooth; }
   body { margin: 0; }
+  /*
+   * Moving between pages: the tree stays, the paper changes. The names exist only during a page change
+   * (type `page`), so the note that grows into a letter inside a page is not affected.
+   * Browsers without this just load the next page.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; types: page; }
+  }
+  html:active-view-transition-type(page) {
+    & .scene { view-transition-name: scene; }
+    & [data-page='letter'] { view-transition-name: page-letter; }
+    & [data-page='paper'] { view-transition-name: page-paper; }
+  }
+  ::view-transition-group(scene) { animation-duration: .5s; }
+  ::view-transition-old(page-letter), ::view-transition-old(page-paper) { animation: page-out .22s ease-in both; }
+  ::view-transition-new(page-letter), ::view-transition-new(page-paper) { animation: page-in .45s .12s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes page-out { to { opacity: 0; transform: translateY(3vh); } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(7vh); } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
