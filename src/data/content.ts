@@ -273,7 +273,13 @@ export const experience: Role[] = [
     company: "Happay",
     title: "SDE-1, Frontend",
     period: "Oct 2022 – May 2023",
-    note: "Production frontend workflows for a large-scale Travel & Expense product: mobile workflow UX, API consumption patterns, cross-platform email rendering, and contributions to the internal UI component library used across products.",
+    note: "Linked trips with expense reports and built a config-based chauffeur service for flights. Replaced static mobile cards with swipeable drawers, rebuilt the email templates to work across devices and mail apps, added to the in-house UI library (Happay Widgets), and helped move the codebase to a newer React.",
+  },
+  {
+    company: "Freelance",
+    title: "Frontend Web Developer",
+    period: "Mar 2021 – Jun 2022",
+    note: "Designed and built responsive websites for local businesses with React, and kept long-term clients.",
   },
 ];
 
@@ -301,10 +307,16 @@ export const resume: { summary: string; points: Record<string, string[]> } = {
     ],
     Independent: ["Built informational sites for local businesses rebuilding after the COVID lockdowns, most of them pro bono."],
     Happay: [
-      "Built production frontend workflows for a large-scale travel and expense product.",
-      "Worked on mobile workflow UX and API consumption patterns.",
-      "Worked on cross-platform email rendering.",
-      "Contributed to the internal UI component library used across products.",
+      "Developed two key features: linking trips with expense reports, and a config-based chauffeur service for flights.",
+      "Replaced static cards with swipeable drawers in the mobile UI.",
+      "Added validation and auto-scroll to the search fields, which cut the API calls made only for backend validation.",
+      "Independently rebuilt the email templates to be responsive across devices and browsers.",
+      "Improved and extended common components in Happay Widgets, the in-house UI library.",
+      "Contributed to upgrading the codebase to a newer version of React.",
+    ],
+    Freelance: [
+      "Designed and built responsive informational websites for local businesses, with React and its ecosystem.",
+      "Helped them get online and grow, and kept long-term client relationships.",
     ],
   },
 };
@@ -346,7 +358,7 @@ export const underSurface = {
         "I started out freelancing. One client needed a portfolio website. I built it, and I still remember their smile when they saw it.",
         "That's when I knew I wanted to build things that people can see and feel. I joined a bootcamp to sharpen my skills.",
       ],
-      where: "Before 2022",
+      where: "Freelance, 2021 – 2022",
       alt: "A client smiling at their new website on a big screen, with Tejas beside them.",
     },
     happay: {
@@ -362,10 +374,10 @@ export const underSurface = {
     expenses: {
       title: "Expenses, on any screen",
       text: [
-        "Happay is a large travel and expense product. I built production frontend for it.",
-        "On phones, I worked on the UX of the mobile workflows. Behind the screens, on how they use the APIs.",
-        "I also worked on emails, so they look right on every platform.",
-        "And I contributed to the internal UI library, which several products shared.",
+        "I linked trips with expense reports, and built a chauffeur service for flights that runs on config.",
+        "On phones, I replaced clumsy static cards with drawers you can swipe. Search fields now catch mistakes before calling the API.",
+        "I rebuilt the email templates on my own, so they work on any device and mail app.",
+        "I also added to Happay Widgets, the in-house UI library, and helped move the code to a newer React.",
       ],
       where: "Happay, 2022 – 2023",
       alt: "Tejas at a desk with a phone showing an approved expense, an email open in a window, and a stack of interface parts.",

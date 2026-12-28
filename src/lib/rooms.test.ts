@@ -66,7 +66,8 @@ describe('jobs', () => {
 
   it('match a work experience entry, and so does every recommendation', () => {
     const companies = experience.map((e) => e.company);
-    expect(jobs.map((j) => j.company).sort()).toEqual([...companies].sort());
+    // the first freelance years are told in the opening chapter
+    expect([...jobs.map((j) => j.company), 'Freelance'].sort()).toEqual([...companies].sort());
     for (const n of notes.items) expect(companies).toContain(n.company);
   });
 });

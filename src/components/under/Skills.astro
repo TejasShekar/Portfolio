@@ -3,7 +3,7 @@
 import { experience, education, stack, underSurface } from '../../data/content';
 
 const copy = underSurface.skills;
-const section = (company: string) => underSurface.jobs.find((j) => j.company === company)!.id;
+const section = (company: string) => underSurface.jobs.find((j) => j.company === company)?.id ?? 'start';
 ---
 
 <div class="skills">
