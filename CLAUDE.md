@@ -109,6 +109,10 @@ Each of these cost real time and is still a live hazard in this codebase.
   on desktop and only then turns snapping on (`us-paged`). It ignores open dialogs.
 - **No scroll area inside a page section.** Nobody can tell which one the wheel will move. Long text
   opens in a dialog through `lib/modal.ts`, which holds the page still.
+- **Test short windows too.** A 1366x768 laptop leaves about 600 to 650px for the page. The landing screen
+  was checked only at full screen heights and lost its grass there.
+- **Never wait for a dialog's `close` event inside `startViewTransition`.** The browser holds the event
+  back until the update is done, so the transition times out.
 - **Rotated text looks blurry.** Tilt the paper behind it (a pseudo-element), never the text.
 - **Build the finished state first.** Room markup must read correctly without JS and with reduced
   motion; scripts only rewind and replay it. "A table for one" once showed a full table there.
