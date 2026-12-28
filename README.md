@@ -22,7 +22,12 @@ bun install
 bun run dev          # http://localhost:4321
 bun run build        # → dist/, fully static, no adapter needed
 bun run preview
+
+bun run test         # unit tests
+bun run check        # type check; the build does not do this
 ```
+
+CI runs the tests, the type check and the build on every pull request (`.github/workflows/ci.yml`).
 
 Node 22 is required (see `.nvmrc`) — Astro 7's floor.
 
@@ -33,7 +38,7 @@ Node 22 is required (see `.nvmrc`) — Astro 7's floor.
 ```
 src/
   data/
-    content.ts          all copy, projects, experience — the only file to edit for content
+    content.ts          all copy for the public pages, projects, experience
     street.ts           copy that only the street page has
   lib/
     tree.ts             build-time drawing of the tree, the grass, the fallen leaves and the wood rings
@@ -48,7 +53,7 @@ src/
                         ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
                         Guide (the corner: sections and sound), Sound (the switch), Ctas (every call to action)
     under/              the street page
-  pages/                index, resume, 404, llms.txt
+  pages/                index, resume, 404, llms.txt, [street] (the private page)
   layouts/Shell.astro   document shell, SEO, font preload
 ```
 
@@ -78,8 +83,8 @@ The résumé bullets are separate, in `resume`: a new job needs an entry there t
 Static output, no adapter, no server — any static host works.
 
 **Vercel** is configured: `vercel.json` sets the framework, build and install commands, the
-output directory, immutable caching for fingerprinted `_astro/` assets, and baseline security
-headers. Import the repo and it should need no dashboard configuration.
+output directory, redirects from old addresses, a year of caching for `_astro/` and `fonts/`, and baseline
+security headers. Font files have no fingerprint in their name: when a font changes, give the file a new name. Import the repo and it should need no dashboard configuration.
 
 The one thing that isn't obvious: **`engines.node` must be `22.x`, not a range**. Astro 7
 requires Node ≥ 22.12, but Vercel resolves `engines.node` against a fixed set of majors and

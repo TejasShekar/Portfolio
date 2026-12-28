@@ -6,7 +6,7 @@ and the mistakes that are easy to repeat.
 
 ## Where this stands
 
-Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One design:
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One public design, and an older one at a private address:
 
 - `/`: the career as a story under one big tree: amber autumn in light, pink blossom by moonlight in dark. Tejas chose that pair. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
@@ -32,6 +32,8 @@ the deployment yet: do that after it ships and record the numbers here.
 ## Outstanding
 
 - **Measure the new `/` on the deployment** and write the baseline above.
+- **Test on Safari, Firefox and a real iPhone.** Everything so far was checked in Brave (Chromium) only.
+- **Set `STREET_PATH` in Vercel**, or the street page is not built there.
 - **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
   in `package.json` already wins, so every build logs a warning that the dashboard value is
   being ignored. Fix it in the dashboard. Do NOT delete `engines`, which would hand runtime
@@ -43,6 +45,7 @@ the deployment yet: do that after it ships and record the numbers here.
 bun run dev -- --background # manage with: bun run astro dev stop | status | logs
 bun run build             # must stay adapter-free and fully static
 bun run test              # vitest, pure logic only — no DOM, no browser
+bun run check             # type check
 ```
 
 Avoid `bun run build` while a dev server is up: both share `node_modules/.vite`. If the dev page
@@ -117,7 +120,8 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 `bun run test` covers the pure modules where a regression would otherwise be silent:
 `letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
 published, quotes are verbatim, years match the dates, text is readable on every sky, no email or phone number in the content),
-`street.test.ts` (the same for the street page) and `pager.test.ts` (one gesture, one screen).
+`street.test.ts` (the same for the street page), `pager.test.ts` (one gesture, one screen) and
+`ambience.test.ts` (the generated sound).
 Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
 real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
@@ -134,8 +138,7 @@ Each of these cost real time and is still a live hazard in this codebase.
 - **`100vh` is taller than a phone's screen** while the browser's bars are visible. `min-height: 100vh` on `body` made the 404 page scroll with
   nothing below it.
 - **`1fr` / `flex: 1` won't shrink below content.** Grid tracks and flex items default their
-  minimum to `auto` (= min-content). The 53-column heatmap blew the layout out sideways until
-  `minmax(0, 1fr)`; the terminal body refused to scroll until `min-height: 0`.
+  minimum to `auto` (= min-content). Use `minmax(0, 1fr)`, and `min-height: 0` or `min-width: 0` on flex items.
 - **Astro scopes styles to template elements.** Nodes created in JS never receive the
   `data-astro-cid-*` attribute, so a plain `.ln {}` rule silently doesn't apply. Anchor on a
   template element and use `:global()`. A node cloned from a template keeps its attribute (`Sheet.astro`
@@ -171,32 +174,17 @@ Each of these cost real time and is still a live hazard in this codebase.
   specificity** — it gates, it does not weigh. Overrides belong adjacent to what they
   override. After changing *how* something works, dump every built rule touching that property
   and read it in cascade order: `grep -o "\.sel\[[^]]*\]{[^}]*}" dist/_astro/*.css`.
-- **A bundler moving code looks exactly like a bundler removing it.** Cutting the `contrib`
-  import from both variants made `contrib.DoyEDjRX.js` disappear and saved 41 bytes — the data
-  had relocated into the Terminal chunk, which went 2,741 → 43,625. Chunk boundaries are an
-  implementation detail that shifts whenever the import graph does. **Only the total means
-  anything**: `find dist/_astro -name '*.js' -exec stat -f %z {} \; | paste -sd+ - | bc`.
-- **Client-side imports hide in shared components.** The importer above was `Terminal.astro`,
-  pulled in *by* the variants. When tracing what's in a bundle the unit is the module graph,
-  not the file you're editing.
+- **A bundler moving code looks exactly like a bundler removing it.** A file can disappear while its content moves
+  into another chunk. **Only the total means anything**: `cat dist/_astro/*.js | wc -c`. Shared components import
+  client code too, so follow the module graph, not the file you are editing.
 - **`bun run build` is not a typecheck.** Astro strips types without checking them, so a stale
   `profile.email` once compiled clean and shipped `mailto:undefined`. Run `bun run check` (CI does too).
   It needs TypeScript 6: `astro check` does not work with 7 yet.
 - **Astro does not scope `@keyframes` names.** Selectors get `data-astro-cid-*`; animation
   names stay global. Prefix them (`lt-`, `us-`). A shared component defining a common name would
   be silently hijacked.
-- **`obj[userInput]` walks the prototype chain.** `open` indexed an object literal, so `open
-  constructor` and `open __proto__` passed a truthiness guard and reached `window.open()`.
-  `open toString` failed only because `.toLowerCase()` mangled it — a guard that passes by
-  coincidence reads as working. Use a `Map`, `Object.create(null)`, or
-  `Object.hasOwn`.
-- **Don't build console output by concatenating into the format string.** `console.log('%c' +
-  text, style)` let `cat %cFAKE` inject live specifiers. `console.log('%c%s', style, text)`
-  substitutes literally and never re-scans.
-- **Derived UI state belongs in one slot, not in scrollback.** Tab-completion candidates were
-  appended as output and needed ever-cleverer de-duplication; the fix was a single
-  `.term-hint` element rewritten in place. If you're writing de-dup logic, check whether the
-  thing should have had one instance all along.
+- **`obj[key]` walks the prototype chain.** With a key from outside, `constructor` or `__proto__` passes a truthiness
+  check. Use a `Map` or `Object.hasOwn`, as `fill` in `rooms.ts` does.
 
 ## Verifying a change
 
@@ -204,7 +192,7 @@ Three separate defects in this repo survived "I loaded the page and it looked ri
 are the checks that actually caught things — worth the minutes:
 
 1. **Read the built output, not the source.** Cascade order and chunk totals are both only
-   visible in `dist/`. See the two traps above.
+   visible in `dist/`. See the traps above.
 2. **Break it on purpose.** After adding a test or a guard, mutate the code and confirm it
    goes red. `expect(x).toBeDefined()` passes forever. The suite here is mutation-checked and
    new tests should be too.
