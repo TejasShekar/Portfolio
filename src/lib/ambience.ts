@@ -1,110 +1,151 @@
-// The sound of the place, made by the browser: no audio files. By day a breeze in the leaves, small birds and a koel,
-// the bird of a Bangalore morning. By night a lower wind, crickets, and an owl far away.
-// Each is painted once into a loop of half a minute, so playing it costs almost nothing.
-const RATE = 22050;
-const LONG = 32; // seconds in the loop
+// The sound of the place, made by the browser: no audio files. By day small birds and a koel,
+// the bird of a Bangalore morning, with a light breeze now and then. By night a lower wind, crickets, and an owl far away.
+// Each is computed once into a loop of 48 seconds. Plain numbers, not hundreds of audio nodes: those took seconds to render.
+export const RATE = 22050;
+export const LONG = 48; // seconds in the loop
 const JOIN = 2; // seconds at the end that fade into the start, so the loop has no seam
+const BEGIN = 3; // where it starts the first time: just before a bird, so the tap is answered at once
 
-type Call = { at: number; long: number; from: number; to: number; loud: number; side: number; shape?: OscillatorType };
+type Sound = [left: Float32Array, right: Float32Array];
+type Call = { at: number; long: number; from: number; to: number; loud: number; side: number };
 
-/** One note that slides from one pitch to another. */
-function sing(ctx: BaseAudioContext, out: AudioNode, { at, long, from, to, loud, side, shape = 'sine' }: Call) {
-  const voice = new OscillatorNode(ctx, { type: shape, frequency: from });
-  const level = new GainNode(ctx, { gain: 0 });
-  voice.frequency.setValueAtTime(from, at);
-  voice.frequency.exponentialRampToValueAtTime(to, at + long);
-  level.gain.setValueAtTime(0, at);
-  level.gain.linearRampToValueAtTime(loud, at + long * 0.25);
-  level.gain.linearRampToValueAtTime(0, at + long);
-  voice.connect(level).connect(new StereoPannerNode(ctx, { pan: side })).connect(out);
-  voice.start(at);
-  voice.stop(at + long);
-}
+const any = (from: number, to: number) => from + Math.random() * (to - from);
+/** How much of a sound at `side` (-1 left, 1 right) each ear gets. */
+const ears = (side: number) => [Math.cos(((side + 1) * Math.PI) / 4), Math.sin(((side + 1) * Math.PI) / 4)];
 
-/** Air: noise through a filter, rising and falling slowly. */
-function wind(ctx: BaseAudioContext, out: AudioNode, type: BiquadFilterType, frequency: number, loud: number, period: number) {
-  const air = ctx.createBuffer(1, RATE * 9, RATE);
-  const data = air.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  const source = new AudioBufferSourceNode(ctx, { buffer: air, loop: true });
-  const level = new GainNode(ctx, { gain: loud });
-  const gust = new OscillatorNode(ctx, { frequency: 1 / period });
-  gust.connect(new GainNode(ctx, { gain: loud * 0.6 })).connect(level.gain);
-  source.connect(new BiquadFilterNode(ctx, { type, frequency, Q: 0.6 })).connect(level).connect(out);
-  source.start();
-  gust.start();
-}
-
-function day(ctx: BaseAudioContext, out: AudioNode) {
-  wind(ctx, out, 'lowpass', 380, 0.075, 11);
-  wind(ctx, out, 'bandpass', 2300, 0.011, 7); // the leaves
-  const side = () => Math.random() * 1.6 - 0.8;
-  for (const at of [1.5, 8.2, 15.4, 22.8, 28.1]) { // two falling notes
-    const [pan, pitch] = [side(), 3300 + Math.random() * 500];
-    sing(ctx, out, { at, long: 0.26, from: pitch * 1.12, to: pitch * 1.08, loud: 0.035, side: pan });
-    sing(ctx, out, { at: at + 0.34, long: 0.38, from: pitch * 0.96, to: pitch * 0.92, loud: 0.03, side: pan });
+/** One note that slides from one pitch to another. `echoes` are the traces it leaves among the trees. */
+function sing(out: Sound, { at, long, from, to, loud, side }: Call, echoes: { late: number; loud: number; side: number }[] = []) {
+  const length = Math.round(long * RATE);
+  const slide = (to / from) ** (1 / length);
+  const note = new Float32Array(length);
+  let pitch = from;
+  let turn = 0;
+  for (let i = 0; i < length; i++) {
+    const part = i / length;
+    note[i] = Math.sin(turn) * loud * (part < 0.25 ? part * 4 : (1 - part) / 0.75);
+    turn += (2 * Math.PI * pitch) / RATE;
+    pitch *= slide;
   }
-  for (const at of [4.6, 12.1, 19.3, 26]) { // a short trill
-    const [pan, pitch] = [side(), 4400 + Math.random() * 700];
-    for (let i = 0; i < 9; i++) sing(ctx, out, { at: at + i * 0.085, long: 0.055, from: pitch * 1.18, to: pitch, loud: 0.02 + i * 0.001, side: pan });
+  for (const e of [{ late: 0, loud: 1, side }, ...echoes]) {
+    const start = Math.round((at + e.late) * RATE);
+    ears(e.side).forEach((ear, i) => {
+      const end = Math.min(length, out[i].length - start);
+      for (let n = 0; n < end; n++) out[i][start + n] += note[n] * e.loud * ear;
+    });
   }
-  for (let i = 0; i < 5; i++) sing(ctx, out, { at: 9.6 + i * 0.95, long: 0.52, from: 880 + i * 45, to: 1380 + i * 75, loud: 0.012 + i * 0.004, side: 0.5 }); // the koel climbs
 }
 
-function night(ctx: BaseAudioContext, out: AudioNode) {
-  wind(ctx, out, 'lowpass', 240, 0.09, 13);
-  for (const [pitch, every, loud, side] of [[4350, 0.62, 0.016, -0.6], [4720, 0.81, 0.011, 0.7], [3980, 1.13, 0.009, 0.1]]) {
-    for (let at = every / 2; at < LONG + JOIN - 0.2; at += every) {
-      for (let i = 0; i < 3; i++) sing(ctx, out, { at: at + i * 0.034, long: 0.026, from: pitch, to: pitch * 0.99, loud, side });
+/** Air between two pitches, as loud as `level` says at each moment (in seconds). */
+function air(out: Sound, at: number, long: number, low: number, high: number, level: (second: number) => number) {
+  const [a, b] = [low, high].map((pitch) => 1 - Math.exp((-2 * Math.PI * pitch) / RATE));
+  const start = Math.round(at * RATE);
+  const end = Math.min(Math.round((at + long) * RATE), out[0].length);
+  let [soft, softer, deep] = [0, 0, 0];
+  for (let i = start; i < end; i++) {
+    soft += b * (Math.random() * 2 - 1 - soft);
+    softer += b * (soft - softer);
+    deep += a * (softer - deep);
+    const now = (softer - deep) * level((i - start) / RATE);
+    out[0][i] += now;
+    out[1][i] += now;
+  }
+}
+
+/** One light breeze. It comes once, never at a steady pace, with silence around it: steady air in leaves sounds like the sea. */
+function breeze(out: Sound, at: number, long: number) {
+  const peak = any(0.25, 0.45);
+  air(out, at, long, 250, 1500, (s) => {
+    const part = s / long;
+    return 0.022 * (part < peak ? (part / peak) ** 2 : ((1 - part) / (1 - peak)) ** 1.5);
+  });
+}
+
+function day(out: Sound) {
+  const trees = Array.from({ length: 26 }, (_, i) => ({ late: 0.03 + i * 0.024 + any(0, 0.02), loud: 0.13 * Math.exp(-i / 8), side: any(-1, 1) }));
+  const bird = (call: Call) => sing(out, call, trees);
+  // each bird keeps its own voice and its own place
+  const whistler = { pitch: any(3000, 3400), side: any(-0.8, -0.3) };
+  const bulbul = { pitch: any(2100, 2400), side: any(0.2, 0.7) };
+  const sparrow = { pitch: any(4000, 4600), side: any(-0.3, 0.3) };
+  const warbler = { pitch: any(4600, 5200), side: any(-0.9, 0.9) };
+
+  for (const start of [1.2, 14.5, 25.8, 39]) { // two falling notes
+    const at = start + any(0, 1.5);
+    bird({ at, long: 0.26, from: whistler.pitch * 1.12, to: whistler.pitch * 1.08, loud: 0.03, side: whistler.side });
+    bird({ at: at + 0.34, long: 0.38, from: whistler.pitch * 0.96, to: whistler.pitch * 0.92, loud: 0.026, side: whistler.side });
+  }
+  for (const start of [5.4, 18.6, 30.5, 43]) { // a few round, quick notes, never the same tune
+    let at = start + any(0, 1.5);
+    for (let i = 0; i < 5; i++) {
+      const pitch = bulbul.pitch * [1, 1.26, 1.12, 1.42, 1.19][(i + Math.floor(any(0, 3))) % 5];
+      bird({ at, long: 0.13, from: pitch * 0.93, to: pitch * 1.07, loud: any(0.02, 0.032), side: bulbul.side });
+      at += any(0.15, 0.23);
     }
   }
-  for (const at of [7, 21.5]) { // hoo, hoo-hoo
-    for (const [later, long] of [[0, 0.42], [0.85, 0.2], [1.12, 0.55]]) sing(ctx, out, { at: at + later, long, from: 372, to: 344, loud: 0.03, side: -0.45 });
+  for (const start of [3.2, 11, 21.5, 28.4, 36.2, 45]) { // chip, chip
+    let at = start + (start < BEGIN + 1 ? 0 : any(0, 1.2));
+    const times = 2 + Math.floor(any(0, 4));
+    for (let i = 0; i < times; i++) {
+      bird({ at, long: 0.07, from: sparrow.pitch * 1.2, to: sparrow.pitch * 0.85, loud: any(0.01, 0.018), side: sparrow.side });
+      at += any(0.28, 0.5);
+    }
+  }
+  for (const start of [9, 23.6, 34]) { // a short trill, far away
+    const at = start + any(0, 1);
+    for (let i = 0; i < 9; i++) bird({ at: at + i * 0.085, long: 0.055, from: warbler.pitch * 1.18, to: warbler.pitch, loud: 0.008 + i * 0.0006, side: warbler.side });
+  }
+  for (let i = 0; i < 5; i++) bird({ at: 15.8 + i * 0.95, long: 0.52, from: 880 + i * 45, to: 1380 + i * 75, loud: 0.01 + i * 0.0035, side: 0.5 }); // the koel climbs
+
+  breeze(out, any(6, 10), any(4.5, 6));
+  breeze(out, any(29, 36), any(4.5, 6));
+}
+
+function night(out: Sound) {
+  air(out, 0, LONG + JOIN, 20, 240, (s) => 0.11 * (1 + 0.6 * Math.sin((2 * Math.PI * s) / 13)));
+  for (const [pitch, every, loud, side] of [[4350, 0.62, 0.016, -0.6], [4720, 0.81, 0.011, 0.7], [3980, 1.13, 0.009, 0.1]]) {
+    for (let at = every / 2; at < LONG + JOIN; at += every) {
+      for (let i = 0; i < 3; i++) sing(out, { at: at + i * 0.034, long: 0.026, from: pitch, to: pitch * 0.99, loud, side });
+    }
+  }
+  for (const at of [7, 21.5, 38]) { // hoo, hoo-hoo
+    for (const [later, long] of [[0, 0.42], [0.85, 0.2], [1.12, 0.55]]) sing(out, { at: at + later, long, from: 372, to: 344, loud: 0.03, side: -0.45 });
   }
 }
 
-/** Also what a check can listen to: it returns the finished loop. */
-export async function paint(dark: boolean) {
-  const ctx = new OfflineAudioContext(2, RATE * (LONG + JOIN), RATE);
-  (dark ? night : day)(ctx, ctx.destination);
-  const all = await ctx.startRendering();
-  const loop = new AudioBuffer({ length: RATE * LONG, numberOfChannels: 2, sampleRate: RATE });
-  for (const side of [0, 1]) {
-    const from = all.getChannelData(side);
-    const to = loop.getChannelData(side);
-    to.set(from.subarray(0, to.length));
+export function paint(dark: boolean): Sound {
+  const all: Sound = [new Float32Array(RATE * (LONG + JOIN)), new Float32Array(RATE * (LONG + JOIN))];
+  (dark ? night : day)(all);
+  return all.map((from) => {
+    const loop = from.slice(0, RATE * LONG);
     for (let i = 0; i < RATE * JOIN; i++) {
       const part = (i / (RATE * JOIN)) * (Math.PI / 2);
-      to[i] = from[i] * Math.sin(part) + from[to.length + i] * Math.cos(part);
+      loop[i] = from[i] * Math.sin(part) + from[loop.length + i] * Math.cos(part);
     }
-  }
-  return loop;
+    return loop;
+  }) as Sound;
 }
 
 /** Plays one of the two places, and fades from one to the other. */
 export function ambience(ctx: AudioContext) {
-  const loops = new Map<boolean, Promise<GainNode>>();
+  const loops = new Map<boolean, GainNode>();
   const level = (dark: boolean) => {
-    if (!loops.has(dark)) {
-      loops.set(dark, paint(dark).then((buffer) => {
-        const gain = new GainNode(ctx, { gain: 0 });
-        const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
-        source.connect(gain).connect(ctx.destination);
-        source.start();
-        return gain;
-      }));
+    let gain = loops.get(dark);
+    if (!gain) {
+      const buffer = new AudioBuffer({ length: RATE * LONG, numberOfChannels: 2, sampleRate: RATE });
+      paint(dark).forEach((side, i) => buffer.getChannelData(i).set(side));
+      gain = new GainNode(ctx, { gain: 0 });
+      const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
+      source.connect(gain).connect(ctx.destination);
+      source.start(0, BEGIN);
+      loops.set(dark, gain);
     }
-    return loops.get(dark)!;
+    return gain;
   };
-  const fade = (gain: GainNode, to: number) => gain.gain.setTargetAtTime(to, ctx.currentTime, 0.5);
-  let wanted: boolean | undefined;
+  const fade = (gain: GainNode, to: number) => gain.gain.setTargetAtTime(to, ctx.currentTime, to ? 0.15 : 0.5);
 
   /** `undefined` is silence. */
-  return async (dark: boolean | undefined) => {
-    wanted = dark;
-    for (const [key, loop] of loops) if (key !== dark) loop.then((gain) => { if (wanted !== key) fade(gain, 0); });
-    if (dark === undefined) return;
-    const gain = await level(dark);
-    if (wanted === dark) fade(gain, 1);
+  return (dark: boolean | undefined) => {
+    for (const [key, gain] of loops) if (key !== dark) fade(gain, 0);
+    if (dark !== undefined) fade(level(dark), 1);
   };
 }

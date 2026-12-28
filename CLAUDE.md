@@ -77,8 +77,9 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 - **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
   choice. Add a variable to both themes instead (a test compares them).
 - **Sound is off until asked for**, lasts for one visit, and is generated in `ambience.ts`: no audio files.
-- **Units.** `dvh` for what must fill the screen (first and last screen, 404, dialog), `lvh` for the scenery so it never resizes while a phone
-  hides its bars, `svh` for gaps and type sizes: with `dvh` there, the page would jump while someone reads. `dvw` for widths.
+- **Units.** Nothing in the flow of a page that scrolls may use `dvh`, not even the first screen: a phone hides its bar when the first scroll
+  ends, `dvh` grows, and everything below jumps down (this shipped once). Use `svh` there. `dvh` is for the dialog and the 404 page, `lvh` for
+  the scenery, `dvw` for widths. For the same reason, no `max-height` media query that changes the layout of an upright phone.
 - **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
 - **Everything is in the HTML from the start.** Parts below the first screen are only hidden by a script (`.later`)
   until the reader reaches them. Do not load them later or use `content-visibility`: both change the page height.

@@ -13,7 +13,7 @@
 
   const button = document.querySelector<HTMLButtonElement>('[data-sound]')!;
   let ctx: AudioContext | undefined;
-  let play: ((dark: boolean | undefined) => Promise<void>) | undefined;
+  let play: ((dark: boolean | undefined) => void) | undefined;
   let on = false;
 
   const update = async () => {

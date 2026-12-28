@@ -92,7 +92,7 @@ const stops = [
   .part > p { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
-  .end { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
+  .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   /* one small hop, after "Say hello" */
   .notice :global(.write) { animation: lt-notice 1s .45s ease-in-out 2; }
   @keyframes lt-notice { 40% { color: var(--ink); transform: translateY(-4px); } }
@@ -104,10 +104,12 @@ const stops = [
 
   @media (max-width: 900px) {
     .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); }
-    .end { justify-content: flex-end; min-height: max(100dvh, 700px); padding-bottom: 15svh; }
-    .part { max-width: 44rem; padding-right: var(--pad); }
+    .part { max-width: 44rem; padding: 6svh var(--pad) 3svh; }
+    .end { justify-content: flex-end; padding-bottom: 15svh; }
     dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }
   /* a phone on its side: the crown takes the right half, the first screen's text the left */
-  @media (max-width: 900px) and (orientation: landscape) { .end { min-height: 100dvh; } .end > * { max-width: 45dvw; } }
+  @media (max-width: 900px) and (orientation: landscape) { .end > * { max-width: 45dvw; } }
+  /* an upright phone: the tree does not come back here, so the words need no room under it */
+  @media (max-width: 600px) and (orientation: portrait) { .end { min-height: 0; } }
 </style>

@@ -29,7 +29,8 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
 </script>
 
 <style>
-  .hello { position: relative; min-height: 100dvh; display: grid; align-items: center; padding: 2svh var(--pad) 13svh; }
+  /* svh, never dvh: a phone's bar hides after the first scroll, and dvh would push the whole page down then */
+  .hello { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 2svh var(--pad) 13svh; }
   .col { max-width: var(--col); }
   h1 { line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .55em; font-size: clamp(38px, min(5.3dvw, 12svh), 140px); } h1 span { display: block; }
   .hi { font-size: .62em; color: var(--accent); margin-bottom: .18em; }
@@ -44,6 +45,6 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   @keyframes lt-arrive { from { opacity: 0; transform: translateY(18px); } }
   @keyframes lt-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
 
-  @media (max-width: 900px) { .hello { align-items: start; padding-top: calc(var(--tree) * .42); padding-bottom: 6svh; } h1 { font-size: min(11.6dvw, 72px); } }
+  @media (max-width: 900px) { .hello { padding-top: calc(var(--tree) * .4); padding-bottom: 2svh; } h1 { font-size: min(11.6dvw, 72px); } }
   @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45dvw; } h1 { font-size: 5.4dvw; } }
 </style>

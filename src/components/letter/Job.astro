@@ -79,6 +79,6 @@ const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) =>
   .steps { display: flex; gap: 10px; padding: 14px var(--pad) 0; } .steps[hidden] { display: none; }
   .steps button { width: 46px; height: 46px; display: grid; place-items: center; background: var(--card); border-radius: 50%; transition: opacity .15s; } .steps button:disabled { opacity: .45; cursor: default; }
   .steps svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 900px) { .col { max-width: 44rem; padding-right: var(--pad); } }
+  @media (max-width: 900px) { .job { padding-block: 6svh 3svh; } .col { max-width: 44rem; padding-right: var(--pad); } .card { min-height: 12em; padding: 22px 22px 26px; } .rings { right: -96px; bottom: -106px; } .after { margin-top: 4svh; } }
   @media (prefers-reduced-motion: no-preference) { .row { scroll-behavior: smooth; } }
 </style>
