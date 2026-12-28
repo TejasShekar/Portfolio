@@ -10,7 +10,7 @@ const bare = (url: string) => url.replace('https://', '');
 <Shell title={`${profile.fullName}, résumé`} noindex fonts={['eczar']} themed>
   <World still><div class="desk" data-page="paper">
   <nav aria-label="Actions">
-    <a href="/">Read the letter</a>
+    <a href="/">Walk through my story</a>
     <button type="button" data-print hidden>Print or save as PDF</button>
   </nav>
   <main id="top">
@@ -61,10 +61,10 @@ const bare = (url: string) => url.replace('https://', '');
 
 <style>
   /* one sheet of paper in front of the tree */
-  main { width: min(46em, 100% - 2 * var(--pad)); margin: 0 0 0 var(--pad); padding: clamp(24px, 4vw, 60px); background: var(--card); font-family: var(--sans); font-size: 17px; }
+  main { width: min(46em, 100% - 2 * var(--pad)); margin: 0 0 0 var(--pad); padding: clamp(24px, 4vw, 60px); background: var(--card); border-radius: 14px; font-family: var(--sans); font-size: 17px; }
   .desk { position: relative; z-index: 1; padding-block: 4svh 8svh; }
   nav { display: flex; gap: 1.5em; margin: 0 0 14px var(--pad); font-family: var(--sans); font-weight: 560; }
-  nav :is(a, button) { padding: 8px 0; text-decoration: underline; text-underline-offset: 5px; } nav :is(a, button):hover { color: var(--accent); } nav [hidden] { display: none; }
+  nav :is(a, button) { padding: 8px 0; font-weight: 700; text-decoration: none; color: var(--accent); } nav :is(a, button):hover { color: var(--ink); } nav [hidden] { display: none; }
   h1, h2 { font-family: 'Eczar', Georgia, serif; font-weight: 640; line-height: 1.05; letter-spacing: -.02em; }
   h1 { font-size: clamp(34px, 3.4vw, 52px); margin-bottom: .15em; }
   h2 { font-size: 26px; color: var(--accent); padding-bottom: 3px; margin-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }

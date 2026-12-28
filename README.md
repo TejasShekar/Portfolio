@@ -1,11 +1,11 @@
 # Portfolio — Tejas B Chandrashekar
 
-Personal portfolio. One long letter, written under a big tree in autumn. The sky changes while you
+Personal portfolio. A walk through my story, under one big tree: amber autumn in the light theme, blossom by moonlight in the dark one. The sky changes while you
 scroll. Light and dark follow the system: morning, or the same tree by moonlight.
 
 | Route | What it is |
 |---|---|
-| `/` | The letter |
+| `/` | The story |
 | `/resume` | The résumé, one printable page (`noindex`) |
 | anything else | `404.astro`, in the same scene |
 | `/llms.txt` | The same résumé for language models |

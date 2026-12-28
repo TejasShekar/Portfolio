@@ -144,6 +144,11 @@ const bright = Array.from({ length: 20 }, (_, i) => {
       .land { display: block; animation-name: lt-rise; animation-fill-mode: both; animation-range: calc(100% - 60vh) 100%; }
     }
   }
+  /* a short phone has no room for the crown above the last words, so it stays away */
+  @media (max-width: 900px) and (max-height: 760px) and (orientation: portrait) {
+    [data-at='end'] :is(.tree, .orbit) { transform: translateY(-90vh); }
+    @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .tree, .orbit { animation-name: lt-leave; animation-fill-mode: both; animation-range: 0 60vh; } } }
+  }
   @keyframes lt-leave { to { transform: translateY(-90vh); } }
   @keyframes lt-return { from { transform: translateY(-90vh); } to { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .air { display: none; } }

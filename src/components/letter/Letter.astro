@@ -41,12 +41,12 @@ const stops = [
     <section class="part end" id="contact" aria-label="Contact">
       <h2>{end.title}</h2>
       <p>{end.text}</p>
+      <div class="sign"><Signature /></div>
       <p class="ways" data-ways>
         <a class="main" href={profile.linkedin}>Message me on LinkedIn</a>
         <a class="hub" href={profile.github}>GitHub</a>
         <a href="/resume">Résumé</a>
       </p>
-      <div class="sign"><Signature /></div>
     </section>
   </main>
   <Guide stops={stops} />
@@ -93,21 +93,21 @@ const stops = [
 
   .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   /* also the buttons on the first screen */
-  main :global(.ways) { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.4em; font-family: var(--sans); }
-  main :global(.ways a) { padding: 12px 20px 10px; font-size: 1em; font-weight: 600; text-decoration: none; background: var(--card); transition: background .15s, color .15s; }
-  main :global(.ways .main), main :global(.ways a:hover) { background: var(--ink); color: var(--card); } main :global(.ways .main:hover) { background: var(--accent); }
-
+  main :global(.ways) { display: flex; flex-wrap: wrap; gap: 6px 1.7em; margin-top: 1.1em; font-family: var(--sans); font-size: 1.2em; }
+  main :global(.ways a) { padding: 9px 0; font-weight: 700; text-decoration: none; color: var(--accent); border-radius: 99px; transition: background .2s, box-shadow .2s; }
+  /* light around the words, with no edge to it */
+  @media (hover: hover) { main :global(.ways a:hover) { background: color-mix(in srgb, var(--glow) 55%, transparent); box-shadow: 0 0 16px 9px color-mix(in srgb, var(--glow) 55%, transparent); } }
   .glow :is(.main, .hub) { animation: lt-glow 2.4s .35s ease-in-out; }
-  @keyframes lt-glow { 40%, 55% { box-shadow: 0 0 0 4px var(--b4), 0 0 38px 10px var(--b2); } }
-  .sign { margin-top: 5svh; }
+  @keyframes lt-glow { 40%, 55% { background: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 0 26px 16px color-mix(in srgb, var(--glow) 60%, transparent); } }
+  .sign { margin-block: 2svh 1svh; }
 
   .part > *, main :global(.job > *) { transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1); }
   main :global(.later) { opacity: 0; transform: translateY(28px); }
   @media print { main :global(.later) { opacity: 1; transform: none; } }
 
   @media (max-width: 900px) {
-    .sign { margin-top: 1svh; } .sign :global(svg) { height: 84px; }
-    .end { justify-content: flex-end; min-height: max(100svh, 700px); }
+    .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); } main :global(.ways) { column-gap: 1.1em; font-size: 1.08em; }
+    .end { justify-content: flex-end; min-height: max(100svh, 700px); padding-bottom: 15svh; }
     .part { max-width: 44rem; padding-right: var(--pad); }
     dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }

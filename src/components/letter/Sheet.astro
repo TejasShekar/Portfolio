@@ -74,14 +74,14 @@ import { letter } from '../../data/content';
 </script>
 
 <style>
-  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--note); color: var(--ink); }
+  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--note); color: var(--ink); border-radius: 14px; }
   .letter::backdrop { background: rgba(8, 12, 20, .62); }
   /* no height of its own, so the text starts where it starts on the card */
   .letter header { position: sticky; z-index: 1; top: 0; float: right; margin-left: 16px; font-family: var(--sans); }
-  .letter header button { padding: 9px 16px 7px; font-weight: 600; background: var(--ink); color: var(--card); }
+  .letter header button { padding: 9px 16px 7px; font-weight: 600; background: var(--ink); color: var(--card); border-radius: 8px; }
   .letter [data-body] :global(p) { margin-bottom: .8em; text-wrap: pretty; }
 
-  :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--growing); }
+  :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--growing); border-radius: 14px; overflow: clip; }
   /* fill the growing paper instead of stretching the words */
   :global(::view-transition-old(lt-letter)), :global(::view-transition-new(lt-letter)) { width: 100%; height: 100%; object-fit: cover; object-position: top left; overflow: clip; mix-blend-mode: normal; }
   /* one text leaves before the other arrives */

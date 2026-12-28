@@ -8,7 +8,7 @@ and the mistakes that are easy to repeat.
 
 Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). This branch tries one design:
 
-- `/`: a letter under one big tree in autumn. `src/components/letter/Letter.astro` is the page, copy is
+- `/`: the career as a story under one big tree: amber autumn in light, pink blossom by moonlight in dark. Tejas chose that pair. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
   Light and dark follow the system setting only. In the dark the moon is the only light: no lamps.
   The first screen starts with the landscape alone, then the words come one by one (CSS only, any input ends it,
@@ -66,8 +66,10 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 - **Work cards and recommendations must look different.** Work is straight, plain paper (`--card`); a
   recommendation is tinted post with a stamp (`--note`). A work card shows only a title and a subtitle that say
   what the work was and what it changed (a test limits the length). It does not open: how the work was done is for the interview. The dialog is only for recommendations.
-- **Not soft or sweet.** Pink, flowers and round hills were removed because they read as girly. Keep amber leaves,
-  navy, sharp ridges, wood rings and a heavy trunk.
+- **Pink only at night.** In light it read as girly, so light is amber and navy. Both keep the sharp ridges, the wood
+  rings and the heavy trunk.
+- **Links to act on have no box behind them.** They are bold words in the accent colour, no underline; hover lights them up softly. Cards and papers have round corners.
+- **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
 - **Everything is in the HTML from the start.** Parts below the first screen are only hidden by a script (`.later`)
   until the reader reaches them. Do not load them later or use `content-visibility`: both change the page height.
 - **Page transitions live in `Shell.astro`**, under the type `page`, so they never touch the in-page one

@@ -57,7 +57,7 @@ const ogImage = new URL('/avatar.jpeg', site).toString();
     {fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
     {themed && <><meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#a6cbe2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#081222" media="(prefers-color-scheme: dark)" /></>}
+    <meta name="theme-color" content="#0a1030" media="(prefers-color-scheme: dark)" /></>}
 
     {/* fetch the other page when a link to it is hovered, so the transition starts at once */}
     <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: ['/', '/resume'] }, eagerness: 'moderate' }] })} />

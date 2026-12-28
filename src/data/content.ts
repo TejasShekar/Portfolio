@@ -233,7 +233,7 @@ export const letter = {
     text: "A software engineer in Bangalore who builds for the person on the other side of the screen. I started with what people see. Over five years, I've grown into what keeps it running: architecture, servers and delivery pipelines.",
     talk: "Say hello",
     resume: "Résumé",
-    scroll: "Scroll down for the story so far",
+    scroll: "Scroll down to walk through my story",
   },
   close: "Close",
   start: {

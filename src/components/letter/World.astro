@@ -1,5 +1,5 @@
 ---
-// The place every page is set in: the colours of the two themes, the type, and the tree behind it all.
+// The place every page is set in: the colours of the two themes (amber autumn by day, blossom by moonlight), the type, and the tree behind it all.
 // `still` keeps the first picture while the page scrolls.
 import Scene from './Scene.astro';
 const { still = false } = Astro.props as { still?: boolean };
@@ -9,11 +9,12 @@ const { still = false } = Astro.props as { still?: boolean };
 
 <style>
   .lt {
-    --ink: #1b2430; --soft: #3b4350; --accent: #9c3a10; --card: #fffaf1; --note: #f2e0c2; --stamp: #1f3a52; --night: #1b2430;
+    --ink: #1b2430; --soft: #3b4350; --accent: #8a300b; --card: #fffaf1; --note: #f2e0c2; --stamp: #1f3a52; --night: #1b2430;
     --sky-1: linear-gradient(#a6cbe2, #dbe7e8 55%, #f6e8cf); --sky-2: linear-gradient(#8fc0df, #cde1ea 60%, #ecebdc); --sky-3: linear-gradient(#a5bbd1, #e9ccaa 57%, #f7b874);
     --stars: none; --orb-size: 13vh; --orb: #fffbe6; --badge: #a9cbe0; --orb-glow: radial-gradient(closest-side, #fffbe6d0 8%, #fff6d490 20%, #fff3cf40 42%, #fff3cf00);
     --bark: #33251f; --bark-lit: #7d5f4a; --b0: #6b240e; --b1: #a33a10; --b2: #cc5c17; --b3: #e3852a; --b4: #f1ac4c; --b5: #fbd68e;
     --hill-far: #8ba3ab; --hill-lit: #a5b9bd; --hill: #8b9a68; --grass: #6b7a3f; --grass-low: #566634;
+    --leaf: inline; --blossom: none; --glow: #fbd68e;
 
     --pad: clamp(22px, 6vw, 190px); --col: min(43vw, 980px); --tree: min(max(118vh, 66vw), 80vw);
     --sans: 'Anek Latin', system-ui, sans-serif;
@@ -22,11 +23,12 @@ const { still = false } = Astro.props as { still?: boolean };
   }
   @media (prefers-color-scheme: dark) {
     .lt {
-      --ink: #e9eef5; --soft: #c3cddb; --accent: #f2a65e; --card: #283a57; --note: #3b3129; --stamp: #17212f; --night: #070d18;
-      --sky-1: linear-gradient(#081222, #14253f 55%, #2a3f60); --sky-2: linear-gradient(#050c19, #0f1d34 60%, #1f3250); --sky-3: linear-gradient(#0f1a30, #2b3550 57%, #6b4c48);
-      --stars: block; --orb: #f4f7ff; --badge: #2b3f5e; --orb-glow: radial-gradient(closest-side, #e2ecffc0 9%, #a9bfe858 16%, #8aa5d830 34%, #7c98d014 62%, #7c98d000);
-      --bark: #0c111b; --bark-lit: #6d7f9c; --b0: #2b1a1c; --b1: #542f28; --b2: #874e34; --b3: #b3764a; --b4: #d8a672; --b5: #f6dfbd;
-      --hill-far: #1c2c47; --hill-lit: #273b5b; --hill: #122036; --grass: #0c1626; --grass-low: #070e1a;
+      --ink: #eeebfa; --soft: #d0cde8; --accent: #f5aecb; --card: #2b3167; --note: #4d3068; --stamp: #2a1746; --night: #0b0a20;
+      --sky-1: linear-gradient(#0a1030, #1a2450 60%, #333a70); --sky-2: linear-gradient(#060a20, #121a42 60%, #242b5c); --sky-3: linear-gradient(#141a45, #3a3468 60%, #6d4a78);
+      --stars: block; --orb: #f6f3ff; --badge: #2b3167; --orb-glow: radial-gradient(closest-side, #e6e6ffc0 9%, #b4baff58 16%, #98a0f530 34%, #8a93f014 62%, #8a93f000);
+      --bark: #120f2a; --bark-lit: #7c7cb4; --b0: #2b1d4d; --b1: #4b2f6d; --b2: #7a5596; --b3: #a785bb; --b4: #d3badd; --b5: #f8eefb;
+      --hill-far: #232c5a; --hill-lit: #2f3a70; --hill: #18204a; --grass: #101838; --grass-low: #0a0f28;
+      --leaf: none; --blossom: inline; --glow: #8a3f80;
     }
   }
   @media (max-width: 900px) { .lt { --col: 100%; --tree: min(160vw, 75svh); --orb-size: 64px; } }
