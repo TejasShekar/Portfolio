@@ -310,6 +310,16 @@ const petals = [
     @media (max-width: 379px) { .bar { font-size: 14px; } .bar nav { gap: 9px; } }
     .rocks .light { display: none; }
   }
+  /* On its side: the house and the rooms move right and shrink to the screen height, text goes left. */
+  @media (min-width: 560px) and (max-width: 1040px) and (orientation: landscape) {
+    .us { --pipe-x: 71vw; --room-w: min(46vw, (100svh - 110px) * 1.5185); }
+    .level { padding-block: max(28px, (100svh - var(--room-h) - 70px) / 2) 24px; font-size: 16px; } .rocks { height: 100svh; }
+    .pale, .level:has(> .finds) { padding-block: 40px; }
+    h1 { font-size: min(10.2vw, 21vh); }
+    .street { padding-bottom: 40px; } .letter :is(.line, p) { max-width: min(46ch, 48vw); }
+    .house { width: min(30vw, 270px); } .tree.d { display: none; }
+    .finds { width: auto; margin-inline: var(--pad); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .petal { display: none; }
