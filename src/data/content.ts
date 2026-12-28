@@ -107,6 +107,8 @@ export const projects: Project[] = [
 
 export type Role = {
   company: string;
+  /** What the pages call a time without a company. The résumé then shows only the title. */
+  chapter?: string;
   title: string;
   period: string;
   /** Who owned the company, if that helps to recognise it. */
@@ -130,6 +132,7 @@ export const experience: Role[] = [
   },
   {
     company: "Self-employed",
+    chapter: "A different direction",
     title: "Freelance Frontend Engineer",
     period: "Aug 2023 – Apr 2024",
     note: "Built informational sites for local businesses rebuilding after COVID lockdowns, most of it pro bono.",
@@ -148,6 +151,9 @@ export const experience: Role[] = [
     note: "Designed and built responsive websites for local businesses with React, and kept long-term clients.",
   },
 ];
+
+/** The name of a job in the story. */
+export const called = (company: string) => experience.find((e) => e.company === company)?.chapter ?? company;
 
 // The résumé behind /resume and /llms.txt. `points` is keyed by the company in `experience`.
 export const resume: { summary: string; points: Record<string, string[]> } = {
@@ -320,7 +326,7 @@ export const letter = {
   },
   skills: { title: "What I work with", education: "Education" },
   end: {
-    title: "That's my story so far.",
-    text: "The next chapter has already begun, and I'll tell it when it's ready. Until then, I'd love to hear yours.",
+    title: "Let's build what comes next.",
+    text: "That's my story so far. I'm looking for my next role, and I take on freelance work too. If you're hiring, or have something to build, I'd love to hear from you.",
   },
 };

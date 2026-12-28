@@ -1,7 +1,7 @@
 ---
 // One job, one section. Its rooms sit side by side and scroll sideways: swipe, trackpad, arrow keys
 // or the tabs. The tabs are plain links and the row scrolls natively, so it all works without JS.
-import { experience, letter } from '../../data/content';
+import { called, experience, letter } from '../../data/content';
 import { street as copy } from '../../data/street';
 import { publishable } from '../../lib/notes';
 import Chapter from './Chapter.astro';
@@ -24,7 +24,7 @@ const many = slides.length > 1;
 ---
 
 <header class="head">
-  <h2>{role.company}</h2>
+  <h2>{called(role.company)}</h2>
   <p>{role.title}<span>{role.period}{role.owner && `, ${role.owner}`}</span></p>
 </header>
 {many && (

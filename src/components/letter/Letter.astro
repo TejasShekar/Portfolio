@@ -1,7 +1,7 @@
 ---
 // The home page: one long letter, written under a tree. Light and dark follow the system setting:
 // a clear autumn day, or the same tree by moonlight (`World.astro`).
-import { letter, stack, education, profile } from '../../data/content';
+import { called, letter, stack, education, profile } from '../../data/content';
 import { rings } from '../../lib/tree';
 import Ctas from './Ctas.astro';
 import Guide from './Guide.astro';
@@ -14,7 +14,7 @@ import Signature from './Signature.astro';
 const { start, jobs, skills, end } = letter;
 const stops = [
   { id: 'top', label: 'Start' }, { id: 'start', label: start.title },
-  ...jobs.map((j) => ({ id: j.id, label: j.company })),
+  ...jobs.map((j) => ({ id: j.id, label: called(j.company) })),
   { id: 'skills', label: skills.title }, { id: 'contact', label: letter.hello.talk },
 ];
 ---
