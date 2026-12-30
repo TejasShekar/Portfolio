@@ -51,6 +51,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
     const scene = document.querySelector<HTMLElement>('.scene')!;
     const place = () => {
       const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      scene.classList.toggle('passing', scrollY > innerHeight * 0.05 && left > innerHeight * 0.05);
       scene.dataset.at = left < innerHeight * 0.4 ? 'end' : scrollY > innerHeight * 0.4 ? 'middle' : 'top';
     };
     addEventListener('scroll', place, { passive: true });
@@ -149,11 +150,16 @@ const bright = Array.from({ length: 20 }, (_, i) => {
     .hills { height: 62%; } /* squeezed sideways, the ridges would turn into spikes */
     .air i:nth-child(2n) { display: none; }
     [data-at='end'] .tree { transform: translateY(calc(var(--lift) * -1)); }
+    .passing .orbit { opacity: var(--veil-late); }
     [data-at='middle'] .orbit { translate: 62dvw; transform: translateY(var(--y1)); } [data-at='end'] .orbit { translate: var(--x2); transform: translateY(var(--y2)); }
     @media (prefers-reduced-motion: no-preference) {
-      .scene[data-at] .orbit { transition: translate 1.2s ease-in-out, transform 1.2s ease-in-out; }
+      .scene[data-at] .orbit { transition: translate 1.2s ease-in-out, transform 1.2s ease-in-out, opacity .3s; }
       @supports (animation-timeline: scroll()) {
-        .orbit { animation-name: lt-across, lt-arc; }
+        /* the moon is dim while words pass in front of it, and bright on the first and the last screen */
+        .orbit {
+          animation-name: lt-across, lt-arc, lt-veil, lt-dusk, lt-clear; animation-fill-mode: both, both, both, forwards, forwards;
+          animation-range: normal, normal, 0 8lvh, 58% 84%, calc(100% - 7lvh) 100%;
+        }
         /* out of the way before the words reach the crown, and back only when they have left it */
         .tree, .land { animation-range: 0 60lvh, calc(100% - 60lvh) 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1), cubic-bezier(.6, 0, .8, .4); }
       }
@@ -166,6 +172,9 @@ const bright = Array.from({ length: 20 }, (_, i) => {
     .scene { --trunk: 90dvw; --aside: 24dvw; --down: 0lvh; --x0: 58dvw; --y0: 56lvh; --x2: 60dvw; --y2: 62lvh; }
     .tree { top: auto; bottom: calc(7lvh + var(--bar)); }
   }
+  @keyframes lt-veil { from { opacity: 1; } to { opacity: var(--veil); } }
+  @keyframes lt-dusk { from { opacity: var(--veil); } to { opacity: var(--veil-late); } }
+  @keyframes lt-clear { from { opacity: var(--veil-late); } to { opacity: 1; } }
   @keyframes lt-across { from { translate: var(--x0); } to { translate: var(--x2); } }
   @keyframes lt-arc {
     from { transform: translateY(var(--y0)); animation-timing-function: ease-out; }

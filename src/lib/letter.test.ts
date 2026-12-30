@@ -86,6 +86,19 @@ describe('colours', () => {
     for (const behind of papers) for (const text of ['ink', 'accent']) expect(contrast(hex(text)[0], behind), `${text} on ${behind}`).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each([['light', day], ['dark', night]])('keep text readable in front of the sun and the moon: %s', (_, theme) => {
+    const hex = (name: string) => theme[`--${name}`].match(/#[0-9a-f]{6}/g)!;
+    const mix = (sky: string, share: number) => '#' + [1, 3, 5].map((i) => {
+      const [from, to] = [sky, hex('orb')[0]].map((c) => parseInt(c.slice(i, i + 2), 16));
+      return Math.round(from + (to - from) * share).toString(16).padStart(2, '0');
+    }).join('');
+    // the parts of the sky it crosses: high up for most of the story, down to the middle of the evening sky
+    const passes = [[hex('sky-1')[0], 'veil'], [hex('sky-2')[0], 'veil'], [hex('sky-2')[1], 'veil'], [hex('sky-3')[0], 'veil-late'], [hex('sky-3')[1], 'veil-late']];
+    for (const [sky, veil] of passes) for (const text of ['ink', 'soft']) {
+      expect(contrast(hex(text)[0], mix(sky, Number(theme[`--${veil}`]))), `${text} on ${sky}, ${veil}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('are the same set in both themes', () => {
     expect(Object.keys(night)).toEqual(Object.keys(day));
   });

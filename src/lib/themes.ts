@@ -1,5 +1,6 @@
 // The colours of the two themes: amber autumn by day, pink blossom by moonlight. The system setting picks one,
 // and a tap on the sun or the moon picks the other (`theme.ts`). A test checks that text stays readable on both.
+// `--veil` is how much light the moon keeps while words pass in front of it, `--veil-late` the same in the lighter evening sky.
 type Theme = Record<string, string>;
 
 export const day: Theme = {
@@ -9,7 +10,7 @@ export const day: Theme = {
   '--stars': 'none', '--orb': '#fffbe6', '--badge': '#a9cbe0', '--orb-glow': 'radial-gradient(closest-side, #fffbe6d0 8%, #fff6d490 20%, #fff3cf40 42%, #fff3cf00)',
   '--bark': '#33251f', '--bark-lit': '#7d5f4a', '--b0': '#6b240e', '--b1': '#a33a10', '--b2': '#cc5c17', '--b3': '#e3852a', '--b4': '#f1ac4c', '--b5': '#fbd68e',
   '--hill-far': '#8ba3ab', '--hill-lit': '#a5b9bd', '--hill': '#8b9a68', '--grass': '#6b7a3f', '--grass-low': '#566634',
-  '--halo': 'none',
+  '--veil': '1', '--veil-late': '1',
 };
 
 export const night: Theme = {
@@ -19,7 +20,7 @@ export const night: Theme = {
   '--stars': 'block', '--orb': '#f6f3ff', '--badge': '#2b3167', '--orb-glow': 'radial-gradient(closest-side, #e6e6ffc0 9%, #b4baff58 16%, #98a0f530 34%, #8a93f014 62%, #8a93f000)',
   '--bark': '#120f2a', '--bark-lit': '#7c7cb4', '--b0': '#2b1d4d', '--b1': '#4b2f6d', '--b2': '#7a5596', '--b3': '#a785bb', '--b4': '#d3badd', '--b5': '#f8eefb',
   '--hill-far': '#232c5a', '--hill-lit': '#2f3a70', '--hill': '#18204a', '--grass': '#101838', '--grass-low': '#0a0f28',
-  '--halo': '0 0 1px #0d1436, 0 0 2px #0d1436, 0 0 3px #0d1436, 0 0 4px #0d1436, 0 0 6px #0d1436, 0 0 8px #0d1436',
+  '--veil': '.26', '--veil-late': '.15',
 };
 
 const rule = (theme: Theme) => `{${Object.entries(theme).map(([name, value]) => `${name}:${value}`).join(';')}}`;

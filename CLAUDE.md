@@ -67,7 +67,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   the sun. Long text opens in the one dialog (`Sheet.astro`), never in a fold inside the page.
 - **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three
   skies, in both themes; a test checks it. The tree must not pass behind text: it moves aside after the first screen.
-  On a narrow or upright screen the sun and the moon do pass behind text; at night `--halo` gives the words a dark edge there.
+  On a narrow or upright screen the sun and the moon do pass behind text; at night the moon is dim
+  then (`--veil`, a test checks the contrast). No shadow on the text: Tejas saw it as a drop shadow.
 - **Upright screens share one layout**: `(max-width: 900px), (orientation: portrait)`. By width alone, a Surface Pro held upright (912px)
   got the desktop scene: a huge moon over a small tree. In the scene, `dvh` is only allowed in `--unbarred`, which moves the ground
   softly at the end of the page. Used directly, the ground jumps each time the browser's bar comes or goes.
