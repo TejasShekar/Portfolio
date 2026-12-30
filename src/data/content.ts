@@ -111,8 +111,6 @@ export type Role = {
   chapter?: string;
   title: string;
   period: string;
-  /** Who owned the company, if that helps to recognise it. */
-  owner?: string;
   note: string;
   current?: boolean;
 };
@@ -141,7 +139,6 @@ export const experience: Role[] = [
     company: "Happay",
     title: "SDE-1, Frontend",
     period: "Oct 2022 – May 2023",
-    owner: "then part of CRED, now MakeMyTrip",
     note: "Linked trips with expense reports and built a config-based chauffeur service for flights. Replaced static mobile cards with swipeable drawers, rebuilt the email templates to work across devices and mail apps, added to the in-house UI library (Happay Widgets), and helped move the codebase to a newer React.",
   },
   {
@@ -281,7 +278,7 @@ export const letter = {
   // whole sentences from `full`, with "…" where some are left out (a test checks). No names or current
   // employers, on purpose: these people stay private. `company` must match a job above. A `placeholder` shows in dev only.
   notes: {
-    title: "What they said about me",
+    title: "From people I worked with",
     more: "Read all of it",
     items: [
       {

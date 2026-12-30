@@ -14,7 +14,8 @@ const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) =>
 <section class="job" id={job.id} aria-label={called(job.company)}>
   <div class="col">
     <h2>{called(job.company)}</h2>
-    <p class="role">{role.title}, {role.period}{role.owner && <><br />{role.owner[0].toUpperCase() + role.owner.slice(1)}</>}</p>
+    <p class="role">{role.title}</p>
+    <p class="when">{role.period}</p>
     {job.story.map((p) => <p>{p}</p>)}
   </div>
 
@@ -40,8 +41,9 @@ const notes = publishable(letter.notes.items, import.meta.env.DEV).filter((n) =>
   .job { position: relative; padding-block: 15svh 5svh; }
   .col { max-width: calc(var(--col) + var(--pad)); padding-left: var(--pad); }
   h2 { font-size: clamp(38px, 4.6dvw, 110px); line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .16em; }
-  .role { font-family: var(--sans); color: var(--soft); font-weight: 560; margin-bottom: 1.2em; }
-  .col > p:not(.role), .after { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
+  /* what I was, then when: the first is read, the second is looked up */
+  .role { font-family: var(--sans); font-size: 1.22em; line-height: 1.3; font-weight: 680; } .when { font-family: var(--sans); color: var(--soft); font-weight: 480; margin-bottom: 1.2em; }
+  .col > p:not(.role, .when), .after { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
   .after { margin-top: 6svh; }
 
   .work { margin-top: 4svh; }

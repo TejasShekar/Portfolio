@@ -16,7 +16,7 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One pu
   and it is skipped when coming back). No numbers, no signature (that is at the end), no header. The terminal, the devtools helper
   and the contribution snapshot were removed in December 2026: they pulled people out of the story.
 - `/resume` (`noindex`, `/text` redirects to it) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
-  `experience` in `content.ts`. `/resume` should print on one A4 page.
+  `experience` in `content.ts`. `/resume` should print on one A4 page. Its links are short names on screen and full addresses on paper.
 
 - The street in cross-section (the `feat/portfolio-v2` design, `src/components/under/`) lives on at a private address, read from
   `STREET_PATH` by `src/pages/[street].astro`. **Never write the address in the repo**, a commit, robots.txt or a link: the repo is
