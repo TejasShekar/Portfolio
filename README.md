@@ -31,7 +31,7 @@ bun run check        # type check; the build does not do this
 
 CI runs the tests, the type check and the build on every pull request (`.github/workflows/ci.yml`).
 
-Node 22 is required (see `.nvmrc`) — Astro 7's floor.
+Node 24 (see `.nvmrc`), the same major version as on Vercel.
 
 ---
 
@@ -89,10 +89,11 @@ Static output, no adapter, no server — any static host works.
 output directory, redirects from old addresses, a year of caching for `_astro/` and `fonts/`, and baseline
 security headers. Font files have no fingerprint in their name: when a font changes, give the file a new name. Import the repo and it should need no dashboard configuration.
 
-The one thing that isn't obvious: **`engines.node` must be `22.x`, not a range**. Astro 7
-requires Node ≥ 22.12, but Vercel resolves `engines.node` against a fixed set of majors and
+The one thing that isn't obvious: **`engines.node` must be one major version (`24.x`), not a range**.
+Vercel resolves `engines.node` against a fixed set of majors and
 rejects ranges like `>=22.12.0` with a confusing "invalid Node.js version" error at build
-time. `.nvmrc` is *not* consulted by Vercel — it only helps locally under nvm.
+time. It also wins over the Node version in the Vercel dashboard: keep the two the same, or every build logs a warning.
+`.nvmrc` is *not* consulted by Vercel. It is for CI and for version managers on your computer (nvm, or mise with `idiomatic_version_file_enable_tools`): change it together with `engines`.
 
 `site` in `astro.config.mjs` is the public address. Canonical URLs and Open Graph tags need it: change it with the domain.
 

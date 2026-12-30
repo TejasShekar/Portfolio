@@ -36,10 +36,6 @@ Accessibility, Best Practices and SEO are 100. 9 requests, 157 KB in all (86 KB 
 ## Outstanding
 
 - **Test on Safari, Firefox and a real iPhone.** Everything so far was checked in Brave (Chromium) only, on a desktop and an Android phone.
-- **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
-  in `package.json` already wins, so every build logs a warning that the dashboard value is
-  being ignored. Fix it in the dashboard. Do NOT delete `engines`, which would hand runtime
-  control to a setting invisible from the code.
 
 ## Running
 
@@ -53,7 +49,8 @@ bun run check             # type check
 Avoid `bun run build` while a dev server is up: both share `node_modules/.vite`. If the dev page
 breaks afterwards, `rm -rf node_modules/.vite` and restart it.
 
-Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
+Node 24 (`.nvmrc`). Tejas uses mise, not nvm: it reads `.nvmrc` and switches when a terminal enters this folder (`mise install` after a change). The version is set in `engines` (`package.json`) and `.nvmrc`: change both.
+Do NOT delete `engines`: it wins over the Vercel dashboard, and without it the version would be a setting invisible from the code.
 
 ## Non-negotiables
 
