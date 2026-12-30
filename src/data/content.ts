@@ -11,8 +11,6 @@ export const profile = {
   role: "Software Engineer",
   // Full years, freelance included: the sum of the periods in `experience` (a test checks).
   years: 5,
-  location: "Bangalore, India",
-  timezone: "GMT +5:30",
   // No phone number, no email address and no résumé PDF here on purpose: the repo is public,
   // and all three would live in git history forever. LinkedIn and GitHub are the
   // whole contact path; both are already public profiles, so publishing them costs nothing.
@@ -187,7 +185,6 @@ export const education = {
   degree: "Bachelor of Engineering (B.E.)",
   detail: "7.71 CGPA",
   year: "2020",
-  location: "Bangalore, India",
 };
 
 export const stack = {
@@ -213,7 +210,7 @@ export const letter = {
   hello: {
     hi: "Hi,",
     name: `I'm ${profile.name} ${profile.surname}`,
-    text: "A software engineer in Bangalore who builds for the person on the other side of the screen. I started with what people see. Over five years, I've grown into what keeps it running: architecture, servers and delivery pipelines.",
+    text: "A software engineer who builds for the person on the other side of the screen. Over five years, I've grown from what people see to what keeps it running.",
     scroll: "Scroll down to walk through my story",
   },
   close: "Close",

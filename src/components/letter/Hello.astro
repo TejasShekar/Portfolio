@@ -34,10 +34,10 @@ const { hi, name, text, scroll } = letter.hello;
   h1 { line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .55em; font-size: clamp(2.375rem, min(5.3dvw, 12svh), 8.75rem); } h1 span { display: block; }
   .hi { font-size: .62em; color: var(--accent); margin-bottom: .18em; }
   .text { font-size: clamp(1.125rem, min(1.45dvw, 2.9svh), 2.125rem); line-height: 1.5; text-wrap: pretty; }
-  .on { display: inline-block; margin-top: 1.1em; padding: 8px 1.55em 8px 0; font-family: var(--sans); font-weight: 560; text-decoration: none; transition: color .15s; } .on:hover { color: var(--accent); }
+  .on { display: inline-block; margin-top: 1.1em; padding: 8px 1.55em 8px 0; font-family: var(--sans); font-weight: 560; text-decoration: none; transition: color .15s; } .on:hover { color: var(--link); }
   .on .line { padding-bottom: .22em; } /* the line stands clear of the letters */
   /* its margins take back its width: it stands in the padding and never goes to a line of its own */
-  .on svg { display: inline-block; width: 1.1em; margin: 0 -1.55em 0 .45em; vertical-align: -.22em; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .on svg { display: inline-block; width: 1.1em; margin: 0 -1.55em 0 .45em; vertical-align: -.22em; fill: none; stroke: var(--link); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not(.seen)) [style*='--at'] { animation: lt-arrive .9s var(--at) cubic-bezier(.2, .7, .2, 1) both; }
     :global(html:not(.seen)) .on .line { transition: background-size .8s 4.5s cubic-bezier(.2, .7, .2, 1); @starting-style { background-size: 0 2px; } }

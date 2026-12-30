@@ -5,7 +5,7 @@ import { profile, experience, education, stack, resume } from '../data/content';
 export const GET: APIRoute = ({ site }) => {
   const lines = [
     `# ${profile.fullName}`,
-    `> ${profile.role} · ${profile.years}+ years of experience · ${profile.location} (${profile.timezone})`,
+    `> ${profile.role} · ${profile.years}+ years of experience`,
     '',
     resume.summary,
     '',
@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ site }) => {
     ...Object.entries(stack).map(([label, items]) => `- ${label}: ${items.join(', ')}`),
     '',
     '## Education',
-    `${education.degree}, ${education.school}, ${education.location}, ${education.year}. ${education.detail}`,
+    `${education.degree}, ${education.school}, ${education.year}. ${education.detail}`,
   ];
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

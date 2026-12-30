@@ -19,7 +19,7 @@ const links = [
   <main id="top">
     <header>
       <h1>{profile.fullName}</h1>
-      <p class="role">{profile.role}, {profile.location}</p>
+      <p class="role">{profile.role}</p>
       <p class="links">
         {links.map(({ name, url, paper }) => (
           <a href={url} class:list={{ paper }}><span class="name">{name}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8L8 2M3 2h5v5" /></svg></span><span class="address">{url.replace('https://', '')}</span></a>
@@ -51,7 +51,7 @@ const links = [
       <h2>Education</h2>
       <article>
         <header><h3>{education.degree}</h3><p class="when">{education.year}</p></header>
-        <p>{education.school}, {education.location}. {education.detail}</p>
+        <p>{education.school}. {education.detail}</p>
       </article>
     </section>
   </main></div></World>
@@ -80,7 +80,7 @@ const links = [
   /* two things in one line: what I was, then where */
   .company { font-weight: 560; color: var(--accent); } .company::before { content: '·'; margin-inline: .45em; color: var(--soft); }
   .links { display: flex; flex-wrap: wrap; margin-top: 6px; }
-  .links a { padding: 8px 0; font-weight: 600; } .links a:hover { color: var(--accent); }
+  .links a { padding: 8px 0; font-weight: 600; } .links a:hover { color: var(--link); }
   .links a + a::before { content: ''; display: inline-block; height: .9em; margin-inline: 14px; border-left: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); vertical-align: -.1em; }
   .links svg { display: inline-block; width: .62em; height: .62em; margin-left: .3em; fill: none; stroke: currentColor; stroke-width: 1.5; }
   .address, .paper { display: none; }

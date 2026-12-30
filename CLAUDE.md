@@ -85,8 +85,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   said at that company, side by side: nobody should have to close one to read the next. The stamp is a leaf in both themes.
 - **Pink only at night.** In light it read as girly, so light is amber and navy. Both keep the sharp ridges, the wood
   rings and the heavy trunk.
-- **Links to act on have no box behind them.** They are bold words in the accent colour with a thin line under them. Titles have that
-  colour too, so the line is the sign for "clickable": never underline anything else. It is the class `line` in `World.astro`,
+- **Links to act on have no box behind them.** They are bold words in the link colour (`--link`) with a thin line under them. At night titles
+  have that colour too, so the line is the sign for "clickable": never underline anything else. It is the class `line` in `World.astro`,
   also used by the scroll link on the first screen. The line draws itself when the links appear and again on hover, where the words turn to ink. No glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
 - **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
   choice. Add a variable to both themes instead (a test compares them).
@@ -122,6 +122,7 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 
 All copy lives in `src/data/content.ts`. Two standing rules:
 
+- **No location.** Not on the page, not in the résumé, not in the description (December 2026, Tejas's wish).
 - **No phone number, no email address, no résumé PDF in the repo.** All three were removed
   deliberately: the repo is public and git history is forever. LinkedIn and GitHub are
   the entire contact path, and both are already-public profiles. `profile.email` no longer
