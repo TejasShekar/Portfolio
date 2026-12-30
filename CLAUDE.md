@@ -23,13 +23,13 @@ Earlier designs (minimal, poster, prototypes a to d, the street in cross-section
 git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
 
 Keep **0 third-party origins** and nothing render-blocking except the site's own CSS.
-The old Lighthouse baseline was for the removed designs. The new page has not been measured on
-the deployment yet: do that after it ships and record the numbers here.
+The old Lighthouse baseline was for the removed designs. The numbers for the page as it is now
+are not written down yet: measure it on the deployment and record them here.
 
 ## Outstanding
 
 - **Measure the new `/` on the deployment** and write the baseline above.
-- **Test on Safari, Firefox and a real iPhone.** Everything so far was checked in Brave (Chromium) only.
+- **Test on Safari, Firefox and a real iPhone.** Everything so far was checked in Brave (Chromium) only, on a desktop and an Android phone.
 - **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
   in `package.json` already wins, so every build logs a warning that the dashboard value is
   being ignored. Fix it in the dashboard. Do NOT delete `engines`, which would hand runtime
@@ -87,8 +87,7 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   rings and the heavy trunk.
 - **Links to act on have no box behind them.** They are words in the text colour with a thin line in `--link`
   under them. The line is the sign for "clickable": never underline anything else. Orange words were tried: too weak on the evening sky.
-  It is the class `line` in `World.astro`,
-  also used by the scroll link on the first screen. The line draws itself when the links appear and again on hover, where the words take its colour. No glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
+  It is the class `line` in `World.astro`, also used by the scroll link on the first screen. The line draws itself when the links appear and again on hover, where the words take its colour. No glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
 - **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
   choice. Add a variable to both themes instead (a test compares them).
 - **Sound is on by default.** The page tries to play at once; where the browser refuses, it starts at the first tap, click or key.
@@ -142,7 +141,7 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 
 `bun run test` covers the pure modules where a regression would otherwise be silent:
 `letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
-published, quotes are verbatim, years match the dates, text is readable on every sky, no email or phone number in the content),
+published, quotes are verbatim, years match the dates, text is readable on every sky, the line under links can be seen, no email or phone number in the content),
 and `ambience.test.ts` (the generated sound).
 Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
 real browser, and a jsdom approximation would give false confidence about layout and cascade order,
@@ -208,7 +207,7 @@ Each of these cost real time and is still a live hazard in this codebase.
   `profile.email` once compiled clean and shipped `mailto:undefined`. Run `bun run check` (CI does too).
   It needs TypeScript 6: `astro check` does not work with 7 yet.
 - **Astro does not scope `@keyframes` names.** Selectors get `data-astro-cid-*`; animation
-  names stay global. Prefix them (`lt-`, `us-`). A shared component defining a common name would
+  names stay global. Prefix them (`lt-`, and `page-` in `Shell.astro`). A shared component defining a common name would
   be silently hijacked.
 - **`obj[key]` walks the prototype chain.** With a key from outside, `constructor` or `__proto__` passes a truthiness
   check. Use a `Map` or `Object.hasOwn`.

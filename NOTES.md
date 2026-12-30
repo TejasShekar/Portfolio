@@ -29,3 +29,17 @@ tree, from morning to evening. `CLAUDE.md` has the rules that came out of it.
 - **The terminal, the devtools helper and the contribution snapshot are gone:** they pulled people out of the story.
 - **Cards do not open.** They say what was done and what it changed. How is for the interview.
 - **No wind in the sound.** Three generated versions sounded like a beach, waves, and a growling animal.
+
+## Round 7: what reviewers said (December 2026)
+
+Reviewers and a mentor read the page and said what got in the way.
+
+- **One scene on every screen.** Upright screens had their own version. Now all of them open on the tree, look at the sky while
+  you read, and come back to the tree at sunset.
+- **Recommendations are one row**, like the work cards. The dialog holds everything said at one company, so nobody has to close one to read the next.
+- **One link on the first screen.** "Say hello" and "Résumé" let people leave before the story began. They are at the end now.
+- **The ending names a role and a freelance project, but does not ask for a job.** It should sound like someone who loves the craft.
+- **Links have the text colour and a coloured line.** Titles and links had the same brown or pink, so nothing said "click me". Orange words came
+  next, but their contrast on the evening sky was 3.4. With words in the text colour it is 9.6, and the line carries the colour.
+- **No text shadow at night.** It looked like a drop shadow. The moon goes dim behind the words instead.
+- **Text sizes in `rem`**, so the page follows the text size a reader sets in the browser.

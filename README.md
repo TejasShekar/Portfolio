@@ -1,7 +1,10 @@
 # Portfolio — Tejas B Chandrashekar
 
-Personal portfolio. A walk through my story, under one big tree: amber autumn in the light theme, blossom by moonlight in the dark one. The sky changes while you
-scroll. Light and dark follow the system, and there is a small secret in the sky that changes them.
+Personal portfolio. A walk through my story, under one big tree: amber autumn in the light theme, blossom by moonlight in the dark one.
+The sun or the moon crosses the sky while you scroll, and sets next to the tree at the end. Every screen size shows the same scene.
+Light and dark follow the system, and there is a small secret in the sky that changes them.
+
+Live at **https://tejasshekar.vercel.app**
 
 | Route | What it is |
 |---|---|
@@ -46,11 +49,20 @@ src/
     ambience.ts         the ambient sound, generated in the browser; loaded once the browser lets it play
     modal.ts            the dialog a recommendation grows into; holds the page behind it still
   components/
-    letter/             Letter (the page), World (theme and scene, shared with /resume), Scene (tree, sky,
-                        ground), Hello, Job, Notes, Sheet (the dialog a recommendation grows into), Signature,
-                        Guide (the corner: sections and sound), Sound (the switch), Ctas (every call to action)
+    letter/
+      Letter            the page
+      World             type, sizes and the scene; shared with /resume and the 404 page
+      Scene             the tree, the sky and the ground, moved by the scroll position
+      Hello             the first screen
+      Job               one job: the story, the work cards, the recommendations
+      Row               cards side by side that scroll sideways
+      Notes, Sheet      the recommendations, and the dialog they open in
+      Ctas              every link to act on
+      Guide, Sound      the corner: the list of sections, and the sound switch
+      Signature         the drawn name at the end
   pages/                index, resume, 404, llms.txt
-  layouts/Shell.astro   document shell, SEO, font preload
+  layouts/Shell.astro   document shell, SEO, font preload, page transitions
+  styles/               the font faces and a small reset
 ```
 
 ### Content
