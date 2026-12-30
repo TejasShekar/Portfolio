@@ -59,6 +59,13 @@ const { still = false } = Astro.props as { still?: boolean };
     position: relative; padding-bottom: var(--slack); font-family: 'Eczar', Georgia, serif; font-size: clamp(1.0625rem, .4dvw + .8125rem, 1.625rem); line-height: 1.5; color: var(--ink);
     background: var(--sky-1); overflow-x: clip;
   }
+  /* The sign for "you can click this". It draws itself when the words appear, and under the pointer it runs out to the right and in again from the left. */
+  .lt :global(.line) { background: linear-gradient(currentColor, currentColor) 0 var(--line, 100%) / 100% 2px no-repeat; }
+  @media (hover: hover) { .lt :global(.line:hover), .lt :global(a:hover .line) { animation: lt-line .7s cubic-bezier(.5, 0, .2, 1); } }
+  @keyframes lt-line {
+    0%, 40% { background-position: 100% var(--line, 100%); } 0% { background-size: 100% 2px; } 40%, 41% { background-size: 0 2px; }
+    41%, 100% { background-position: 0 var(--line, 100%); } 100% { background-size: 100% 2px; }
+  }
   .flip { position: fixed; z-index: 6; top: 12px; left: 12px; padding: 10px 16px 8px; border-radius: 10px; background: var(--card); font-family: var(--sans); font-weight: 600; }
   .flip:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
   @media (max-width: 900px), (orientation: portrait) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: clamp(60px, 10dvw, 110px); } }
