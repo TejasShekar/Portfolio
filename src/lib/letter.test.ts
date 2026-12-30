@@ -99,9 +99,9 @@ describe('colours', () => {
     }
   });
 
-  it.each([['light', day], ['dark', night]])('keep links readable where they stand: %s', (_, theme) => {
+  it.each([['light', day], ['dark', night]])('keep the line under links visible where they stand: %s', (_, theme) => {
     const hex = (name: string) => theme[`--${name}`].match(/#[0-9a-f]{6}/g)!;
-    // large bold words on the morning sky and low in the evening sky, 3:1; the round button on a card
+    // 3:1, the minimum for a sign that is not text: on the morning sky, low in the evening sky, and the round button on a card
     for (const behind of [...hex('sky-1'), ...hex('sky-3').slice(1), ...hex('card')]) expect(contrast(hex('link')[0], behind), behind).toBeGreaterThanOrEqual(3);
   });
 

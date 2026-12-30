@@ -1,7 +1,7 @@
 // The colours of the two themes: amber autumn by day, pink blossom by moonlight. The system setting picks one,
 // and a tap on the sun or the moon picks the other (`theme.ts`). A test checks that text stays readable on both.
 // `--veil` is how much light the moon keeps while words pass in front of it, `--veil-late` the same in the lighter evening sky.
-// `--link` is for what can be clicked, `--accent` for titles. By day it is as light as an orange can be on the evening sky.
+// `--link` is the line under what can be clicked, `--accent` is for titles. By day it is as light as an orange can be and still be seen on the evening sky.
 type Theme = Record<string, string>;
 
 export const day: Theme = {
