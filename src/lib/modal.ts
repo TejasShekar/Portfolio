@@ -48,7 +48,6 @@ export function growNotes(dialog: HTMLDialogElement, notes: Iterable<HTMLElement
 
   for (const note of notes) {
     const button = note.querySelector<HTMLButtonElement>('.more')!;
-    note.querySelector('details')!.hidden = true;
     button.hidden = false;
     button.addEventListener('click', () => {
       opened = note;

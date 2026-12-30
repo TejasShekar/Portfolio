@@ -8,6 +8,14 @@ const { label } = Astro.props as { label: string };
   <button type="button" data-step="-1" aria-label="Previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3l-7 7l7 7" /></svg></button>
   <button type="button" data-step="1" aria-label="Next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7l-7 7" /></svg></button>
 </p>
+{/* at once, not in the script below: that one runs after the browser has gone to a `#section`, and the page would grow under it */}
+<script is:inline>
+  {
+    const steps = document.currentScript.previousElementSibling;
+    const row = steps.previousElementSibling;
+    steps.hidden = row.scrollWidth - row.clientWidth < 8;
+  }
+</script>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {

@@ -49,7 +49,8 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
     if (guide.contains(document.activeElement)) button.focus();
   });
 
-  const last = links.at(-1)!.dataset.stop!;
+  const parts = new Map(links.map((a) => [document.getElementById(a.dataset.stop!)!.closest('section')!, a.dataset.stop!]));
+  const [end, last] = [...parts].at(-1)!;
   let reached = '';
   let ended = false; // the last section can be too short to reach the line, so all of it on screen counts too
   const mark = () => {
@@ -57,14 +58,14 @@ const { stops } = Astro.props as { stops: { id: string; label: string }[] };
     links.forEach((a) => (a.dataset.stop === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   };
   const line = new IntersectionObserver((all) => {
-    for (const { isIntersecting, target } of all) if (isIntersecting) reached = target.id;
+    for (const { isIntersecting, target } of all) if (isIntersecting) reached = parts.get(target as HTMLElement)!;
     mark();
   }, { rootMargin: '-30% 0px -70%' }); // a line at 30%: short sections never reach the middle
-  links.forEach((a) => line.observe(document.getElementById(a.dataset.stop!)!));
+  parts.forEach((_, part) => line.observe(part));
   new IntersectionObserver(([e]) => {
     ended = e.isIntersecting && e.intersectionRatio > 0.98;
     mark();
-  }, { threshold: [0, 0.99] }).observe(document.getElementById(last)!);
+  }, { threshold: [0, 0.99] }).observe(end);
 </script>
 
 <style>

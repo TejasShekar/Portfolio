@@ -59,6 +59,9 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   add about 180 KB for nothing.
 - **Placeholders never ship.** `publishable()` in `src/lib/notes.ts` drops recommendations marked
   `placeholder` from production builds. A made-up quote must never go live.
+- **The page has its final height before any module script runs.** The browser goes to a `#section` before that, and stops short if the page grows
+  later. What depends on the width is decided by a small inline script (`Row.astro`) or `@media (scripting)` (`Notes.astro`). `#contact` is a mark at
+  the bottom of the last section, so it always goes to the end.
 - **Reading more never changes the page height.** The sky follows the scroll position, so a taller page moves
   the sun. Long text opens in the one dialog (`Sheet.astro`), never in a fold inside the page.
 - **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three

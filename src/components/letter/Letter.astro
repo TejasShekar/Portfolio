@@ -44,7 +44,9 @@ const stops = [
       <p class="when">{education.location}, {education.year}</p>
     </section>
 
-    <section class="part end" id="contact" aria-label="Contact">
+    <section class="part end" aria-label="Contact">
+      {/* a link to #contact goes to the end of the page, also where this section is taller than the screen */}
+      <span class="last" id="contact"></span>
       <h2>{end.title}</h2>
       <p>{end.text}</p>
       <div class="sign"><Signature /></div>
@@ -97,7 +99,8 @@ const stops = [
   .school p { font-family: var(--sans); } .school .place { font-weight: 600; margin-bottom: .15em; } .school .when { font-size: 1em; color: var(--soft); }
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
-  .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
+  .last { position: absolute; bottom: 0; }
+  .end { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   .sign { margin-block: 2svh 1svh; }
   @media (min-width: 901px) { .end h2 { max-width: 10em; } } /* two lines, or it touches the crown on a squarer screen */
 
