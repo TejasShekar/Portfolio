@@ -82,7 +82,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   said at that company, side by side: nobody should have to close one to read the next. The stamp is a leaf in both themes.
 - **Pink only at night.** In light it read as girly, so light is amber and navy. Both keep the sharp ridges, the wood
   rings and the heavy trunk.
-- **Links to act on have no box behind them.** They are bold words in the accent colour, no underline, and turn to ink on hover: no glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
+- **Links to act on have no box behind them.** They are bold words in the accent colour with a thin line under them. Titles have that
+  colour too, so the line is the sign for "clickable": never underline anything else. The line draws itself when the links appear and again on hover, where the words turn to ink. No glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.
 - **Colours live in `lib/themes.ts`**, on `:root`. Never write `prefers-color-scheme` in a component: it would ignore the reader's own
   choice. Add a variable to both themes instead (a test compares them).
 - **Sound is on by default.** The page tries to play at once; where the browser refuses, it starts at the first tap, click or key.

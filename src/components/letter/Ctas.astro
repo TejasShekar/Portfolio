@@ -1,5 +1,6 @@
 ---
-// The one look for every call to action: bold words in the accent colour, no box, no line. They turn to ink under the pointer.
+// The one look for every call to action: bold words in the accent colour, with a line under them and no box.
+// Titles have the accent colour too, so the line is what says "you can click this". It draws itself when the links appear, and again under the pointer.
 // An item with `href` is a link, one without is a button. Its other keys become attributes.
 interface Props {
   items: ({ text: string; href?: string } & Record<string, unknown>)[];
@@ -15,7 +16,17 @@ const { items, as: Row = 'p', ...rest } = Astro.props;
 
 <style>
   .ways { display: flex; flex-wrap: wrap; gap: 4px 1.7em; font-family: var(--sans); font-size: 1.2em; }
-  .ways > * { padding: 9px 0; font-weight: 700; line-height: inherit; text-decoration: none; color: var(--accent); transition: color .2s; }
-  .ways > :hover { color: var(--ink); } .ways > [hidden] { display: none; }
+  .ways > * {
+    padding: 9px 0; font-weight: 700; line-height: inherit; text-decoration: none; color: var(--accent);
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 2px no-repeat; transition: color .2s, background-size .8s .5s cubic-bezier(.2, .7, .2, 1);
+  }
+  .ways:global(.later) > * { background-size: 0 2px; }
+  @media (hover: hover) { .ways > :hover { color: var(--ink); animation: lt-line .7s cubic-bezier(.5, 0, .2, 1); } }
+  /* out to the right, and in again from the left */
+  @keyframes lt-line {
+    0% { background-size: 100% 2px; background-position: 100% calc(100% - 9px); } 40% { background-size: 0 2px; background-position: 100% calc(100% - 9px); }
+    41% { background-size: 0 2px; background-position: 0 calc(100% - 9px); } 100% { background-size: 100% 2px; background-position: 0 calc(100% - 9px); }
+  }
+  .ways > [hidden] { display: none; }
   @media (max-width: 900px), (orientation: portrait) { .ways { column-gap: 1.1em; font-size: 1.08em; } }
 </style>

@@ -13,7 +13,7 @@ import Signature from './Signature.astro';
 
 const { start, jobs, skills, end } = letter;
 const stops = [
-  { id: 'top', label: 'Start' }, { id: 'start', label: start.title },
+  { id: 'top', label: 'Intro' }, { id: 'start', label: start.title },
   ...jobs.map((j) => ({ id: j.id, label: called(j.company) })),
   { id: 'skills', label: skills.title }, { id: 'contact', label: end.label },
 ];
