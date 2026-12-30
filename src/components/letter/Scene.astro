@@ -66,7 +66,9 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   /* 1 at the end of the page. The offsets that depend on the browser's bars are multiplied by it and stay out of the
      keyframes: Chrome on a phone keeps drawing a finished scroll animation with the old length. */
   @property --home { syntax: '<number>'; inherits: false; initial-value: 0; }
-  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100svh); --early: calc(var(--bar) * .55); --aside: 11dvw; --down: 14lvh; --lift: 0px; --unbarred: calc(100dvh - 100svh); transition: --unbarred .4s ease-out; }
+  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100svh); --early: calc(var(--bar) * .55); --aside: 11dvw; --down: 14lvh; --lift: 0px; --unbarred: calc(100dvh - 100svh);
+    --shift: calc(max(0px, 1280px - 100dvw) * .35); --x0: 58dvw; --y0: 27lvh; --x1: 67dvw; --y1: 13lvh; --x2: calc(100dvw - var(--tree) * .33 + var(--shift)); --y2: 59lvh;
+    transition: --unbarred .4s ease-out; }
   .sky { position: absolute; inset: 0; background: var(--sky-1); } .mid { background: var(--sky-2); opacity: 0; } .late { background: var(--sky-3); opacity: 0; }
   .stars { display: var(--stars); position: absolute; inset: 0; mask: linear-gradient(#000 45%, #0000 88%); }
   .turn { position: absolute; inset: -12%; transform-origin: 70% 120%; } .turn svg { position: absolute; width: 100%; height: 100%; max-width: none; opacity: var(--light); stroke: #e3e6ff; stroke-linecap: round; }
@@ -80,12 +82,14 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   @keyframes lt-twinkle { 0%, 100% { opacity: .95; } 22% { opacity: .5; } 38% { opacity: .85; } 61% { opacity: .3; } 80% { opacity: .75; } }
   @keyframes lt-meteor { 0% { transform: rotate(24deg) translateX(0); opacity: 0; } .5% { opacity: .9; } 2.6%, 100% { transform: rotate(24deg) translateX(46dvw); opacity: 0; } }
 
-  .orbit { position: absolute; left: 58dvw; top: 27lvh; }
+  /* The sun or the moon starts at 0, climbs to 1 and sets at 2, right before the trunk. Sideways it moves evenly (`translate`),
+     up and down it slows at the top (`transform`), and the two together make the arc. */
+  .orbit { position: absolute; left: 0; top: 0; translate: var(--x0); transform: translateY(var(--y0)); }
   .orb { position: absolute; width: var(--orb-size); height: var(--orb-size); margin: calc(var(--orb-size) / -2); border-radius: 50%; background: var(--orb); }
   /* a gradient, not a box-shadow: a shadow this wide shows square edges */
   .orbit::before { content: ''; position: absolute; width: calc(var(--orb-size) * 10); height: calc(var(--orb-size) * 10); margin: calc(var(--orb-size) * -5); background: var(--orb-glow); }
 
-  .tree { position: absolute; max-width: none; width: var(--tree); height: var(--tree); right: calc(var(--tree) * -.16 - max(0px, 1280px - 100dvw) * .35); bottom: calc(7lvh + var(--bar)); overflow: visible; }
+  .tree { position: absolute; max-width: none; width: var(--tree); height: var(--tree); right: calc(var(--tree) * -.16 - var(--shift)); bottom: calc(7lvh + var(--bar)); overflow: visible; }
   .bark { fill: var(--bark); } .lit { fill: var(--bark-lit); }
   .b { fill: none; stroke-width: 5; stroke-linecap: round; } .broad { stroke-width: 9; }
   .b0 { stroke: var(--b0); } .b1 { stroke: var(--b1); } .b2 { stroke: var(--b2); } .b3 { stroke: var(--b3); } .b4 { stroke: var(--b4); } .b5 { stroke: var(--b5); }
@@ -110,17 +114,18 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   .scene[data-at] { position: fixed; }
   [data-at='middle'] .mid, [data-at='end'] .late { opacity: 1; }
   [data-at='middle'] .land { transform: translateY(28lvh); } [data-at='end'] .land { transform: translateY(var(--unbarred)); } [data-at='middle'] .tree { transform: translate(var(--aside), var(--down)); }
-  [data-at='middle'] .orbit { transform: translate(17dvw, -14lvh); } [data-at='end'] .orbit { transform: translate(35dvw, 26lvh); }
+  [data-at='middle'] .orbit { translate: var(--x1); transform: translateY(var(--y1)); } [data-at='end'] .orbit { translate: var(--x2); transform: translateY(var(--y2)); }
 
   /* Separate properties, never the `animation` shorthand: the CSS minifier folds the timeline into it,
      which browsers reject, or adds a 0s duration, which is finished before the first scroll. */
   @media (prefers-reduced-motion: no-preference) {
-    .scene[data-at] :is(.sky, .land, .tree, .orbit) { transition: opacity 1.2s, transform 1.2s ease-in-out; }
+    .scene[data-at] :is(.sky, .land, .tree) { transition: opacity 1.2s, transform 1.2s ease-in-out; }
+    .scene[data-at] .orbit { transition: translate 1.2s ease-in-out, transform 1.2s ease-in-out, opacity .3s; }
     @supports (animation-timeline: scroll()) {
       .scene { position: fixed; }
       .mid, .late, .orbit, .land, .tree { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
       .mid { animation-name: lt-in; animation-range: 5% 45%; } .late { animation-name: lt-in; animation-range: 58% 96%; }
-      .orbit { animation-name: lt-orbit; animation-range: 0 calc(100% - var(--over)); }
+      .orbit { animation-name: lt-across, lt-arc; animation-range: 0 calc(100% - var(--over)); }
       /* the sky turns as the night goes on */
       .turn { animation-name: lt-turn; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 calc(100% - var(--over)); }
       /* looking up: the ground sinks as the letter goes on, and comes back at the end. It is back a little early:
@@ -131,7 +136,6 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   }
   @keyframes lt-turn { to { transform: rotate(-9deg); } }
   @keyframes lt-in { to { opacity: 1; } }
-  @keyframes lt-orbit { 45% { transform: translate(17dvw, -14lvh); } to { transform: translate(35dvw, 26lvh); } }
   @keyframes lt-sink { from { transform: none; } to { transform: translateY(28lvh); } }
   /* at the end the bars are gone for someone who scrolled there, but not after a tap on "Say hello": the ground stands on
      the edge that can be seen, or it would cover the last links */
@@ -143,22 +147,18 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   /* Narrow or upright: the same story as on a wide screen, with other numbers. The trunk stands at the right edge and
      the crown hangs over the words. The text fills the width here, so the tree goes further aside: only the tip of its
      long arm stays, in the space next to the text (`--free`). The sun or the moon starts in the open sky under
-     that arm, climbs, and sets next to the signature. Sideways it moves evenly (`translate`), up and down it
-     slows at the top (`transform`), and the two together make the arc. */
+     that arm, climbs, and sets next to the signature. */
   @media (max-width: 900px), (orientation: portrait) {
     .scene {
       --trunk: 97dvw; --free: max(var(--pad), 100dvw - 44rem - var(--pad)); --aside: calc(100dvw - var(--trunk) + var(--tree) * .69 - var(--free)); --down: 5lvh;
-      --x0: 30dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px);
+      --x0: 30dvw; --y0: calc(var(--tree) * .27); --x1: 62dvw; --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px);
     }
     .tree { right: auto; left: calc(var(--trunk) - var(--tree) * .72); bottom: auto; top: calc(var(--tree) * -.15); }
-    .orbit { left: 0; top: 0; translate: var(--x0); transform: translateY(var(--y0)); }
     .hills { height: 62%; } /* squeezed sideways, the ridges would turn into spikes */
     .air i:nth-child(2n) { display: none; }
     [data-at='end'] .tree { transform: translateY(calc(var(--lift) * -1)); }
     .passing .orbit { opacity: var(--veil-late); }
-    [data-at='middle'] .orbit { translate: 62dvw; transform: translateY(var(--y1)); } [data-at='end'] .orbit { translate: var(--x2); transform: translateY(var(--y2)); }
     @media (prefers-reduced-motion: no-preference) {
-      .scene[data-at] .orbit { transition: translate 1.2s ease-in-out, transform 1.2s ease-in-out, opacity .3s; }
       @supports (animation-timeline: scroll()) {
         /* the moon is dim while words pass in front of it, and bright on the first and the last screen */
         .orbit {

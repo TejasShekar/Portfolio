@@ -15,7 +15,7 @@ export const GET: APIRoute = ({ site }) => {
     `- Site: ${site}`,
     '',
     '## Experience',
-    ...experience.flatMap((r) => [`### ${r.title}${r.chapter ? '' : `, ${r.company}`} (${r.period})`, ...resume.points[r.company].map((p) => `- ${p}`), '']),
+    ...experience.flatMap((r) => [`### ${r.title}, ${r.company} (${r.period})`, ...resume.points[r.company].map((p) => `- ${p}`), '']),
     '## Skills',
     ...Object.entries(stack).map(([label, items]) => `- ${label}: ${items.join(', ')}`),
     '',

@@ -1,4 +1,4 @@
-// The dialog that a recommendation grows into. Both designs use it, each with its own look.
+// The dialog that a recommendation grows into. How it looks is in `Sheet.astro`.
 
 /** Opens it with the page behind held still, so only the dialog can scroll. */
 function open(dialog: HTMLDialogElement) {

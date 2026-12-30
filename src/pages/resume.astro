@@ -13,7 +13,7 @@ const links = [
 ];
 ---
 
-<Shell title={`${profile.fullName}, résumé`} noindex fonts={['eczar']} themed>
+<Shell title={`${profile.fullName}, résumé`} noindex>
   <World still><div class="desk" data-page="paper">
   <Ctas as="nav" aria-label="Actions" items={[{ text: 'Walk through my story', href: '/' }, { text: 'Print / PDF', 'data-print': true, hidden: true }]} />
   <main id="top">
@@ -36,7 +36,7 @@ const links = [
       <h2>Experience</h2>
       {experience.map((r) => (
         <article>
-          <header><h3>{r.title}{!r.chapter && <span class="company">{r.company}</span>}</h3><p class="when">{r.period}</p></header>
+          <header><h3>{r.title}<span class="company">{r.company}</span></h3><p class="when">{r.period}</p></header>
           <ul>{resume.points[r.company].map((p) => <li>{p}</li>)}</ul>
         </article>
       ))}

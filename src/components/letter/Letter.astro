@@ -49,7 +49,7 @@ const stops = [
       <p>{end.text}</p>
       <div class="sign"><Signature /></div>
       <Ctas items={[
-        { text: 'Message me on LinkedIn', href: profile.linkedin },
+        { text: 'LinkedIn', href: profile.linkedin },
         { text: 'GitHub', href: profile.github },
         { text: 'Résumé', href: '/resume' },
       ]} />
@@ -99,6 +99,7 @@ const stops = [
 
   .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   .sign { margin-block: 2svh 1svh; }
+  @media (min-width: 901px) { .end h2 { max-width: 10em; } } /* two lines, or it touches the crown on a squarer screen */
 
   .part > *, main :global(.job > *) { transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1); }
   main :global(.later) { opacity: 0; transform: translateY(28px); }

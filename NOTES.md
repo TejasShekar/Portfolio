@@ -24,7 +24,7 @@ A career told as a story, drawn as a cross-section of a street: each job is a le
 The street did not put a high enough value on the person it is about. The home page became a walk under one big
 tree, from morning to evening. `CLAUDE.md` has the rules that came out of it.
 
-- **The street stays**, at a private address, with the same projects and recommendations.
+- **The street stayed for a while**, at a private address, and was removed: one design is enough. It is in git history.
 - **Amber by day, blossom by night.** Pink in the light theme read as girly.
 - **The terminal, the devtools helper and the contribution snapshot are gone:** they pulled people out of the story.
 - **Cards do not open.** They say what was done and what it changed. How is for the interview.

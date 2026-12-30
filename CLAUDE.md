@@ -6,7 +6,7 @@ and the mistakes that are easy to repeat.
 
 ## Where this stands
 
-Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One public design, and an older one at a private address:
+Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One design:
 
 - `/`: the career as a story under one big tree: amber autumn in light, pink blossom by moonlight in dark. Tejas chose that pair. `src/components/letter/Letter.astro` is the page, copy is
   `letter` in `content.ts`. `Scene.astro` is the fixed world behind it: scroll moves the time of day.
@@ -17,12 +17,9 @@ Live at **https://tejasshekar.vercel.app** (Vercel, deploys from `main`). One pu
   and the contribution snapshot were removed in December 2026: they pulled people out of the story.
 - `/resume` (`noindex`, `/text` redirects to it) and `/llms.txt`: the résumé, not the story. Both are built from `resume` and
   `experience` in `content.ts`. `/resume` should print on one A4 page. Its links are short names on screen and full addresses on paper.
+  The two may differ in detail, never in facts: when one changes, check the other.
 
-- The street in cross-section (the `feat/portfolio-v2` design, `src/components/under/`) lives on at a private address, read from
-  `STREET_PATH` by `src/pages/[street].astro`. **Never write the address in the repo**, a commit, robots.txt or a link: the repo is
-  public. It shares projects, recommendations and the signature with the home page; the rest of its copy is in `street.ts`.
-
-Earlier designs (minimal, poster, prototypes a to d) were removed in December 2026 and live in
+Earlier designs (minimal, poster, prototypes a to d, the street in cross-section) were removed in December 2026 and live in
 git history. `/poster` and `/prototype/*` redirect to `/` (`vercel.json`).
 
 Keep **0 third-party origins** and nothing render-blocking except the site's own CSS.
@@ -33,7 +30,6 @@ the deployment yet: do that after it ships and record the numbers here.
 
 - **Measure the new `/` on the deployment** and write the baseline above.
 - **Test on Safari, Firefox and a real iPhone.** Everything so far was checked in Brave (Chromium) only.
-- **Set `STREET_PATH` in Vercel**, or the street page is not built there.
 - **Set the Vercel project's Node version to 22.x.** Cosmetic: `engines: { node: "22.x" }`
   in `package.json` already wins, so every build logs a warning that the dashboard value is
   being ignored. Fix it in the dashboard. Do NOT delete `engines`, which would hand runtime
@@ -73,8 +69,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   got the desktop scene: a huge moon over a small tree. In the scene, `dvh` is only allowed in `--unbarred`, which moves the ground
   softly at the end of the page. Used directly, the ground jumps each time the browser's bar comes or goes.
 - **Every screen tells the same story**, as Tejas wants it: first the tree, the ground and the mountains; then the ground sinks and the tree moves to the
-  side, so we look at the sky and there is room to read, while the sun crosses it; at the end everything is back, at sunset. The tree
-  never leaves upwards. Upright screens only change the numbers in `Scene.astro` (`--trunk`, `--aside`, `--down`, `--lift`), not the animation.
+  side, so we look at the sky and there is room to read, while the sun crosses it; at the end everything is back, at sunset, and the sun or the
+  moon stands left of the trunk (`--x2`), never behind or after it. The tree never leaves upwards. Upright screens only change the numbers in `Scene.astro` (`--trunk`, `--aside`, `--down`, `--lift`, `--x0` to `--y2`), not the animation.
 - **Tejas is a "Software Engineer" here, not a "Frontend Engineer".** Past job titles stay as they were. Do not
   write "full-stack" or "AI engineer" until there is shipped work to show for it.
 - **Years of experience include freelancing** and equal the sum of the dates in `experience`. The résumé says how
@@ -140,8 +136,7 @@ All copy lives in `src/data/content.ts`. Two standing rules:
 `bun run test` covers the pure modules where a regression would otherwise be silent:
 `letter.test.ts` (every project is shown exactly once and under the right company, no placeholder is
 published, quotes are verbatim, years match the dates, text is readable on every sky, no email or phone number in the content),
-`street.test.ts` (the same for the street page), `pager.test.ts` (one gesture, one screen) and
-`ambience.test.ts` (the generated sound).
+and `ambience.test.ts` (the generated sound).
 Deliberately no DOM or component tests: everything visual in this repo has been verified by driving a
 real browser, and a jsdom approximation would give false confidence about layout and cascade order,
 which is precisely where the bugs have actually been.
@@ -209,7 +204,7 @@ Each of these cost real time and is still a live hazard in this codebase.
   names stay global. Prefix them (`lt-`, `us-`). A shared component defining a common name would
   be silently hijacked.
 - **`obj[key]` walks the prototype chain.** With a key from outside, `constructor` or `__proto__` passes a truthiness
-  check. Use a `Map` or `Object.hasOwn`, as `fill` in `rooms.ts` does.
+  check. Use a `Map` or `Object.hasOwn`.
 
 ## Verifying a change
 
