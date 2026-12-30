@@ -56,7 +56,7 @@ const { still = false } = Astro.props as { still?: boolean };
   .lt {
     --orb-size: 13lvh; --pad: clamp(22px, 6dvw, 190px); --col: min(43dvw, 980px); --tree: min(max(118lvh, 66dvw), 80dvw);
     --sans: 'Anek Latin', system-ui, sans-serif;
-    position: relative; font-family: 'Eczar', Georgia, serif; font-size: clamp(17px, .4dvw + 13px, 26px); line-height: 1.5; color: var(--ink);
+    position: relative; padding-bottom: var(--slack); font-family: 'Eczar', Georgia, serif; font-size: clamp(17px, .4dvw + 13px, 26px); line-height: 1.5; color: var(--ink);
     background: var(--sky-1); overflow-x: clip;
   }
   .flip { position: fixed; z-index: 6; top: 12px; left: 12px; padding: 10px 16px 8px; border-radius: 10px; background: var(--card); font-family: var(--sans); font-weight: 600; }
@@ -65,6 +65,15 @@ const { still = false } = Astro.props as { still?: boolean };
   @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 66dvw; } }
   @media print { .lt { background: none; } .flip { display: none; } }
 
+  /* How much taller the screen is without a phone browser's bars: the page is longer by that much, so its end is the same scroll
+     position either way. It changes only after the bars have settled, and softly: a page that gets shorter while they slide in is pushed up. */
+  @property --fill { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --over { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  :global(:root) { --fill: calc(100dvh - 100svh); transition: --fill .3s ease-out .2s; }
+  /* Chrome on a phone forgets its lower bar during a view transition, and moves a page that is at its end up by that much.
+     So the page is a little longer for that moment. `--over` is all the length that `Scene.astro` leaves out of the story. */
+  :global(:root) { --slack: 0px; --over: calc(var(--slack) + var(--fill) - 100dvh + 100svh); } :global(:root.turning) { --slack: calc(100lvh - 100svh); }
+  :global(.turning) .flip { view-transition-name: corner; } /* only to measure with, see `theme.ts` */
   :global(.turning::view-transition-old(root)) { animation: none; }
   :global(.turning::view-transition-new(root)) { animation: lt-daybreak .9s ease-in-out both; mix-blend-mode: normal; }
   @keyframes lt-daybreak { from { clip-path: circle(0 at var(--sun)); } to { clip-path: circle(150vmax at var(--sun)); } }

@@ -120,13 +120,13 @@ const bright = Array.from({ length: 20 }, (_, i) => {
       .scene { position: fixed; }
       .mid, .late, .orbit, .land, .tree { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
       .mid { animation-name: lt-in; animation-range: 5% 45%; } .late { animation-name: lt-in; animation-range: 58% 96%; }
-      .orbit { animation-name: lt-orbit; }
+      .orbit { animation-name: lt-orbit; animation-range: 0 calc(100% - var(--over)); }
       /* the sky turns as the night goes on */
-      .turn { animation-name: lt-turn; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      .turn { animation-name: lt-turn; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 calc(100% - var(--over)); }
       /* looking up: the ground sinks as the letter goes on, and comes back at the end. It is back a little early:
          when the browser's lower bar shows again, the page is that much short of its end, and the ground would sink. */
       .land { animation-name: lt-sink, lt-rise, lt-home; translate: 0 calc(var(--home) * var(--unbarred)); } .tree { animation-name: lt-look, lt-back, lt-home; translate: 0 calc(var(--home) * var(--lift) * -1); }
-      .land, .tree { animation-fill-mode: both, forwards, forwards; animation-range: 0 90lvh, calc(100% - 80lvh - var(--early)) calc(100% - var(--early)), calc(100% - 80lvh - var(--early)) calc(100% - var(--early)); }
+      .land, .tree { animation-fill-mode: both, forwards, forwards; animation-range: 0 90lvh, calc(100% - 80lvh - var(--early) - var(--over)) calc(100% - var(--early) - var(--over)), calc(100% - 80lvh - var(--early) - var(--over)) calc(100% - var(--early) - var(--over)); }
     }
   }
   @keyframes lt-turn { to { transform: rotate(-9deg); } }
@@ -148,7 +148,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   @media (max-width: 900px), (orientation: portrait) {
     .scene {
       --trunk: 97dvw; --free: max(var(--pad), 100dvw - 44rem - var(--pad)); --aside: calc(100dvw - var(--trunk) + var(--tree) * .69 - var(--free)); --down: 5lvh;
-      --x0: 30dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px + var(--unbarred));
+      --x0: 30dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px);
     }
     .tree { right: auto; left: calc(var(--trunk) - var(--tree) * .72); bottom: auto; top: calc(var(--tree) * -.15); }
     .orbit { left: 0; top: 0; translate: var(--x0); transform: translateY(var(--y0)); }
@@ -163,15 +163,15 @@ const bright = Array.from({ length: 20 }, (_, i) => {
         /* the moon is dim while words pass in front of it, and bright on the first and the last screen */
         .orbit {
           animation-name: lt-across, lt-arc, lt-veil, lt-dusk, lt-clear; animation-fill-mode: both, both, both, forwards, forwards;
-          animation-range: normal, normal, 0 8lvh, 58% 84%, calc(100% - max(7lvh, var(--bar))) calc(100% - var(--early));
+          animation-range: 0 calc(100% - var(--over)), 0 calc(100% - var(--over)), 0 8lvh, 58% 84%, calc(100% - max(7lvh, var(--bar)) - var(--over)) calc(100% - var(--early) - var(--over));
         }
         /* out of the way before the words reach the crown, and back only when they have left it */
-        .tree, .land { animation-range: 0 60lvh, calc(100% - 60lvh - var(--early)) calc(100% - var(--early)), calc(100% - 60lvh - var(--early)) calc(100% - var(--early)); animation-timing-function: cubic-bezier(.2, .6, .4, 1), cubic-bezier(.6, 0, .8, .4), cubic-bezier(.6, 0, .8, .4); }
+        .tree, .land { animation-range: 0 60lvh, calc(100% - 60lvh - var(--early) - var(--over)) calc(100% - var(--early) - var(--over)), calc(100% - 60lvh - var(--early) - var(--over)) calc(100% - var(--early) - var(--over)); animation-timing-function: cubic-bezier(.2, .6, .4, 1), cubic-bezier(.6, 0, .8, .4), cubic-bezier(.6, 0, .8, .4); }
       }
     }
   }
   /* the last words are about 470px high: on a short phone the crown comes back a little higher, to leave them room */
-  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: max(0px, 480px - 53svh - var(--unbarred)); --x0: 26dvw; --x2: 76dvw; } }
+  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: max(0px, 480px - 53svh); --x0: 26dvw; --x2: 76dvw; } }
   /* a phone on its side: the words are on the left, the tree on the right, and the open sky is in the middle */
   @media (max-width: 900px) and (orientation: landscape) {
     .scene { --trunk: 90dvw; --aside: 24dvw; --down: 0lvh; --x0: 58dvw; --y0: 56lvh; --x2: 60dvw; --y2: 62lvh; }

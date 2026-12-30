@@ -95,7 +95,9 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   purpose: three generated versions sounded like waves or a growling animal.
 - **Units.** Nothing in the flow of a page that scrolls may use `dvh`, not even the first screen: a phone hides its bar when the first scroll
   ends, `dvh` grows, and everything below jumps down (this shipped once). Use `svh` there. `dvh` is for the dialog and the 404 page, `lvh` for
-  the scenery, `dvw` for widths. For the same reason, no `max-height` media query that changes the layout of an upright phone.
+  the scenery, `dvw` for widths. The one exception is `--fill` in `World.astro`: below the last words the page is longer by the height of the hidden
+  bar, so its end is one and the same scroll position with and without the bar. Everything in `Scene.astro` that counts from the end leaves
+  that length out (`--over`). For the same reason, no `max-height` media query that changes the layout of an upright phone.
 - **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
 - **The icon is one drawing in three files:** `favicon.svg` (follows the system theme), `favicon.ico` and `apple-touch-icon.png`
   (day colours, made from the SVG). Change them together, and look at 16px.
@@ -164,8 +166,9 @@ Each of these cost real time and is still a live hazard in this codebase.
   them and for reduced motion. Change both together.
 - **Chrome on a phone keeps drawing a finished scroll animation with old values.** A length that changes with the browser's bar
   (`--unbarred`) inside `@keyframes` left the grass over the contact links, while `getComputedStyle` gave the right number. Keep such lengths
-  out of the keyframes (`--home` in `Scene.astro`), and check with a screenshot of a real phone. When the bar comes back, the page is also
-  a bit short of its end: whatever returns at the end must be back `--early`.
+  out of the keyframes (`--home` in `Scene.astro`), and check with a screenshot of a real phone. Whatever returns at the end is back a little `--early`.
+- **A view transition on a phone does not see the browser's bars.** Chrome moves a page that is at its end up by the height of the lower bar
+  (`--slack` gives it room), and measures from the top of the screen, above the address bar: `theme.ts` corrects the start of the ripple.
 - **No scroll area inside a page section.** Nobody can tell which one the wheel will move. Long text
   opens in a dialog through `lib/modal.ts`, which holds the page still.
 - **Test short windows too.** A 1366x768 laptop leaves about 600 to 650px for the page. The landing screen
