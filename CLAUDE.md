@@ -77,6 +77,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
 - **Work cards and recommendations must look different.** Work is straight, plain paper (`--card`); a
   recommendation is tinted post with a stamp (`--note`). A work card shows only a title and a subtitle that say
   what the work was and what it changed (a test limits the length). It does not open: how the work was done is for the interview. The dialog is only for recommendations.
+- **Recommendations are one row on every screen**, like the work cards (`Row.astro`). A tap anywhere on one opens it, and the dialog holds everything
+  said at that company, side by side: nobody should have to close one to read the next. The stamp is a leaf in both themes.
 - **Pink only at night.** In light it read as girly, so light is amber and navy. Both keep the sharp ridges, the wood
   rings and the heavy trunk.
 - **Links to act on have no box behind them.** They are bold words in the accent colour, no underline, and turn to ink on hover: no glow, no shadow. `Ctas.astro` draws all of them: use it, do not style a new one. Cards and papers have round corners.

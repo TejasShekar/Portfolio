@@ -1,48 +1,54 @@
 ---
 // Words from people I worked with there. They look like post that arrived (tinted, tilted, with a stamp),
-// so nobody mistakes them for the work cards.
+// so nobody mistakes them for the work cards. A tap anywhere on one opens it (`Sheet.astro`).
 import { letter } from '../../data/content';
 import type { Note } from '../../lib/notes';
+import Row from './Row.astro';
 const { notes } = Astro.props as { notes: Note[] };
 const { title, more } = letter.notes;
 ---
 
 <div class="wall">
   <h3>{title}</h3>
-  <div class="sheets" data-count={notes.length}>
+  <Row label={`${notes[0].company}: ${title}`}>
     {notes.map((n) => (
-      <figure data-paper="note" class:list={{ placeholder: n.placeholder }}>
-        <svg class="stamp" viewBox="0 0 92 66" aria-hidden="true">
-          <rect x="38" y="3" width="50" height="60" class="face" /><rect x="38" y="3" width="50" height="60" class="holes" />
-          <g class="day" transform="translate(63 32) rotate(32)"><path class="leaf" d="M0 -23C15 -11 14 7 0 17C-14 7 -15 -11 0 -23Z" /><path class="vein" d="M0 -16V26M0 -4L7 -10M0 -4L-7 -10M0 6L8 -1M0 6L-8 -1" /></g>
-          <g class="late" transform="translate(63 33)">{[0, 72, 144, 216, 288].map((r) => <path class="leaf" transform={`rotate(${r})`} d="M0 -2C-9 -8 -8 -18 -2.5 -20L0 -17.5L2.5 -20C8 -18 9 -8 0 -2Z" />)}</g>
-          <path class="mark" d="M2 18q6 -5 12 0t12 0t12 0t12 0M2 27q6 -5 12 0t12 0t12 0t12 0M2 36q6 -5 12 0t12 0t12 0t12 0" />
-        </svg>
-        <blockquote>{n.quote}</blockquote>
-        {/* folds open in place without JS; Sheet.astro swaps it for the button */}
-        <details><summary>{more}</summary><div data-full>{n.full.map((p) => <p>{p}</p>)}</div></details>
+      <figure data-paper="note" class:list={{ placeholder: n.placeholder, only: notes.length === 1 }}>
+        <div class="words">
+          <svg class="stamp" viewBox="0 0 92 66" aria-hidden="true">
+            <rect x="38" y="3" width="50" height="60" class="face" /><rect x="38" y="3" width="50" height="60" class="holes" />
+            <g transform="translate(63 32) rotate(32)"><path class="leaf" d="M0 -23C15 -11 14 7 0 17C-14 7 -15 -11 0 -23Z" /><path class="vein" d="M0 -16V26M0 -4L7 -10M0 -4L-7 -10M0 6L8 -1M0 6L-8 -1" /></g>
+            <path class="mark" d="M2 18q6 -5 12 0t12 0t12 0t12 0M2 27q6 -5 12 0t12 0t12 0t12 0M2 36q6 -5 12 0t12 0t12 0t12 0" />
+          </svg>
+          <blockquote>{n.quote}</blockquote>
+          {/* folds open in place without JS; Sheet.astro swaps it for the button */}
+          <details><summary>{more}</summary><div data-full>{n.full.map((p) => <p>{p}</p>)}</div></details>
+        </div>
         <figcaption data-title data-full>{n.role}<span>, {n.company}</span></figcaption>
-        <button type="button" class="more" aria-haspopup="dialog" hidden>{more}</button>
+        <button type="button" class="more" aria-haspopup="dialog" aria-label={`${more}: ${n.role}`} hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" /></svg></button>
       </figure>
     ))}
-  </div>
+  </Row>
 </div>
 
 <style>
-  .wall { padding-inline: var(--pad); margin-top: 9svh; }
-  h3 { font-size: 1.6em; line-height: 1.1; font-weight: 640; margin-bottom: 1.2em; }
-  .sheets { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 26px; } .sheets[data-count='1'] { max-width: var(--col); }
+  .wall { margin-top: 9svh; }
+  h3 { padding-inline: var(--pad); font-size: 1.6em; line-height: 1.1; font-weight: 640; margin-bottom: 1em; }
   @media (max-width: 900px), (orientation: portrait) { .wall { margin-top: 5svh; } h3 { margin-bottom: .9em; } }
-  figure { text-shadow: none; position: relative; isolation: isolate; padding: 1.7em 1.6em .9em; }
+  /* the margin is room for the tilted corners, which the row would cut off */
+  figure { text-shadow: none; position: relative; isolation: isolate; box-sizing: border-box; flex: 1 0 min(320px, 84dvw); scroll-snap-align: start; display: flex; flex-direction: column; margin-block: 8px; padding: 1.7em 1.6em 1.2em; }
+  .only { flex: 0 1 var(--col); } figure:has(.more:not([hidden])) { cursor: pointer; }
+  .words { flex: 1; }
   .stamp { float: right; width: 92px; height: auto; margin: -.5em -.4em .5em .8em; }
   .face { fill: var(--stamp); } .holes { fill: none; stroke: var(--note); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0 6.11; }
-  .day { display: var(--leaf); } .late { display: var(--blossom); } .leaf { fill: var(--b4); } .vein { fill: none; stroke: var(--stamp); stroke-width: 1.8; stroke-linecap: round; } .mark { fill: none; stroke: var(--ink); stroke-width: 1.4; opacity: .55; }
+  .leaf { fill: var(--b4); } .vein { fill: none; stroke: var(--stamp); stroke-width: 1.8; stroke-linecap: round; } .mark { fill: none; stroke: var(--ink); stroke-width: 1.4; opacity: .55; }
   /* only the paper is tilted: browsers draw rotated text blurry */
   figure::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--note); border-radius: 12px; transform: rotate(-.7deg); } figure:nth-child(even)::after { transform: rotate(.8deg); }
   .placeholder::after { background: repeating-linear-gradient(-45deg, #f8ead9 0 18px, #f1dcc2 18px 36px); }
-  blockquote { margin: 0 0 1em; font-size: 1.06em; line-height: 1.45; text-wrap: pretty; } figcaption { margin-top: .4em; font-family: var(--sans); font-weight: 660; line-height: 1.35; } figcaption span { font-weight: 500; color: var(--soft); }
+  blockquote { margin: 0 0 1em; font-size: 1.06em; line-height: 1.45; text-wrap: pretty; } figcaption { min-height: 44px; padding-right: 56px; align-content: center; font-family: var(--sans); font-weight: 660; line-height: 1.35; } figcaption span { font-weight: 500; color: var(--soft); }
   details p { margin-bottom: .6em; }
-  summary, .more { cursor: pointer; width: fit-content; padding: 8px 0; font-family: var(--sans); font-weight: 600; color: var(--accent); }
-  .more { text-decoration: underline; text-underline-offset: 4px; }
+  summary { cursor: pointer; width: fit-content; padding: 8px 0; font-family: var(--sans); font-weight: 600; color: var(--accent); }
+  .more { position: absolute; right: 1.1em; bottom: 1.2em; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--accent); transition: background .15s, color .15s; }
+  .more svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { figure:hover .more { background: var(--accent); color: var(--note); } }
   details[hidden], .more[hidden] { display: none; }
 </style>
