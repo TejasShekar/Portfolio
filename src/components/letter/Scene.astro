@@ -60,7 +60,9 @@ const bright = Array.from({ length: 20 }, (_, i) => {
 </script>
 
 <style>
-  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100svh); --aside: 11dvw; --down: 14lvh; --lift: 0px; }
+  /* how much taller the page is right now than with the browser's bars. A real length, so it can change softly. */
+  @property --unbarred { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100svh); --aside: 11dvw; --down: 14lvh; --lift: 0px; --unbarred: calc(100dvh - 100svh); transition: --unbarred .4s ease-out; }
   .sky { position: absolute; inset: 0; background: var(--sky-1); } .mid { background: var(--sky-2); opacity: 0; } .late { background: var(--sky-3); opacity: 0; }
   .stars { display: var(--stars); position: absolute; inset: 0; mask: linear-gradient(#000 45%, #0000 88%); }
   .turn { position: absolute; inset: -12%; transform-origin: 70% 120%; } .turn svg { position: absolute; width: 100%; height: 100%; max-width: none; opacity: var(--light); stroke: #e3e6ff; stroke-linecap: round; }
@@ -103,7 +105,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   /* the three still pictures */
   .scene[data-at] { position: fixed; }
   [data-at='middle'] .mid, [data-at='end'] .late { opacity: 1; }
-  [data-at='middle'] .land { transform: translateY(28lvh); } [data-at='middle'] .tree { transform: translate(var(--aside), var(--down)); }
+  [data-at='middle'] .land { transform: translateY(28lvh); } [data-at='end'] .land { transform: translateY(var(--unbarred)); } [data-at='middle'] .tree { transform: translate(var(--aside), var(--down)); }
   [data-at='middle'] .orbit { transform: translate(17dvw, -14lvh); } [data-at='end'] .orbit { transform: translate(35dvw, 26lvh); }
 
   /* Separate properties, never the `animation` shorthand: the CSS minifier folds the timeline into it,
@@ -126,7 +128,9 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   @keyframes lt-in { to { opacity: 1; } }
   @keyframes lt-orbit { 45% { transform: translate(17dvw, -14lvh); } to { transform: translate(35dvw, 26lvh); } }
   @keyframes lt-sink { from { transform: none; } to { transform: translateY(28lvh); } }
-  @keyframes lt-rise { from { transform: translateY(28lvh); } to { transform: none; } }
+  /* at the end the bars are gone for someone who scrolled there, but not after a tap on "Say hello": the ground stands on
+     the edge that can be seen, or it would cover the last links */
+  @keyframes lt-rise { from { transform: translateY(28lvh); } to { transform: translateY(var(--unbarred)); } }
   @keyframes lt-look { from { transform: none; } to { transform: translate(var(--aside), var(--down)); } }
   @keyframes lt-back { from { transform: translate(var(--aside), var(--down)); } to { transform: translateY(calc(var(--lift) * -1)); } }
 
@@ -138,7 +142,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   @media (max-width: 900px), (orientation: portrait) {
     .scene {
       --trunk: 97dvw; --free: max(var(--pad), 100dvw - 44rem - var(--pad)); --aside: calc(100dvw - var(--trunk) + var(--tree) * .69 - var(--free)); --down: 5lvh;
-      --x0: 30dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px);
+      --x0: 30dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px + var(--unbarred));
     }
     .tree { right: auto; left: calc(var(--trunk) - var(--tree) * .72); bottom: auto; top: calc(var(--tree) * -.15); }
     .orbit { left: 0; top: 0; translate: var(--x0); transform: translateY(var(--y0)); }
@@ -156,7 +160,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
     }
   }
   /* the last words are about 470px high: on a short phone the crown comes back a little higher, to leave them room */
-  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: max(0px, 480px - 53svh); --x0: 26dvw; --x2: 76dvw; } }
+  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: max(0px, 480px - 53svh - var(--unbarred)); --x0: 26dvw; --x2: 76dvw; } }
   /* a phone on its side: the words are on the left, the tree on the right, and the open sky is in the middle */
   @media (max-width: 900px) and (orientation: landscape) {
     .scene { --trunk: 90dvw; --aside: 24dvw; --down: 0lvh; --x0: 58dvw; --y0: 56lvh; --x2: 60dvw; --y2: 62lvh; }
