@@ -1,5 +1,5 @@
 // The sound of the place, made by the browser: no audio files. By day small birds and a koel,
-// the bird of a Bangalore morning, with silence between them. By night crickets, and an owl far away.
+// the bird of a warm morning, with silence between them. By night crickets, and an owl far away.
 // Each is computed once into a loop of 48 seconds. Plain numbers, not hundreds of audio nodes: those took seconds to render.
 export const RATE = 22050;
 export const LONG = 48; // seconds in the loop

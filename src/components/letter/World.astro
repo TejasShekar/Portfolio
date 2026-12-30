@@ -25,11 +25,15 @@ const { still = false } = Astro.props as { still?: boolean };
     const { left, top, width } = orb.getBoundingClientRect();
     return { x: left + width / 2, y: top + width / 2, r: width / 2 + 6 };
   };
+  // With a mouse, a click on words can be the start of selecting them. A finger's tap is not, and on a phone the words
+  // are in front of the sun or the moon most of the time.
+  const mouse = matchMedia('(hover: hover)').matches;
+  const blocked = `a, button, summary, figure, dialog, nav${mouse ? ', p, h1, h2, h3' : ''}`;
   const onOrb = (e: MouseEvent) => {
     const { x, y, r } = middle();
     if (Math.hypot(e.clientX - x, e.clientY - y) > r) return false;
     const over = e.target as Element;
-    if (over.closest('a, button, summary, p, h1, h2, h3, figure, dialog, nav')) return false;
+    if (over.closest(blocked)) return false;
     for (let el: Element | null = over; el && el !== world; el = el.parentElement) {
       if (getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)') return false; // something covers it
     }
@@ -40,7 +44,7 @@ const { still = false } = Astro.props as { still?: boolean };
     flipTheme(x, y);
   };
   document.addEventListener('click', (e) => { if (onOrb(e)) flip(); });
-  if (matchMedia('(hover: hover)').matches) {
+  if (mouse) {
     document.addEventListener('pointermove', (e) => { document.documentElement.style.cursor = onOrb(e) ? 'pointer' : ''; }, { passive: true });
   }
   const button = document.querySelector<HTMLButtonElement>('[data-flip]')!;
@@ -50,17 +54,33 @@ const { still = false } = Astro.props as { still?: boolean };
 
 <style>
   .lt {
-    --orb-size: 13lvh; --pad: clamp(22px, 6dvw, 190px); --col: min(43dvw, 980px); --tree: min(max(118lvh, 66dvw), 80dvw);
+    --orb-size: 13lvh; --pad: clamp(22px, 6dvw, 190px); --col: min(43dvw, 61.25rem); --tree: min(max(118lvh, 66dvw), 80dvw);
     --sans: 'Anek Latin', system-ui, sans-serif;
-    position: relative; font-family: 'Eczar', Georgia, serif; font-size: clamp(17px, .4dvw + 13px, 26px); line-height: 1.5; color: var(--ink);
+    position: relative; padding-bottom: var(--slack); font-family: 'Eczar', Georgia, serif; font-size: clamp(1.0625rem, .4dvw + .8125rem, 1.625rem); line-height: 1.5; color: var(--ink);
     background: var(--sky-1); overflow-x: clip;
+  }
+  /* The sign for "you can click this". It draws itself when the words appear, and under the pointer it runs out to the right and in again from the left. */
+  .lt :global(.line) { background: linear-gradient(var(--link), var(--link)) 0 var(--line, 100%) / 100% 2px no-repeat; }
+  @media (hover: hover) { .lt :global(.line:hover), .lt :global(a:hover .line) { animation: lt-line .7s cubic-bezier(.5, 0, .2, 1); } }
+  @keyframes lt-line {
+    0%, 40% { background-position: 100% var(--line, 100%); } 0% { background-size: 100% 2px; } 40%, 41% { background-size: 0 2px; }
+    41%, 100% { background-position: 0 var(--line, 100%); } 100% { background-size: 100% 2px; }
   }
   .flip { position: fixed; z-index: 6; top: 12px; left: 12px; padding: 10px 16px 8px; border-radius: 10px; background: var(--card); font-family: var(--sans); font-weight: 600; }
   .flip:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
-  @media (max-width: 900px) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: 64px; } }
-  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 90dvw; } }
+  @media (max-width: 900px), (orientation: portrait) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: clamp(60px, 10dvw, 110px); } }
+  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 66dvw; } }
   @media print { .lt { background: none; } .flip { display: none; } }
 
+  /* How much taller the screen is without a phone browser's bars: the page is longer by that much, so its end is the same scroll
+     position either way. It changes only after the bars have settled, and softly: a page that gets shorter while they slide in is pushed up. */
+  @property --fill { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --over { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  :global(:root) { --fill: calc(100dvh - 100svh); transition: --fill .3s ease-out .2s; }
+  /* Chrome on a phone forgets its lower bar during a view transition, and moves a page that is at its end up by that much.
+     So the page is a little longer for that moment. `--over` is all the length that `Scene.astro` leaves out of the story. */
+  :global(:root) { --slack: 0px; --over: calc(var(--slack) + var(--fill) - 100dvh + 100svh); } :global(:root.turning) { --slack: calc(100lvh - 100svh); }
+  :global(.turning) .flip { view-transition-name: corner; } /* only to measure with, see `theme.ts` */
   :global(.turning::view-transition-old(root)) { animation: none; }
   :global(.turning::view-transition-new(root)) { animation: lt-daybreak .9s ease-in-out both; mix-blend-mode: normal; }
   @keyframes lt-daybreak { from { clip-path: circle(0 at var(--sun)); } to { clip-path: circle(150vmax at var(--sun)); } }

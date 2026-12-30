@@ -1,0 +1,48 @@
+---
+// Cards side by side that scroll sideways, with two buttons that show only when there is more than fits.
+const { label } = Astro.props as { label: string };
+---
+
+<div class="row" data-row role="region" aria-label={`${label}, scrolls sideways`} tabindex="0"><slot /></div>
+<p class="steps" hidden>
+  <button type="button" data-step="-1" aria-label="Previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3l-7 7l7 7" /></svg></button>
+  <button type="button" data-step="1" aria-label="Next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7l-7 7" /></svg></button>
+</p>
+{/* at once, not in the script below: that one runs after the browser has gone to a `#section`, and the page would grow under it */}
+<script is:inline>
+  {
+    const steps = document.currentScript.previousElementSibling;
+    const row = steps.previousElementSibling;
+    steps.hidden = row.scrollWidth - row.clientWidth < 8;
+  }
+</script>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+    const steps = row.nextElementSibling as HTMLElement;
+    const [back, next] = steps.querySelectorAll('button');
+    const show = () => {
+      const most = row.scrollWidth - row.clientWidth;
+      steps.hidden = most < 8;
+      back.disabled = row.scrollLeft < 8;
+      next.disabled = row.scrollLeft > most - 8;
+    };
+    const move = (way: number) => {
+      const [a, b] = row.children as unknown as HTMLElement[];
+      row.scrollBy({ left: way * (b.offsetLeft - a.offsetLeft) });
+    };
+    back.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    row.addEventListener('scroll', show, { passive: true });
+    new ResizeObserver(show).observe(row);
+  });
+</script>
+
+<style>
+  .row { position: relative; display: flex; align-items: stretch; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px var(--pad); scroll-padding-inline: var(--pad); scroll-snap-type: x proximity; scrollbar-width: none; }
+  .row:focus-visible { outline-offset: -3px; }
+  .steps { display: flex; gap: 10px; padding: 14px var(--pad) 0; } .steps[hidden] { display: none; }
+  .steps button { width: 46px; height: 46px; display: grid; place-items: center; background: var(--card); border-radius: 50%; transition: opacity .15s; } .steps button:disabled { opacity: .45; cursor: default; }
+  .steps svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: no-preference) { .row { scroll-behavior: smooth; } }
+</style>

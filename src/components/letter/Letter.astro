@@ -13,9 +13,9 @@ import Signature from './Signature.astro';
 
 const { start, jobs, skills, end } = letter;
 const stops = [
-  { id: 'top', label: 'Start' }, { id: 'start', label: start.title },
+  { id: 'top', label: 'Intro' }, { id: 'start', label: start.title },
   ...jobs.map((j) => ({ id: j.id, label: called(j.company) })),
-  { id: 'skills', label: skills.title }, { id: 'contact', label: letter.hello.talk },
+  { id: 'skills', label: skills.title }, { id: 'contact', label: end.label },
 ];
 ---
 
@@ -41,17 +41,19 @@ const stops = [
       <h2>{skills.education}</h2>
       <h3>{education.degree}</h3>
       <p class="place">{education.school}</p>
-      <p class="when">{education.location}, {education.year}</p>
+      <p class="when">{education.year}</p>
     </section>
 
-    <section class="part end" id="contact" aria-label="Contact">
+    <section class="part end" aria-label="Contact">
+      {/* a link to #contact goes to the end of the page, also where this section is taller than the screen */}
+      <span class="last" id="contact"></span>
       <h2>{end.title}</h2>
       <p>{end.text}</p>
       <div class="sign"><Signature /></div>
-      <Ctas data-ways items={[
-        { text: 'Message me on LinkedIn', href: profile.linkedin, class: 'write' },
-        { text: 'GitHub', href: profile.github, class: 'write' },
-        { text: letter.hello.resume, href: '/resume' },
+      <Ctas items={[
+        { text: 'LinkedIn', href: profile.linkedin },
+        { text: 'GitHub', href: profile.github },
+        { text: 'Résumé', href: '/resume' },
       ]} />
     </section>
   </main>
@@ -75,41 +77,38 @@ const stops = [
     });
   }
 
-  // "Say hello" goes to the end of the letter, and the two ways to write are pointed out once when they are on screen.
-  document.querySelector('[data-talk]')!.addEventListener('click', () => {
-    const ways = document.querySelector('[data-ways]')!;
-    const there = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      there.disconnect();
-      ways.classList.add('notice');
-      ways.addEventListener('animationend', () => ways.classList.remove('notice'), { once: true });
-    }, { threshold: 1 });
-    there.observe(ways);
+  // One long swipe can hide the bars and reach the end before the page has grown (`--fill`): then it goes on to the new end.
+  let atEnd = false;
+  const root = document.documentElement;
+  addEventListener('resize', () => { atEnd = root.scrollHeight - innerHeight - scrollY < 2; });
+  root.addEventListener('transitionend', (e) => {
+    if (e.propertyName === '--fill' && atEnd) scrollTo({ top: root.scrollHeight, behavior: 'smooth' });
   });
 </script>
 
 <style>
   .defs { position: absolute; width: 0; height: 0; }
-  main { position: relative; z-index: 1; }
+  /* The page is as much taller as the screen is when a phone hides its bars, so the end is the same scroll position either
+     way, and the last words stay where they are when the bars return. The length is made in `World.astro`. */
+  main { position: relative; z-index: 1; padding-bottom: var(--fill); }
   .part { max-width: calc(var(--col) + var(--pad)); padding: 15svh 0 5svh var(--pad); }
-  h2 { font-size: clamp(34px, 3.7dvw, 88px); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
+  h2 { font-size: clamp(2.125rem, 3.7dvw, 5.5rem); line-height: 1.04; font-weight: 640; letter-spacing: -.02em; margin-bottom: .5em; text-wrap: balance; }
   .part > p { font-size: 1.12em; margin-bottom: .8em; text-wrap: pretty; }
   /* from loud to quiet: what, where, when */
   .school h3 { font-size: 1.6em; line-height: 1.15; font-weight: 640; letter-spacing: -.01em; margin-bottom: .35em; text-wrap: balance; }
   .school p { font-family: var(--sans); } .school .place { font-weight: 600; margin-bottom: .15em; } .school .when { font-size: 1em; color: var(--soft); }
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
-  .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
-  /* one small hop, after "Say hello" */
-  .notice :global(.write) { animation: lt-notice 1s .45s ease-in-out 2; }
-  @keyframes lt-notice { 40% { color: var(--ink); transform: translateY(-4px); } }
+  .last { position: absolute; bottom: 0; }
+  .end { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   .sign { margin-block: 2svh 1svh; }
+  @media (min-width: 901px) { .end h2 { max-width: 10em; } } /* two lines, or it touches the crown on a squarer screen */
 
   .part > *, main :global(.job > *) { transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1); }
   main :global(.later) { opacity: 0; transform: translateY(28px); }
   @media print { main :global(.later) { opacity: 1; transform: none; } }
 
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (orientation: portrait) {
     .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); }
     .part { max-width: 44rem; padding: 6svh var(--pad) 3svh; }
     .end { justify-content: flex-end; padding-bottom: 15svh; }
@@ -117,6 +116,6 @@ const stops = [
   }
   /* a phone on its side: the crown takes the right half, the first screen's text the left */
   @media (max-width: 900px) and (orientation: landscape) { .end > * { max-width: 45dvw; } }
-  /* an upright phone: the tree does not come back here, so the words need no room under it */
-  @media (max-width: 600px) and (orientation: portrait) { .end { min-height: 0; } }
+  /* an upright phone: the trunk stands at the right edge */
+  @media (max-width: 600px) and (orientation: portrait) { .end > * { max-width: calc(100% - 22px); } }
 </style>

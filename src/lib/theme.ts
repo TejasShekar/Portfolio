@@ -22,9 +22,16 @@ export function flipTheme(x: number, y: number) {
   const change = () => void dispatchEvent(new CustomEvent('theme', { detail: choice }));
 
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
-  root.style.setProperty('--sun', `${x}px ${y}px`);
+  const from = (bar: number) => root.style.setProperty('--sun', `${x}px ${y + bar}px`);
+  from(0);
   root.classList.add('turning');
   const run = document.startViewTransition(change);
-  run.ready.catch(() => {});
+  // The picture of a view transition starts at the top of the screen, above a phone browser's address bar, while x and y start
+  // below it. How far apart the two are shows on a thing that is in both: the theme button (`corner` in `World.astro`).
+  run.ready.then(() => {
+    const corner = document.querySelector('[data-flip]');
+    const { transform } = getComputedStyle(root, '::view-transition-group(corner)');
+    if (corner && transform.startsWith('matrix')) from(new DOMMatrix(transform).f - corner.getBoundingClientRect().top);
+  }).catch(() => {});
   run.finished.catch(() => {}).then(() => root.classList.remove('turning'));
 }

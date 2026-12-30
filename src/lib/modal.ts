@@ -1,4 +1,4 @@
-// The dialog that a recommendation grows into. Both designs use it, each with its own look.
+// The dialog that a recommendation grows into. How it looks is in `Sheet.astro`.
 
 /** Opens it with the page behind held still, so only the dialog can scroll. */
 function open(dialog: HTMLDialogElement) {
@@ -17,6 +17,7 @@ function open(dialog: HTMLDialogElement) {
 /**
  * Each note has a `.more` button, and a `details` that it replaces. `fill` puts the note's text into the dialog.
  * `name` is the view transition: the note and the dialog share it, so the browser grows one into the other.
+ * Returns `turn`: the open dialog now shows this other note, and will shrink back into it.
  */
 export function growNotes(dialog: HTMLDialogElement, notes: Iterable<HTMLElement>, name: string, fill: (note: HTMLElement) => void) {
   let opened: HTMLElement | undefined;
@@ -41,19 +42,19 @@ export function growNotes(dialog: HTMLDialogElement, notes: Iterable<HTMLElement
     morph(dialog, note, () => {
       note.style.visibility = ''; // before closing, so focus can return to its button
       dialog.close();
+      note.querySelector<HTMLElement>('.more')!.focus({ preventScroll: true }); // it may not be the one that was opened
     });
   };
 
   for (const note of notes) {
     const button = note.querySelector<HTMLButtonElement>('.more')!;
-    note.querySelector('details')!.hidden = true;
     button.hidden = false;
     button.addEventListener('click', () => {
-      fill(note);
       opened = note;
       morph(note, dialog, () => {
         note.style.visibility = 'hidden'; // it became the dialog
         open(dialog);
+        fill(note); // after opening: a closed dialog has no size, so nothing in it can be scrolled into place
         dialog.scrollTop = 0;
       });
     });
@@ -70,4 +71,11 @@ export function growNotes(dialog: HTMLDialogElement, notes: Iterable<HTMLElement
     if (opened) opened.style.visibility = '';
     opened = undefined;
   });
+
+  return (note: HTMLElement) => {
+    if (!opened || opened === note) return;
+    opened.style.visibility = '';
+    note.style.visibility = 'hidden';
+    opened = note;
+  };
 }

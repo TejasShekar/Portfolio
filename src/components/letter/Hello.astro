@@ -2,8 +2,7 @@
 // The first screen. The tree stands alone for a moment, then the words come one after another. It is CSS only,
 // so it also works without JS, and any input makes the rest appear at once.
 import { letter } from '../../data/content';
-import Ctas from './Ctas.astro';
-const { hi, name, text, talk, resume, scroll } = letter.hello;
+const { hi, name, text, scroll } = letter.hello;
 ---
 
 {/* before the first paint: coming back to the page, or arriving at a section, skips the entrance */}
@@ -17,13 +16,13 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   <div class="col">
     <h1><span class="hi" style="--at:.9s">{hi}</span> <span class="name" style="--at:1.7s">{name}</span></h1>
     <p class="text" style="--at:2.9s">{text}</p>
-    <Ctas style="--at:3.8s" items={[{ text: talk, href: '#contact', 'data-talk': true }, { text: resume, href: '/resume' }]} />
-    <a class="on" href="#start" style="--at:4.6s">{scroll}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10.5l6 6l6 -6" /></svg></a>
+    {/* the only way on is down: links to the end or to the résumé would let people skip the story */}
+    <a class="on" href="#start" style="--at:3.8s"><span class="line">{scroll}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10.5l6 6l6 -6" /></svg></a>
   </div>
 </section>
 
 <script>
-  const parts = document.querySelectorAll('.hello [style*="--at"]');
+  const parts = document.querySelectorAll('.hello [style*="--at"], .on .line');
   const hurry = () => parts.forEach((p) => p.getAnimations().forEach((a) => a.finish()));
   for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, hurry, { once: true, passive: true });
 </script>
@@ -32,24 +31,26 @@ const { hi, name, text, talk, resume, scroll } = letter.hello;
   /* svh, never dvh: a phone's bar hides after the first scroll, and dvh would push the whole page down then */
   .hello { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 2svh var(--pad) 13svh; }
   .col { max-width: var(--col); }
-  h1 { line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .55em; font-size: clamp(38px, min(5.3dvw, 12svh), 140px); } h1 span { display: block; }
+  h1 { line-height: 1; font-weight: 640; letter-spacing: -.02em; margin-bottom: .55em; font-size: clamp(2.375rem, min(5.3dvw, 12svh), 8.75rem); } h1 span { display: block; }
   .hi { font-size: .62em; color: var(--accent); margin-bottom: .18em; }
-  .text { font-size: clamp(18px, min(1.45dvw, 2.9svh), 34px); line-height: 1.5; text-wrap: pretty; }
-  .col :global(.ways) { margin-top: 1.1em; }
-  .on { display: inline-block; margin-top: 1.1em; padding: 8px 0; font-family: var(--sans); font-weight: 560; text-decoration: none; transition: color .15s; } .on:hover { color: var(--accent); }
-  .on svg { display: inline-block; width: 1.1em; margin-left: .45em; vertical-align: -.22em; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .text { font-size: clamp(1.125rem, min(1.45dvw, 2.9svh), 2.125rem); line-height: 1.5; text-wrap: pretty; }
+  .on { display: inline-block; margin-top: 1.1em; padding: 8px 1.55em 8px 0; font-family: var(--sans); font-weight: 560; text-decoration: none; transition: color .15s; } .on:hover { color: var(--link); }
+  .on .line { padding-bottom: .22em; } /* the line stands clear of the letters */
+  /* its margins take back its width: it stands in the padding and never goes to a line of its own */
+  .on svg { display: inline-block; width: 1.1em; margin: 0 -1.55em 0 .45em; vertical-align: -.22em; fill: none; stroke: var(--link); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not(.seen)) [style*='--at'] { animation: lt-arrive .9s var(--at) cubic-bezier(.2, .7, .2, 1) both; }
+    :global(html:not(.seen)) .on .line { transition: background-size .8s 4.5s cubic-bezier(.2, .7, .2, 1); @starting-style { background-size: 0 2px; } }
     .on svg { animation: lt-nudge 2.4s ease-in-out infinite; }
   }
   @keyframes lt-arrive { from { opacity: 0; transform: translateY(18px); } }
   @keyframes lt-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
 
-  @media (max-width: 900px) { .hello { padding-top: calc(var(--tree) * .4); padding-bottom: 2svh; } h1 { font-size: min(11.6dvw, 72px); } }
+  @media (max-width: 900px), (orientation: portrait) { .hello { padding-top: calc(var(--tree) * .4); padding-bottom: 2svh; } .col { max-width: min(44rem, 82dvw); } h1 { font-size: min(11.6dvw, 4.5rem); } }
   /* a phone: the words stand higher, next to the crown, so that the last line stays above the round buttons */
   @media (max-width: 600px) and (orientation: portrait) {
-    .hello { padding-top: calc(var(--tree) * .29); padding-bottom: 70px; } h1 { font-size: min(11.6dvw, 7.2svh); margin-bottom: .45em; }
-    .text { font-size: clamp(16.5px, 2.75svh, 20px); line-height: 1.45; } .col :global(.ways) { margin-top: .7em; } .on { margin-top: .3em; white-space: nowrap; }
+    .hello { padding-top: calc(var(--tree) * .29); padding-bottom: 70px; } .col { max-width: 100%; } h1 { font-size: min(11.6dvw, 7.2svh); margin-bottom: .45em; }
+    .text { font-size: clamp(1.03125rem, 2.75svh, 1.25rem); line-height: 1.45; } .on { margin-top: .7em; }
   }
-  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; } .col { max-width: 45dvw; } h1 { font-size: 5.4dvw; } }
+  @media (max-width: 900px) and (orientation: landscape) { .hello { padding-top: 14px; align-items: start; } .col { max-width: 45dvw; } h1 { font-size: 4.8dvw; } .text { font-size: 1rem; line-height: 1.4; } .on { margin-top: .5em; } }
 </style>

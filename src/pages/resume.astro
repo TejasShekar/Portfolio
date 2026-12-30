@@ -5,19 +5,25 @@ import Ctas from '../components/letter/Ctas.astro';
 import World from '../components/letter/World.astro';
 import { profile, experience, education, stack, resume } from '../data/content';
 
-const bare = (url: string) => url.replace('https://', '');
+// On screen the name is enough. On paper nobody can tap a link, so there the address is written out.
+const links = [
+  { name: 'LinkedIn', url: profile.linkedin },
+  { name: 'GitHub', url: profile.github },
+  { name: 'Portfolio', url: Astro.site!.origin, paper: true }, // on screen, the link above the sheet goes there
+];
 ---
 
-<Shell title={`${profile.fullName}, résumé`} noindex fonts={['eczar']} themed>
+<Shell title={`${profile.fullName}, résumé`} noindex>
   <World still><div class="desk" data-page="paper">
-  <Ctas as="nav" aria-label="Actions" items={[{ text: 'Walk through my story', href: '/' }, { text: 'Print or save as PDF', 'data-print': true, hidden: true }]} />
+  <Ctas as="nav" aria-label="Actions" items={[{ text: 'Walk through my story', href: '/' }, { text: 'Print / PDF', 'data-print': true, hidden: true }]} />
   <main id="top">
     <header>
       <h1>{profile.fullName}</h1>
-      <p class="role">{profile.role}, {profile.location}</p>
+      <p class="role">{profile.role}</p>
       <p class="links">
-        <a href={profile.linkedin}>{bare(profile.linkedin)}</a>
-        <a href={profile.github}>{bare(profile.github)}</a>
+        {links.map(({ name, url, paper }) => (
+          <a href={url} class:list={{ paper }}><span class="name">{name}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8L8 2M3 2h5v5" /></svg></span><span class="address">{url.replace('https://', '')}</span></a>
+        ))}
       </p>
     </header>
 
@@ -30,7 +36,7 @@ const bare = (url: string) => url.replace('https://', '');
       <h2>Experience</h2>
       {experience.map((r) => (
         <article>
-          <header><h3>{r.chapter ? r.title : `${r.title}, ${r.company}`}{r.owner && ` (${r.owner})`}</h3><p class="when">{r.period}</p></header>
+          <header><h3>{r.title}<span class="company">{r.company}</span></h3><p class="when">{r.period}</p></header>
           <ul>{resume.points[r.company].map((p) => <li>{p}</li>)}</ul>
         </article>
       ))}
@@ -45,7 +51,7 @@ const bare = (url: string) => url.replace('https://', '');
       <h2>Education</h2>
       <article>
         <header><h3>{education.degree}</h3><p class="when">{education.year}</p></header>
-        <p>{education.school}, {education.location}. {education.detail}</p>
+        <p>{education.school}. {education.detail}</p>
       </article>
     </section>
   </main></div></World>
@@ -59,23 +65,30 @@ const bare = (url: string) => url.replace('https://', '');
 
 <style>
   /* one sheet of paper in front of the tree */
-  main { width: min(46em, 100% - 2 * var(--pad)); margin: 0 0 0 var(--pad); padding: clamp(24px, 4dvw, 60px); background: var(--card); border-radius: 14px; font-family: var(--sans); font-size: 17px; }
+  main { width: min(46em, 100% - 2 * var(--pad)); margin: 0 0 0 var(--pad); padding: clamp(24px, 4dvw, 60px); background: var(--card); border-radius: 14px; font-family: var(--sans); font-size: 1.0625rem; }
   .desk { position: relative; z-index: 1; padding-block: 4svh 8svh; }
   .desk :global(.ways) { margin: 0 0 14px var(--pad); }
   h1, h2 { font-family: 'Eczar', Georgia, serif; font-weight: 640; line-height: 1.05; letter-spacing: -.02em; }
-  h1 { font-size: clamp(34px, 3.4dvw, 52px); margin-bottom: .15em; }
-  h2 { font-size: 26px; color: var(--accent); padding-bottom: 3px; margin-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
-  h3 { font-size: 18px; line-height: 1.3; font-weight: 670; }
+  h1 { font-size: clamp(2.125rem, 3.4dvw, 3.25rem); margin-bottom: .15em; }
+  h2 { font-size: 1.625rem; color: var(--accent); padding-bottom: 3px; margin-bottom: .75rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+  h3 { font-size: 1.125rem; line-height: 1.3; font-weight: 670; }
   .role { font-size: 1.12em; } .when, .role { color: var(--soft); }
-  section { margin-top: 30px; }
-  article + article { margin-top: 20px; }
+  section { margin-top: 1.875rem; }
+  article + article { margin-top: 1.25rem; }
   article header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin-bottom: 4px; }
-  li { list-style: disc; margin: 0 0 5px 1.15em; text-wrap: pretty; } li::marker { color: var(--accent); }
-  .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
-  .links a { padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; } .links a:hover { color: var(--accent); }
+  li { list-style: disc; margin: 0 0 .3125rem 1.15em; text-wrap: pretty; } li::marker { color: var(--accent); }
+  /* two things in one line: what I was, then where */
+  .company { font-weight: 560; color: var(--accent); } .company::before { content: '·'; margin-inline: .45em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; margin-top: 6px; }
+  .links a { padding: 8px 0; font-weight: 600; } .links a:hover { color: var(--link); }
+  .links a + a::before { content: ''; display: inline-block; height: .9em; margin-inline: 14px; border-left: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); vertical-align: -.1em; }
+  .links svg { display: inline-block; width: .62em; height: .62em; margin-left: .3em; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .address, .paper { display: none; }
   dl { display: grid; gap: 6px; } dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); } dt { font-weight: 670; }
-  @media (max-width: 900px) { main { width: auto; margin-inline: 12px; padding: 24px 20px; } .desk { padding-block: calc(var(--tree) * .38) 12px; } .desk :global(.ways) { margin-left: 22px; } }
+  @media (max-width: 900px), (orientation: portrait) { main { width: auto; margin-inline: 12px; padding: 24px 20px; } .desk { padding-block: calc(var(--tree) * .38) 12px; } .desk :global(.ways) { margin-left: 22px; } }
   @media (max-width: 900px) and (orientation: landscape) { .desk { padding-block: 12px; } }
+  /* an upright phone: the two links stand under each other, next to the crown and not on it */
+  @media (max-width: 600px) and (orientation: portrait) { .desk { padding-top: calc(var(--tree) * .37); } .desk :global(.ways) { max-width: 52dvw; } }
   @media (max-width: 520px) { dl div { grid-template-columns: minmax(0, 1fr); } }
   @media print {
     @page { size: A4; margin: 9mm 13mm; }
@@ -85,6 +98,6 @@ const bare = (url: string) => url.replace('https://', '');
     main { --ink: #000; --soft: #333; --accent: #8a3410; width: auto; margin: 0; padding: 0; background: none; font-size: 9pt; line-height: 1.3; color: #000; }
     h1 { font-size: 22pt; } h2 { font-size: 12.5pt; margin-bottom: 4pt; padding-bottom: 0; } h3 { font-size: 10.5pt; }
     section { margin-top: 7pt; } article + article { margin-top: 5pt; } li { margin-bottom: 1pt; } dl { gap: 1.5pt; }
-    .links { margin-top: 2pt; } .links a { padding: 0; } li { break-inside: avoid; } h2, article header { break-after: avoid; }
+    .links { margin-top: 2pt; } .links a { padding: 0; font-weight: 400; } .links .name { display: none; } .links .paper { display: inline; } .address { display: inline; } li { break-inside: avoid; } h2, article header { break-after: avoid; }
   }
 </style>

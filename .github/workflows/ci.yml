@@ -25,7 +25,4 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test
       - run: bun run check
-      # any address will do: without one the street page is not built, and a mistake in it would go unseen
       - run: bun run build
-        env:
-          STREET_PATH: ci

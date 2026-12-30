@@ -1,5 +1,6 @@
 ---
-// The one look for every call to action: bold words in the accent colour, no box, no line. They turn to ink under the pointer.
+// The one look for every call to action: bold words in the text colour, with a coloured line under them (`World.astro`) and no box.
+// Under the pointer the words take the colour of the line.
 // An item with `href` is a link, one without is a button. Its other keys become attributes.
 interface Props {
   items: ({ text: string; href?: string } & Record<string, unknown>)[];
@@ -10,12 +11,14 @@ const { items, as: Row = 'p', ...rest } = Astro.props;
 ---
 
 <Row class="ways" {...rest}>
-  {items.map(({ text, ...attributes }) => (attributes.href ? <a {...attributes}>{text}</a> : <button type="button" {...attributes}>{text}</button>))}
+  {items.map(({ text, ...attributes }) => (attributes.href ? <a class="line" {...attributes}>{text}</a> : <button type="button" class="line" {...attributes}>{text}</button>))}
 </Row>
 
 <style>
   .ways { display: flex; flex-wrap: wrap; gap: 4px 1.7em; font-family: var(--sans); font-size: 1.2em; }
-  .ways > * { padding: 9px 0; font-weight: 700; line-height: inherit; text-decoration: none; color: var(--accent); transition: color .2s; }
-  .ways > :hover { color: var(--ink); } .ways > [hidden] { display: none; }
-  @media (max-width: 900px) { .ways { column-gap: 1.1em; font-size: 1.08em; } }
+  .ways > * { padding: 9px 0; font-weight: 700; line-height: inherit; text-decoration: none; color: var(--ink); transition: color .2s, background-size .8s .5s cubic-bezier(.2, .7, .2, 1); --line: calc(100% - 9px); }
+  .ways:global(.later) > * { background-size: 0 2px; }
+  @media (hover: hover) { .ways > :hover { color: var(--link); } }
+  .ways > [hidden] { display: none; }
+  @media (max-width: 900px), (orientation: portrait) { .ways { column-gap: 1.1em; font-size: 1.12em; } }
 </style>

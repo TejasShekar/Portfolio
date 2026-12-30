@@ -1,34 +1,100 @@
 ---
 // One dialog for the whole page. A recommendation (`[data-paper]`) grows into it when someone wants all of it,
 // so reading more never changes the height of the page: the sky follows the scroll position, and a taller
-// page would move the sun. The dialog shows the parts marked `data-full`, in the order and the look they have
-// on the paper, so nothing changes place when it opens. `data-title` names it for screen readers.
+// page would move the sun. Everything said at the same company is in it, side by side: a swipe, the buttons or
+// the arrow keys go to the next one. It shows the parts marked `data-full`; `data-title` names them for screen readers.
 import { letter } from '../../data/content';
 ---
 
-<dialog class="letter">
-  <header><button type="button" data-close aria-label={letter.close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg></button></header>
-  <div data-body></div>
+<dialog class="letter" aria-label={letter.notes.title}>
+  <header>
+    <p data-steps>
+      <button type="button" data-turn="-1" aria-label="Previous"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3l-7 7l7 7" /></svg></button>
+      <button type="button" data-turn="1" aria-label="Next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7l-7 7" /></svg></button>
+      <span data-count aria-live="polite"></span>
+    </p>
+    <button type="button" class="close" data-close autofocus aria-label={letter.close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg></button>
+  </header>
+  <div class="slides" data-slides></div>
+  <template data-slide><div class="slide" role="group"></div></template>
 </dialog>
 
 <script>
   import { growNotes } from '../../lib/modal';
 
   const sheet = document.querySelector<HTMLDialogElement>('dialog.letter')!;
-  growNotes(sheet, document.querySelectorAll<HTMLElement>('[data-paper]'), 'lt-letter', (note) => {
-    sheet.setAttribute('aria-label', note.querySelector('[data-title]')!.textContent!);
-    sheet.querySelector('[data-body]')!.replaceChildren(...[...note.querySelectorAll('[data-full]')].map((part) => part.cloneNode(true)));
+  const slides = sheet.querySelector<HTMLElement>('[data-slides]')!;
+  const blank = sheet.querySelector<HTMLTemplateElement>('[data-slide]')!.content.firstElementChild!;
+  const steps = sheet.querySelector<HTMLElement>('[data-steps]')!;
+  const count = sheet.querySelector('[data-count]')!;
+  const [back, next] = sheet.querySelectorAll<HTMLButtonElement>('[data-turn]');
+  const papers = document.querySelectorAll<HTMLElement>('[data-paper]');
+  let group: HTMLElement[] = [];
+  let at = 0;
+
+  const show = () => {
+    const text = `${at + 1} of ${group.length}`;
+    if (count.textContent !== text) count.textContent = text;
+    // not `disabled`: that would drop the keyboard focus, and the arrow keys would move the page behind
+    back.ariaDisabled = String(at === 0);
+    next.ariaDisabled = String(at === group.length - 1);
+  };
+  const go = (to: number, behavior: ScrollBehavior = 'auto') => { if (group[to]) slides.scrollTo({ left: to * slides.clientWidth, behavior }); };
+
+  const turn = growNotes(sheet, papers, 'lt-letter', (note) => {
+    group = [...note.closest('[data-row]')!.querySelectorAll<HTMLElement>('[data-paper]')];
+    at = group.indexOf(note);
+    slides.replaceChildren(...group.map((one) => {
+      const slide = blank.cloneNode() as HTMLElement;
+      slide.setAttribute('aria-label', one.querySelector('[data-title]')!.textContent!);
+      slide.append(...[...one.querySelectorAll('[data-full]')].map((part) => part.cloneNode(true)));
+      return slide;
+    }));
+    steps.hidden = group.length < 2;
+    show();
+    go(at, 'instant');
   });
+
+  slides.addEventListener('scroll', () => {
+    const now = Math.round(slides.scrollLeft / slides.clientWidth);
+    if (!sheet.open || now === at || !group[now]) return;
+    at = now;
+    show();
+    turn(group[at]);
+    // the row behind follows, so the dialog shrinks back into a card that can be seen
+    const row = group[at].closest<HTMLElement>('[data-row]')!;
+    row.scrollTo({ left: group[at].offsetLeft - (row.clientWidth - group[at].offsetWidth) / 2, behavior: 'instant' });
+  }, { passive: true });
+  back.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  sheet.addEventListener('keydown', (e) => {
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!way) return;
+    e.preventDefault();
+    go(at + way);
+  });
+
+  // the whole paper opens it, not only the button; selecting some words does not
+  papers.forEach((paper) => paper.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('button') || !getSelection()!.isCollapsed) return;
+    paper.querySelector<HTMLButtonElement>('.more')!.click();
+  }));
 </script>
 
 <style>
-  .letter { box-sizing: border-box; width: min(760px, 100% - 32px); max-width: none; max-height: 80dvh; margin: auto; padding: clamp(20px, 4dvw, 40px) clamp(20px, 4dvw, 44px) 20px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--note); color: var(--ink); border-radius: 14px; }
+  .letter { --bar: 64px; box-sizing: border-box; width: min(47.5rem, 100% - 32px); max-width: none; max-height: 84dvh; margin: auto; padding: 0; border: 0; overflow: hidden; background: var(--note); color: var(--ink); border-radius: 14px; }
   .letter::backdrop { background: rgba(8, 12, 20, .62); }
-  /* no height of its own, so the text starts where it starts on the card */
-  .letter header { position: sticky; z-index: 1; top: 0; float: right; margin: -8px -10px 0 14px; }
-  .letter header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--note); transition: color .2s; } .letter header button:hover { color: var(--accent); }
-  .letter header svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-  .letter [data-body] :global(p) { margin-bottom: .8em; text-wrap: pretty; }
+  header { display: flex; align-items: center; justify-content: flex-end; height: var(--bar); padding-inline: clamp(14px, 4dvw, 38px) 12px; font-family: var(--sans); }
+  header p { display: flex; align-items: center; gap: 8px; margin-right: auto; } header p[hidden] { display: none; }
+  header span { margin-left: 6px; font-weight: 600; color: var(--soft); }
+  header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); transition: color .2s, opacity .15s; } header button:hover { color: var(--link); } header [aria-disabled='true'] { opacity: .45; cursor: default; color: inherit; }
+  header .close { background: none; }
+  header svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  /* every slide has the same width and height, so nothing moves when going from one to the next */
+  .slides { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .slide { box-sizing: border-box; flex: 0 0 100%; max-height: calc(84dvh - var(--bar)); padding: 8px clamp(20px, 4dvw, 44px) 24px; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always; }
+  .slide :global(p) { margin-bottom: .8em; text-wrap: pretty; } .slide :global(figcaption) { padding-right: 0; }
+  @media (prefers-reduced-motion: no-preference) { .slides { scroll-behavior: smooth; } }
 
   :global(::view-transition-group(lt-letter)) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--note); border-radius: 14px; overflow: clip; }
   /* fill the growing paper instead of stretching the words */

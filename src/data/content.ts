@@ -11,8 +11,6 @@ export const profile = {
   role: "Software Engineer",
   // Full years, freelance included: the sum of the periods in `experience` (a test checks).
   years: 5,
-  location: "Bangalore, India",
-  timezone: "GMT +5:30",
   // No phone number, no email address and no résumé PDF here on purpose: the repo is public,
   // and all three would live in git history forever. LinkedIn and GitHub are the
   // whole contact path; both are already public profiles, so publishing them costs nothing.
@@ -107,14 +105,10 @@ export const projects: Project[] = [
 
 export type Role = {
   company: string;
-  /** What the pages call a time without a company. The résumé then shows only the title. */
+  /** What the story calls a time without a company. */
   chapter?: string;
   title: string;
   period: string;
-  /** Who owned the company, if that helps to recognise it. */
-  owner?: string;
-  note: string;
-  current?: boolean;
 };
 
 export const experience: Role[] = [
@@ -122,33 +116,27 @@ export const experience: Role[] = [
     company: "Hyperface",
     title: "SDE-2",
     period: "Sep 2026 – Dec 2026",
-    note: "Led the TypeScript migration of a 1,000+ file Next.js codebase, finished ten days early with no change in behaviour. Set up the repo rules and CI checks for AI coding agents, carried security updates to every live release line, and used data to improve code review.",
   },
   {
     company: "Onsurity",
     title: "SDE-1, Frontend",
     period: "Jun 2024 – Aug 2026",
-    note: "Owned the frontend surface across Teamsure, ClaimX, Checkout and Claim Forms: architecture, delivery and production support, including incident triage and root-cause analysis. Contributed to the development of the design system and UI library used across frontend applications. Built data-intensive workflows with permission-aware UI, and worked with backend engineers on REST API design, observability and endpoint decomposition. Mentored and onboarded a contract engineer.",
   },
   {
     company: "Self-employed",
     chapter: "A different direction",
     title: "Freelance Frontend Engineer",
     period: "Aug 2023 – Apr 2024",
-    note: "Built informational sites for local businesses rebuilding after COVID lockdowns, most of it pro bono.",
   },
   {
     company: "Happay",
     title: "SDE-1, Frontend",
     period: "Oct 2022 – May 2023",
-    owner: "then part of CRED, now MakeMyTrip",
-    note: "Linked trips with expense reports and built a config-based chauffeur service for flights. Replaced static mobile cards with swipeable drawers, rebuilt the email templates to work across devices and mail apps, added to the in-house UI library (Happay Widgets), and helped move the codebase to a newer React.",
   },
   {
     company: "Freelance",
     title: "Frontend Web Developer",
     period: "Mar 2021 – Jun 2022",
-    note: "Designed and built responsive websites for local businesses with React, and kept long-term clients.",
   },
 ];
 
@@ -158,7 +146,7 @@ export const called = (company: string) => experience.find((e) => e.company === 
 // The résumé behind /resume and /llms.txt. `points` is keyed by the company in `experience`.
 export const resume: { summary: string; points: Record<string, string[]> } = {
   summary:
-    "Software engineer with over five years of experience: three in full-time roles in insurtech and fintech, and two as a freelancer. I started in the frontend with React and Next.js, and grew into platform architecture, infrastructure and delivery pipelines, large migrations, production ownership and AI-assisted engineering workflows.",
+    "Software engineer with over five years of experience: three in full-time roles in insurtech and fintech, and two as a freelancer. I started by building websites for clients, moved into frontend with React and Next.js, and grew into platform architecture, infrastructure and delivery pipelines, large migrations, production ownership and AI-assisted engineering workflows.",
   points: {
     Hyperface: [
       "Led the migration of a 1,000+ file Next.js and React codebase from JavaScript to TypeScript. Finished 10 days early with no change in runtime behaviour, proven by an automated check on every batch.",
@@ -180,14 +168,15 @@ export const resume: { summary: string; points: Record<string, string[]> } = {
       "Worked with backend engineers on REST API design, observability and endpoint decomposition.",
       "Contributed to the development of the shared design system and UI library. Mentored and onboarded a contract engineer.",
     ],
-    "Self-employed": ["Built informational sites for local businesses rebuilding after the COVID lockdowns, most of them pro bono."],
+    "Self-employed": ["Partnered with local businesses to build their online presence, with websites that clearly present their services and values."],
     Happay: [
+      "Reached a 95% performance rating within months.",
       "Developed two key features: linking trips with expense reports, and a config-based chauffeur service for flights.",
       "Rebuilt the email templates on my own to be responsive across devices and browsers.",
       "Added swipeable drawers to the mobile UI, and search validation that cut unneeded API calls.",
       "Extended the in-house UI library (Happay Widgets), and contributed to a React version upgrade.",
     ],
-    Freelance: ["Designed and built responsive websites for local businesses with React, and kept long-term clients."],
+    Freelance: ["Designed and built responsive websites and simple apps with React, for local businesses rebuilding after the COVID lockdowns."],
   },
 };
 
@@ -196,7 +185,6 @@ export const education = {
   degree: "Bachelor of Engineering (B.E.)",
   detail: "7.71 CGPA",
   year: "2020",
-  location: "Bengaluru, India",
 };
 
 export const stack = {
@@ -222,17 +210,15 @@ export const letter = {
   hello: {
     hi: "Hi,",
     name: `I'm ${profile.name} ${profile.surname}`,
-    text: "A software engineer in Bangalore who builds for the person on the other side of the screen. I started with what people see. Over five years, I've grown into what keeps it running: architecture, servers and delivery pipelines.",
-    talk: "Say hello",
-    resume: "Résumé",
+    text: "A software engineer who builds for the person on the other side of the screen. Over five years, I've grown from what people see to what keeps it running.",
     scroll: "Scroll down to walk through my story",
   },
   close: "Close",
   start: {
-    title: "It started with a smile",
+    title: "One happy client",
     text: [
-      "I started out freelancing. One client needed a portfolio website. I built it, and I still remember their smile when they saw it.",
-      "That's when I knew I wanted to build things that people can see and feel. I joined a bootcamp to sharpen my skills.",
+      "I started out as a freelancer, building websites and simple apps for local businesses getting back up after the lockdowns. One client saw how much effort I had put into theirs, and told me how impressed they were.",
+      "Making someone that happy is what drew me to the frontend, the part people see and use. So I joined a bootcamp, grew my network, learnt from people better than me, upgraded my skillset and built my portfolio.",
     ],
   },
   // One section per job, oldest first. `company` must match `experience`.
@@ -240,7 +226,7 @@ export const letter = {
     {
       id: "happay", company: "Happay",
       story: [
-        "The manager at Happay liked the portfolio I had back then. That's how I joined. Great team, great people, interesting product.",
+        "A manager at Happay noticed my portfolio and invited me to an interview. That's how my first full-time job began. Great team, great people, interesting product.",
         "Within months I had a 95% performance rating. That was my first big win.",
       ],
       cards: [
@@ -255,7 +241,7 @@ export const letter = {
     {
       id: "freelance", company: "Self-employed",
       story: [
-        "I went back to freelancing, to see how much better I had become. I built websites for local businesses getting back up after the lockdowns, most of them pro bono.",
+        "I went back to freelancing, to see how much better I had become. I partnered with local businesses to build their presence online, with websites that say clearly what they do and what they stand for.",
         "Then came the next calling in my career journey.",
       ],
       cards: [] as Card[],
@@ -281,7 +267,7 @@ export const letter = {
   // whole sentences from `full`, with "…" where some are left out (a test checks). No names or current
   // employers, on purpose: these people stay private. `company` must match a job above. A `placeholder` shows in dev only.
   notes: {
-    title: "What they said about me",
+    title: "From people I worked with",
     more: "Read all of it",
     items: [
       {
@@ -326,7 +312,8 @@ export const letter = {
   },
   skills: { title: "What I work with", education: "Education" },
   end: {
-    title: "Let's build what comes next.",
-    text: "That's my story so far. I'm looking for my next role, and I take on freelance work too. If you're hiring, or have something to build, I'd love to hear from you.",
+    label: "Let's talk",
+    title: "The story keeps growing.",
+    text: "I love making slow, tangled software fast and simple to use. The next chapter could be a role on your team or a freelance project. If the problem is interesting, let's talk.",
   },
 };
