@@ -102,8 +102,8 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   that length out (`--over`). For the same reason, no `max-height` media query that changes the layout of an upright phone.
 - **The first screen has one link, "Scroll down".** "Say hello" and "Résumé" were there and were removed (December 2026, a mentor's advice): they
   let people leave before the story. Both are at the end of the page.
-- **The ending never asks for a job.** It speaks as an expert who loves the craft and picks interesting problems. No "looking for", "hiring"
-  or "next role".
+- **The ending never asks for a job.** It speaks as an expert who loves the craft and picks interesting problems, and it names a role and freelance
+  work as possible next chapters. No "looking for" or "hiring".
 - **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
 - **The icon is one drawing in three files:** `favicon.svg` (follows the system theme), `favicon.ico` and `apple-touch-icon.png`
   (day colours, made from the SVG). Change them together, and look at 16px.

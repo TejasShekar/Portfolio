@@ -323,6 +323,6 @@ export const letter = {
   end: {
     label: "Say hello",
     title: "The story keeps growing.",
-    text: "I love turning slow, tangled software into something fast and simple to use. If you have an interesting problem, and care about solving it well, tell me about it.",
+    text: "I love making slow, tangled software fast and simple to use. The next chapter could be a role on your team or a freelance project. If the problem is interesting, let's talk.",
   },
 };
