@@ -62,7 +62,7 @@ const { still = false } = Astro.props as { still?: boolean };
   .flip { position: fixed; z-index: 6; top: 12px; left: 12px; padding: 10px 16px 8px; border-radius: 10px; background: var(--card); font-family: var(--sans); font-weight: 600; }
   .flip:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
   @media (max-width: 900px), (orientation: portrait) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: clamp(60px, 10dvw, 110px); } }
-  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 90dvw; } }
+  @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 66dvw; } }
   @media print { .lt { background: none; } .flip { display: none; } }
 
   :global(.turning::view-transition-old(root)) { animation: none; }

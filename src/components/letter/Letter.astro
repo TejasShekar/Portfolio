@@ -118,6 +118,6 @@ const stops = [
   }
   /* a phone on its side: the crown takes the right half, the first screen's text the left */
   @media (max-width: 900px) and (orientation: landscape) { .end > * { max-width: 45dvw; } }
-  /* an upright phone: the tree does not come back here, so the words need no room under it */
-  @media (max-width: 600px) and (orientation: portrait) { .end { min-height: 0; } }
+  /* an upright phone: the trunk stands at the right edge */
+  @media (max-width: 600px) and (orientation: portrait) { .end > * { max-width: calc(100% - 22px); } }
 </style>

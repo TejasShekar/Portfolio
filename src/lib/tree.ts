@@ -16,8 +16,9 @@ type Ellipse = [cx: number, cy: number, rx: number, ry: number, points: number];
 
 export type Tree = { bark: string; lit: string; /** strokes by tone, 0 = shade, 5 = full light; [fine, broad] */ leaves: [string, string][] };
 
-/** The trunk goes on this far under the grass: the ground sinks faster than the tree, and would show where it ends. */
-const DEEP = 260;
+/** The trunk goes on this far below its base. On a wide screen that is under the grass; on an upright one the crown hangs
+ *  from the top and the ground is far down, so this is the part of the trunk that reaches it. */
+const DEEP = 900;
 
 /** Box 1000×1000, trunk base at (700, 1000). The crown runs over the edges on purpose. */
 export function bigTree(seed: number): Tree {
@@ -101,7 +102,10 @@ export function bigTree(seed: number): Tree {
         const r = (i === 0 && from >= 0 ? nodes[start].r : nodes[id].r) * side * k;
         return { x: nodes[id].x + ((b.y - a.y) / len) * r, y: nodes[id].y - ((b.x - a.x) / len) * r };
       });
-      return from < 0 ? [{ x: points[0].x - side * k * 14, y: 1000 + DEEP }, ...points] : points;
+      if (from >= 0) return points;
+      // below its base the trunk still leans the same way, less and less, and ends upright
+      const below = [1, 0.5, 0.17, 0.12, 0.08, 0.04].map((t) => ({ x: points[0].x - 26 * (1 - (1 - Math.min(1, t * 6)) ** 2) - side * k * 14 * t, y: points[0].y + t * DEEP }));
+      return [...below, ...points];
     };
     const draw = (points: { x: number; y: number }[]) => {
       let [x, y] = [at(points[0].x), at(points[0].y)];

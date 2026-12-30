@@ -60,7 +60,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
 </script>
 
 <style>
-  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100svh); }
+  .scene { position: absolute; z-index: 0; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; --bar: calc(100lvh - 100svh); --aside: 11dvw; --down: 14lvh; --lift: 0px; }
   .sky { position: absolute; inset: 0; background: var(--sky-1); } .mid { background: var(--sky-2); opacity: 0; } .late { background: var(--sky-3); opacity: 0; }
   .stars { display: var(--stars); position: absolute; inset: 0; mask: linear-gradient(#000 45%, #0000 88%); }
   .turn { position: absolute; inset: -12%; transform-origin: 70% 120%; } .turn svg { position: absolute; width: 100%; height: 100%; max-width: none; opacity: var(--light); stroke: #e3e6ff; stroke-linecap: round; }
@@ -103,7 +103,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   /* the three still pictures */
   .scene[data-at] { position: fixed; }
   [data-at='middle'] .mid, [data-at='end'] .late { opacity: 1; }
-  [data-at='middle'] .land { transform: translateY(28lvh); } [data-at='middle'] .tree { transform: translate(11dvw, 14lvh); }
+  [data-at='middle'] .land { transform: translateY(28lvh); } [data-at='middle'] .tree { transform: translate(var(--aside), var(--down)); }
   [data-at='middle'] .orbit { transform: translate(17dvw, -14lvh); } [data-at='end'] .orbit { transform: translate(35dvw, 26lvh); }
 
   /* Separate properties, never the `animation` shorthand: the CSS minifier folds the timeline into it,
@@ -127,46 +127,40 @@ const bright = Array.from({ length: 20 }, (_, i) => {
   @keyframes lt-orbit { 45% { transform: translate(17dvw, -14lvh); } to { transform: translate(35dvw, 26lvh); } }
   @keyframes lt-sink { from { transform: none; } to { transform: translateY(28lvh); } }
   @keyframes lt-rise { from { transform: translateY(28lvh); } to { transform: none; } }
-  @keyframes lt-look { from { transform: none; } to { transform: translate(11dvw, 14lvh); } }
-  @keyframes lt-back { from { transform: translate(11dvw, 14lvh); } to { transform: none; } }
+  @keyframes lt-look { from { transform: none; } to { transform: translate(var(--aside), var(--down)); } }
+  @keyframes lt-back { from { transform: translate(var(--aside), var(--down)); } to { transform: translateY(calc(var(--lift) * -1)); } }
 
-  /* Narrow or upright: the text fills the width, so only the crown hangs in from the corner. It leaves with the
-     first screen and comes back for the last one, together with the ground. The sun or the moon stays: it starts
-     in the open sky under the crown, climbs, and sets next to the signature. Sideways it moves evenly (`translate`),
-     up and down it slows at the top (`transform`), and the two together make the arc. */
+  /* Narrow or upright: the same story as on a wide screen, with other numbers. The trunk stands at the right edge and
+     the crown hangs over the words. The text fills the width here, so the tree goes further aside: only the tip of its
+     long arm stays, in the space next to the text (`--free`). The sun or the moon starts in the open sky under
+     that arm, climbs, and sets next to the signature. Sideways it moves evenly (`translate`), up and down it
+     slows at the top (`transform`), and the two together make the arc. */
   @media (max-width: 900px), (orientation: portrait) {
-    .tree { right: auto; left: calc(102dvw - var(--tree) * .625); bottom: auto; top: calc(var(--tree) * -.15); }
-    .scene { --x0: 40dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 80dvw; --y2: calc(85svh - 150px); }
+    .scene {
+      --trunk: 97dvw; --free: max(var(--pad), 100dvw - 44rem - var(--pad)); --aside: calc(100dvw - var(--trunk) + var(--tree) * .69 - var(--free)); --down: 5lvh;
+      --x0: 30dvw; --y0: calc(var(--tree) * .27); --y1: 9lvh; --x2: 78dvw; --y2: calc(85svh - 150px);
+    }
+    .tree { right: auto; left: calc(var(--trunk) - var(--tree) * .72); bottom: auto; top: calc(var(--tree) * -.15); }
     .orbit { left: 0; top: 0; translate: var(--x0); transform: translateY(var(--y0)); }
     .hills { height: 62%; } /* squeezed sideways, the ridges would turn into spikes */
-    .land { display: none; } .air i:nth-child(2n) { display: none; }
-    [data-at='end'] .land { display: block; }
-    [data-at='middle'] .tree { transform: translateY(-90lvh); }
+    .air i:nth-child(2n) { display: none; }
+    [data-at='end'] .tree { transform: translateY(calc(var(--lift) * -1)); }
     [data-at='middle'] .orbit { translate: 62dvw; transform: translateY(var(--y1)); } [data-at='end'] .orbit { translate: var(--x2); transform: translateY(var(--y2)); }
     @media (prefers-reduced-motion: no-preference) {
       .scene[data-at] .orbit { transition: translate 1.2s ease-in-out, transform 1.2s ease-in-out; }
       @supports (animation-timeline: scroll()) {
         .orbit { animation-name: lt-across, lt-arc; }
-        .tree { animation-name: lt-leave, lt-return; animation-fill-mode: both, forwards; animation-range: 0 60lvh, calc(100% - 60lvh) 100%; }
-        .land { display: block; animation-name: lt-rise; animation-fill-mode: both; animation-range: calc(100% - 60lvh) 100%; }
+        /* out of the way before the words reach the crown, and back only when they have left it */
+        .tree, .land { animation-range: 0 60lvh, calc(100% - 60lvh) 100%; animation-timing-function: cubic-bezier(.2, .6, .4, 1), cubic-bezier(.6, 0, .8, .4); }
       }
     }
   }
-  /* a phone on its side: the words are on the left, so the open sky is in the middle */
-  @media (max-width: 900px) and (orientation: landscape) { .scene { --x0: 58dvw; --y0: 56lvh; --x2: 60dvw; --y2: 62lvh; } }
-  /* an upright tablet has room for the ground on the first screen too */
-  @media (min-width: 601px) and (orientation: portrait) {
-    .scene { --x0: 30dvw; }
-    .land { display: block; }
-    @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {
-      .land { animation-name: lt-sink, lt-rise; animation-fill-mode: both, forwards; animation-range: 0 60lvh, calc(100% - 60lvh) 100%; }
-    } }
-  }
-  /* an upright phone has no room for the crown above the last words, so it stays away. Not by height: the
-     height changes while the browser's bar hides, and the tree would jump. */
-  @media (max-width: 600px) and (orientation: portrait) {
-    [data-at='end'] .tree { transform: translateY(-90lvh); }
-    @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .tree { animation-name: lt-leave; animation-fill-mode: both; animation-range: 0 60lvh; } } }
+  /* the last words are about 470px high: on a short phone the crown comes back a little higher, to leave them room */
+  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: max(0px, 480px - 53svh); --x0: 26dvw; --x2: 76dvw; } }
+  /* a phone on its side: the words are on the left, the tree on the right, and the open sky is in the middle */
+  @media (max-width: 900px) and (orientation: landscape) {
+    .scene { --trunk: 90dvw; --aside: 24dvw; --down: 0lvh; --x0: 58dvw; --y0: 56lvh; --x2: 60dvw; --y2: 62lvh; }
+    .tree { top: auto; bottom: calc(7lvh + var(--bar)); }
   }
   @keyframes lt-across { from { translate: var(--x0); } to { translate: var(--x2); } }
   @keyframes lt-arc {
@@ -174,7 +168,5 @@ const bright = Array.from({ length: 20 }, (_, i) => {
     45% { transform: translateY(var(--y1)); animation-timing-function: ease-in; }
     to { transform: translateY(var(--y2)); }
   }
-  @keyframes lt-leave { to { transform: translateY(-90lvh); } }
-  @keyframes lt-return { from { transform: translateY(-90lvh); } to { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .air { display: none; } }
 </style>

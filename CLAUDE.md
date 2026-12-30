@@ -70,6 +70,9 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   On a narrow or upright screen the sun and the moon do pass behind text; at night `--halo` gives the words a dark edge there.
 - **Upright screens share one layout**: `(max-width: 900px), (orientation: portrait)`. By width alone, a Surface Pro held upright (912px)
   got the desktop scene: a huge moon over a small tree. The scene never uses `dvh`: the ground would follow the browser's bar.
+- **Every screen tells the same story**, as Tejas wants it: first the tree, the ground and the mountains; then the ground sinks and the tree moves to the
+  side, so we look at the sky and there is room to read, while the sun crosses it; at the end everything is back, at sunset. The tree
+  never leaves upwards. Upright screens only change the numbers in `Scene.astro` (`--trunk`, `--aside`, `--down`, `--lift`), not the animation.
 - **Tejas is a "Software Engineer" here, not a "Frontend Engineer".** Past job titles stay as they were. Do not
   write "full-stack" or "AI engineer" until there is shipped work to show for it.
 - **Years of experience include freelancing** and equal the sum of the dates in `experience`. The résumé says how
