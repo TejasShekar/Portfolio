@@ -171,7 +171,7 @@ const bright = Array.from({ length: 20 }, (_, i) => {
     }
   }
   /* on a short or narrow phone the last words reach higher, so the crown comes back a little higher too. Only as much as needed: the more, the longer the trunk looks */
-  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: clamp(0px, 948px - 170dvw - 30svh, 170px); --x0: 26dvw; --x2: 76dvw; } }
+  @media (max-width: 600px) and (orientation: portrait) { .scene { --trunk: 103dvw; --lift: clamp(0px, 59.25rem - 170dvw - 30svh, 10.625rem); --x0: 26dvw; --x2: 76dvw; } }
   /* a phone on its side: the words are on the left, the tree on the right, and the open sky is in the middle */
   @media (max-width: 900px) and (orientation: landscape) {
     .scene { --trunk: 90dvw; --aside: 24dvw; --down: 0lvh; --x0: 58dvw; --y0: 56lvh; --x2: 60dvw; --y2: 62lvh; }

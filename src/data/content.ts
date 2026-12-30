@@ -220,8 +220,6 @@ export const letter = {
     hi: "Hi,",
     name: `I'm ${profile.name} ${profile.surname}`,
     text: "A software engineer in Bangalore who builds for the person on the other side of the screen. I started with what people see. Over five years, I've grown into what keeps it running: architecture, servers and delivery pipelines.",
-    talk: "Say hello",
-    resume: "Résumé",
     scroll: "Scroll down to walk through my story",
   },
   close: "Close",
@@ -323,7 +321,8 @@ export const letter = {
   },
   skills: { title: "What I work with", education: "Education" },
   end: {
-    title: "Let's build what comes next.",
-    text: "That's my story so far. I'm looking for my next role, and I take on freelance work too. If you're hiring, or have something to build, I'd love to hear from you.",
+    label: "Say hello",
+    title: "The story keeps growing.",
+    text: "I love turning slow, tangled software into something fast and simple to use. If you have an interesting problem, and care about solving it well, tell me about it.",
   },
 };

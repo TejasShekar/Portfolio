@@ -93,11 +93,17 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   The switch shows what is really heard, never the setting. Turning it off is remembered.
   Whenever it plays, its switch must be reachable. It is generated in `ambience.ts`: no audio files. There is no wind on
   purpose: three generated versions sounded like waves or a growling animal.
+- **Text sizes are in `rem`**, also inside `clamp()`, so the page follows the text size a reader sets in the browser. `px` is for lines, corners,
+  icons and touch targets. A box that holds text gets a `min-height`, never a fixed one. Test with a 24px root: nothing may be cut off.
 - **Units.** Nothing in the flow of a page that scrolls may use `dvh`, not even the first screen: a phone hides its bar when the first scroll
   ends, `dvh` grows, and everything below jumps down (this shipped once). Use `svh` there. `dvh` is for the dialog and the 404 page, `lvh` for
   the scenery, `dvw` for widths. The one exception is `--fill` in `World.astro`: below the last words the page is longer by the height of the hidden
   bar, so its end is one and the same scroll position with and without the bar. Everything in `Scene.astro` that counts from the end leaves
   that length out (`--over`). For the same reason, no `max-height` media query that changes the layout of an upright phone.
+- **The first screen has one link, "Scroll down".** "Say hello" and "Résumé" were there and were removed (December 2026, a mentor's advice): they
+  let people leave before the story. Both are at the end of the page.
+- **The ending never asks for a job.** It speaks as an expert who loves the craft and picks interesting problems. No "looking for", "hiring"
+  or "next role".
 - **On the page, call it a story, not a letter.** "Letter" is only a name in the code.
 - **The icon is one drawing in three files:** `favicon.svg` (follows the system theme), `favicon.ico` and `apple-touch-icon.png`
   (day colours, made from the SVG). Change them together, and look at 16px.
