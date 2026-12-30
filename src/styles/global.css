@@ -24,7 +24,7 @@ html {
 body {
   margin: 0;
   /* not vh: on a phone that is the height without the browser's bars, so a page of one screen could still scroll */
-  min-height: 100dvh;
+  min-height: 100svh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
