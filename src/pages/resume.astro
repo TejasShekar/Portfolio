@@ -74,7 +74,7 @@ const bare = (url: string) => url.replace('https://', '');
   .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
   .links a { padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; } .links a:hover { color: var(--accent); }
   dl { display: grid; gap: 6px; } dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); } dt { font-weight: 670; }
-  @media (max-width: 900px) { main { width: auto; margin-inline: 12px; padding: 24px 20px; } .desk { padding-block: calc(var(--tree) * .38) 12px; } .desk :global(.ways) { margin-left: 22px; } }
+  @media (max-width: 900px), (orientation: portrait) { main { width: auto; margin-inline: 12px; padding: 24px 20px; } .desk { padding-block: calc(var(--tree) * .38) 12px; } .desk :global(.ways) { margin-left: 22px; } }
   @media (max-width: 900px) and (orientation: landscape) { .desk { padding-block: 12px; } }
   @media (max-width: 520px) { dl div { grid-template-columns: minmax(0, 1fr); } }
   @media print {

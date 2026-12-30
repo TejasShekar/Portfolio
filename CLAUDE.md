@@ -67,6 +67,9 @@ Node 22 (`.nvmrc`). Under nvm: `. ~/.nvm/nvm.sh && nvm use`.
   the sun. Long text opens in the one dialog (`Sheet.astro`), never in a fold inside the page.
 - **Text must stay readable at every time of day.** Ink and soft text need 4.5:1 on every stop of all three
   skies, in both themes; a test checks it. The tree must not pass behind text: it moves aside after the first screen.
+  On a narrow or upright screen the sun and the moon do pass behind text; at night `--halo` gives the words a dark edge there.
+- **Upright screens share one layout**: `(max-width: 900px), (orientation: portrait)`. By width alone, a Surface Pro held upright (912px)
+  got the desktop scene: a huge moon over a small tree. The scene never uses `dvh`: the ground would follow the browser's bar.
 - **Tejas is a "Software Engineer" here, not a "Frontend Engineer".** Past job titles stay as they were. Do not
   write "full-stack" or "AI engineer" until there is shipped work to show for it.
 - **Years of experience include freelancing** and equal the sum of the dates in `experience`. The résumé says how

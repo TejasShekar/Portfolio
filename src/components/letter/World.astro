@@ -25,11 +25,15 @@ const { still = false } = Astro.props as { still?: boolean };
     const { left, top, width } = orb.getBoundingClientRect();
     return { x: left + width / 2, y: top + width / 2, r: width / 2 + 6 };
   };
+  // With a mouse, a click on words can be the start of selecting them. A finger's tap is not, and on a phone the words
+  // are in front of the sun or the moon most of the time.
+  const mouse = matchMedia('(hover: hover)').matches;
+  const blocked = `a, button, summary, figure, dialog, nav${mouse ? ', p, h1, h2, h3' : ''}`;
   const onOrb = (e: MouseEvent) => {
     const { x, y, r } = middle();
     if (Math.hypot(e.clientX - x, e.clientY - y) > r) return false;
     const over = e.target as Element;
-    if (over.closest('a, button, summary, p, h1, h2, h3, figure, dialog, nav')) return false;
+    if (over.closest(blocked)) return false;
     for (let el: Element | null = over; el && el !== world; el = el.parentElement) {
       if (getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)') return false; // something covers it
     }
@@ -40,7 +44,7 @@ const { still = false } = Astro.props as { still?: boolean };
     flipTheme(x, y);
   };
   document.addEventListener('click', (e) => { if (onOrb(e)) flip(); });
-  if (matchMedia('(hover: hover)').matches) {
+  if (mouse) {
     document.addEventListener('pointermove', (e) => { document.documentElement.style.cursor = onOrb(e) ? 'pointer' : ''; }, { passive: true });
   }
   const button = document.querySelector<HTMLButtonElement>('[data-flip]')!;
@@ -57,7 +61,7 @@ const { still = false } = Astro.props as { still?: boolean };
   }
   .flip { position: fixed; z-index: 6; top: 12px; left: 12px; padding: 10px 16px 8px; border-radius: 10px; background: var(--card); font-family: var(--sans); font-weight: 600; }
   .flip:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
-  @media (max-width: 900px) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: 64px; } }
+  @media (max-width: 900px), (orientation: portrait) { .lt { --col: 100%; --tree: min(160dvw, 75svh); --orb-size: clamp(60px, 10dvw, 110px); } }
   @media (max-width: 900px) and (orientation: landscape) { .lt { --tree: 90dvw; } }
   @media print { .lt { background: none; } .flip { display: none; } }
 

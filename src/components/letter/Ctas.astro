@@ -17,5 +17,5 @@ const { items, as: Row = 'p', ...rest } = Astro.props;
   .ways { display: flex; flex-wrap: wrap; gap: 4px 1.7em; font-family: var(--sans); font-size: 1.2em; }
   .ways > * { padding: 9px 0; font-weight: 700; line-height: inherit; text-decoration: none; color: var(--accent); transition: color .2s; }
   .ways > :hover { color: var(--ink); } .ways > [hidden] { display: none; }
-  @media (max-width: 900px) { .ways { column-gap: 1.1em; font-size: 1.08em; } }
+  @media (max-width: 900px), (orientation: portrait) { .ways { column-gap: 1.1em; font-size: 1.08em; } }
 </style>

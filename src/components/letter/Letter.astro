@@ -109,7 +109,8 @@ const stops = [
   main :global(.later) { opacity: 0; transform: translateY(28px); }
   @media print { main :global(.later) { opacity: 1; transform: none; } }
 
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (orientation: portrait) {
+    main { text-shadow: var(--halo); } /* the moon passes behind the words here: a dark edge keeps them readable */
     .sign { margin-block: 0; } .sign :global(svg) { height: clamp(88px, 16.4svh, 160px); }
     .part { max-width: 44rem; padding: 6svh var(--pad) 3svh; }
     .end { justify-content: flex-end; padding-bottom: 15svh; }
