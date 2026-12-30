@@ -15,12 +15,12 @@ export const day: Theme = {
 
 export const night: Theme = {
   'color-scheme': 'dark',
-  '--ink': '#eeebfa', '--soft': '#d0cde8', '--accent': '#f5aecb', '--card': '#2b3167', '--note': '#4d3068', '--stamp': '#2a1746', '--night': '#0b0a20', '--edge': '#ffffff26',
+  '--ink': '#eeebfa', '--soft': '#dedbf2', '--accent': '#f5aecb', '--card': '#2b3167', '--note': '#4d3068', '--stamp': '#2a1746', '--night': '#0b0a20', '--edge': '#ffffff26',
   '--sky-1': 'linear-gradient(#0a1030, #1a2450 60%, #333a70)', '--sky-2': 'linear-gradient(#060a20, #121a42 60%, #242b5c)', '--sky-3': 'linear-gradient(#141a45, #3a3468 60%, #6d4a78)',
   '--stars': 'block', '--orb': '#f6f3ff', '--badge': '#2b3167', '--orb-glow': 'radial-gradient(closest-side, #e6e6ffc0 9%, #b4baff58 16%, #98a0f530 34%, #8a93f014 62%, #8a93f000)',
   '--bark': '#120f2a', '--bark-lit': '#7c7cb4', '--b0': '#2b1d4d', '--b1': '#4b2f6d', '--b2': '#7a5596', '--b3': '#a785bb', '--b4': '#d3badd', '--b5': '#f8eefb',
   '--hill-far': '#232c5a', '--hill-lit': '#2f3a70', '--hill': '#18204a', '--grass': '#101838', '--grass-low': '#0a0f28',
-  '--veil': '.26', '--veil-late': '.15',
+  '--veil': '.32', '--veil-late': '.21',
 };
 
 const rule = (theme: Theme) => `{${Object.entries(theme).map(([name, value]) => `${name}:${value}`).join(';')}}`;
