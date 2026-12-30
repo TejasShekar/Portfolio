@@ -162,6 +162,10 @@ Each of these cost real time and is still a live hazard in this codebase.
   separate properties with a real duration, and check the built page, not the dev server.
 - **Scroll timelines are not everywhere.** `Scene.astro` has a second path (`data-at`) for browsers without
   them and for reduced motion. Change both together.
+- **Chrome on a phone keeps drawing a finished scroll animation with old values.** A length that changes with the browser's bar
+  (`--unbarred`) inside `@keyframes` left the grass over the contact links, while `getComputedStyle` gave the right number. Keep such lengths
+  out of the keyframes (`--home` in `Scene.astro`), and check with a screenshot of a real phone. When the bar comes back, the page is also
+  a bit short of its end: whatever returns at the end must be back `--early`.
 - **No scroll area inside a page section.** Nobody can tell which one the wheel will move. Long text
   opens in a dialog through `lib/modal.ts`, which holds the page still.
 - **Test short windows too.** A 1366x768 laptop leaves about 600 to 650px for the page. The landing screen

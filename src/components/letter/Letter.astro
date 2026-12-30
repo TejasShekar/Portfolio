@@ -99,7 +99,7 @@ const stops = [
   .school p { font-family: var(--sans); } .school .place { font-weight: 600; margin-bottom: .15em; } .school .when { font-size: 1em; color: var(--soft); }
   dl div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 1em; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); font-family: var(--sans); } dt { font-weight: 660; color: var(--soft); }
 
-  .end { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
+  .end { min-height: 100svh; margin-top: calc(100lvh - 100svh); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-bottom: 20svh; }
   /* one small hop, after "Say hello" */
   .notice :global(.write) { animation: lt-notice 1s .45s ease-in-out 2; }
   @keyframes lt-notice { 40% { color: var(--ink); transform: translateY(-4px); } }
